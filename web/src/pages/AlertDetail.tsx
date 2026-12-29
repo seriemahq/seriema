@@ -56,7 +56,7 @@ export function AlertDetail() {
         {pairs.length > 0 && (
           <dl className="labels">{pairs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         )}
-        {!alert.hasPolicy && alert.status === 'open' && <p className="warning">{t('policy.silent')}</p>}
+        {!alert.notifies && alert.status === 'open' && <p className="warning">{t('policy.silent')}</p>}
         {alert.exhausted && <p className="warning">{t('alerts.exhausted')}</p>}
         {alert.nextStepAt && <p>{t('alerts.next', { at: when.format(new Date(alert.nextStepAt)) })}</p>}
         {notifications.length > 0 && (

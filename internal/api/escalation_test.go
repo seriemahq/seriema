@@ -24,7 +24,7 @@ func TestPolicyContactsAndManualAlert(t *testing.T) {
 	alertID := a.expect(201, "POST", "/api/alerts",
 		map[string]any{"serviceId": serviceID, "title": "Help", "priority": 2})["id"].(string)
 	got := a.expect(200, "GET", "/api/alerts/"+alertID, nil)
-	if got["alert"].(map[string]any)["hasPolicy"] != true {
+	if got["alert"].(map[string]any)["notifies"] != true {
 		t.Fatalf("alert = %v", got)
 	}
 	a.expect(204, "POST", "/api/alerts/"+alertID+"/escalate", nil)

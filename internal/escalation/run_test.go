@@ -140,3 +140,46 @@ func TestOthersAreToldAboutAChangeOnlyIfTheyAsked(t *testing.T) {
 		t.Fatalf("told %v, want only bob", who)
 	}
 }
+
+type always struct{ user string }
+
+func (a always) OnCall(context.Context, string, time.Time) ([]string, error) {
+	return []string{a.user}, nil
+}
+
+func TestWithoutAPolicyTheOnCallPersonIsNotified(t *testing.T) {
+	ctx, pool := context.Background(), dbtest.New(t)
+	ana, team, service := seed(t, pool)
+	queue, alerts := outbox.NewStore(pool), alert.NewStore(pool)
+	s := NewStore(pool, contact.NewStore(pool), queue, always{ana})
+
+	// A team with no schedule has nobody to call.
+	id, err := alerts.Create(ctx, ana, service, "quiet", "", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, _, _ := alerts.Get(ctx, id); a.NextStepAt != nil || a.Notifies {
+		t.Fatalf("alert = %+v", a)
+	}
+
+	if _, err := pool.Exec(ctx, "INSERT INTO schedules (team_id, name, timezone, layers) VALUES ($1,'s','UTC','[]')", team); err != nil {
+		t.Fatal(err)
+	}
+	if id, err = alerts.Create(ctx, ana, service, "Disk full", "", 1); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().Add(time.Second)
+	if did, err := s.Tick(ctx, now, "en"); err != nil || !did {
+		t.Fatal(did, err)
+	}
+	if list := must(queue.ForAlert(ctx, id)); len(list) != 1 {
+		t.Fatalf("queued %d", len(list))
+	}
+	if _, err := s.Tick(ctx, now.Add(5*time.Minute), "en"); err != nil {
+		t.Fatal(err)
+	}
+	a, _, _ := alerts.Get(ctx, id)
+	if !a.Notifies || !a.Exhausted || a.NextStepAt != nil || len(must(queue.ForAlert(ctx, id))) != 1 {
+		t.Fatalf("notified once, then stops: %+v", a)
+	}
+}

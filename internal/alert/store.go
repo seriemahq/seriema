@@ -35,7 +35,9 @@ type Alert struct {
 	StepsRun    int               `json:"stepsRun"`
 	NextStepAt  *time.Time        `json:"nextStepAt"`
 	Exhausted   bool              `json:"exhausted"`
-	HasPolicy   bool              `json:"hasPolicy"`
+	// Notifies is false when nothing says whom to call: no policy, and a team
+	// without schedules.
+	Notifies bool `json:"notifies"`
 }
 
 type Event struct {
@@ -100,7 +102,8 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 	// xmax is zero only on a row this statement inserted.
 	err := tx.QueryRow(ctx, `INSERT INTO alerts
 		(service_id, dedup_key, title, details, labels, annotations, source_url, priority, next_step_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8, (SELECT CASE WHEN policy_id IS NOT NULL THEN now() END FROM services WHERE id = $1))
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8, (SELECT CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = v.team_id) THEN now() END
+			FROM services v WHERE v.id = $1))
 		ON CONFLICT (service_id, dedup_key) WHERE status <> 'closed' DO UPDATE SET
 			title = excluded.title, details = excluded.details, labels = excluded.labels,
 			annotations = excluded.annotations, source_url = excluded.source_url,
@@ -115,14 +118,14 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 
 const selectAlerts = `SELECT a.id, a.service_id, s.name, s.team_id, t.name, a.title, a.details, a.source_url,
 	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at,
-	a.steps_run, a.next_step_at, a.exhausted, s.policy_id IS NOT NULL
+	a.steps_run, a.next_step_at, a.exhausted, (s.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id))
 	FROM alerts a JOIN services s ON s.id = a.service_id JOIN teams t ON t.id = s.team_id`
 
 func scan(row pgx.CollectableRow) (Alert, error) {
 	var a Alert
 	return a, row.Scan(&a.ID, &a.ServiceID, &a.ServiceName, &a.TeamID, &a.TeamName, &a.Title, &a.Details,
 		&a.SourceURL, &a.Status, &a.Priority, &a.Count, &a.Labels, &a.Annotations, &a.CreatedAt, &a.UpdatedAt,
-		&a.StepsRun, &a.NextStepAt, &a.Exhausted, &a.HasPolicy)
+		&a.StepsRun, &a.NextStepAt, &a.Exhausted, &a.Notifies)
 }
 
 // List returns the newest 200. An empty status means not closed.
@@ -195,8 +198,9 @@ func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details s
 	var id string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `INSERT INTO alerts (service_id, dedup_key, title, details, labels, annotations, priority, next_step_at)
-			SELECT id, 'manual:' || uuidv7(), $2, $3, '{}', '{}', $4, CASE WHEN policy_id IS NOT NULL THEN now() END
-			FROM services WHERE id = $1 RETURNING id`, serviceID, title, details, priority).Scan(&id); err != nil {
+			SELECT v.id, 'manual:' || uuidv7(), $2, $3, '{}', '{}', $4,
+			CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = v.team_id) THEN now() END
+			FROM services v WHERE v.id = $1 RETURNING id`, serviceID, title, details, priority).Scan(&id); err != nil {
 			return err
 		}
 		if err := event(ctx, tx, id, "opened", actorID); err != nil {

@@ -23,7 +23,8 @@ Open the team, then **Policies > New policy**. A policy is a list of steps. Each
 start over up to 9 times.
 
 Then, in **Settings > Integrations**, choose the policy of each service. A service without a policy
-notifies nobody.
+notifies, once, whoever is on call in every schedule of its team. If the team has no schedule, it notifies
+nobody.
 
 ## How each person is notified
 

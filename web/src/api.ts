@@ -65,8 +65,8 @@ export type Policy = { id: string; teamId: string; name: string; repeat: number;
 export type SentNotice = { userName: string; kind: 'alert' | 'change'; provider: string; status: 'pending' | 'sent' | 'failed' | 'canceled'; error: string; runAt: string; sentAt: string | null }
 
 export type ApiKey = { id: string; name: string; kind: 'alertmanager' | 'grafana' | 'generic'; last4: string; createdAt: string; lastUsedAt: string | null }
-export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[]; policyId: string | null }
+export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[]; policyId: string | null; hasSchedule: boolean }
 
 export type AlertStatus = 'open' | 'acked' | 'closed'
-export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string; stepsRun: number; nextStepAt: string | null; exhausted: boolean; hasPolicy: boolean }
+export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string; stepsRun: number; nextStepAt: string | null; exhausted: boolean; notifies: boolean }
 export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved' | 'escalated' | 'skipped' | 'exhausted'; actorName: string; at: string }

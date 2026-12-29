@@ -284,7 +284,7 @@
   "policy.title": "Políticas",
   "policy.new": "Nueva política",
   "policy.edit": "Editar",
-  "policy.none": "Sin políticas. Sin ellas, las alertas no avisan a nadie.",
+  "policy.none": "Ninguna política. Sin ella, se avisa una vez a quien está de guardia, si el equipo tiene un turno.",
   "policy.confirmDelete": "¿Eliminar la política {{name}}?",
   "policy.step": "Paso {{n}}",
   "policy.move": "Mover el paso {{n}}",
@@ -349,5 +349,7 @@
   "notify.step_telegram_3": "Copie el número que muestra como Id y péguelo abajo.",
   "notify.step_slack_1": "En Slack, haga clic en su foto y elija Perfil.",
   "notify.step_slack_2": "Abra el menú ⋮ y elija Copiar ID de miembro.",
-  "notify.step_slack_3": "Péguelo abajo. Empieza con U o W."
+  "notify.step_slack_3": "Péguelo abajo. Empieza con U o W.",
+  "policy.defaultOption": "Predeterminado: quien está de guardia",
+  "policy.default": "Sin política, se avisa una vez a quien está de guardia."
 }

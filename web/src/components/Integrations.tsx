@@ -83,9 +83,11 @@ export function Integrations() {
             <div className="service-policy">
               <Select label={t('policy.of')} value={s.policyId ?? ''}
                 onChange={(v) => void run(() => api('PUT', `/services/${s.id}/policy`, { policyId: v })).then(load)}
-                options={[{ value: '', label: t('policy.noneOption') },
+                options={[{ value: '', label: t(s.hasSchedule ? 'policy.defaultOption' : 'policy.noneOption') },
                   ...policies.filter((p) => p.teamId === s.teamId).map((p) => ({ value: p.id, label: p.name }))]} />
-              {!s.policyId && <p className="warning">{t('policy.silent')}</p>}
+              {!s.policyId && (s.hasSchedule
+                ? <p>{t('policy.default')}</p>
+                : <p className="warning">{t('policy.silent')}</p>)}
             </div>
             <ul>
               {s.keys.map((k) => (

@@ -20,10 +20,16 @@ export function PolicyForm({ teamId, policy, onSave, onCancel }: {
   const [people, setPeople] = useState<PersonRef[]>([])
   const [channels, setChannels] = useState<string[]>([])
   useEffect(() => {
-    void api<Schedule[]>('GET', `/teams/${teamId}/schedules`).then(setSchedules)
+    void api<Schedule[]>('GET', `/teams/${teamId}/schedules`).then((list) => {
+      setSchedules(list)
+      // A new policy starts by calling whoever is on call.
+      if (!policy && list[0]) {
+        setRows((all) => (all.length === 1 && !all[0].targets.length ? [{ ...all[0], targets: [{ kind: 'schedule', id: list[0].id }] }] : all))
+      }
+    })
     void api<User[]>('GET', '/users').then((u) => setPeople(u.filter((x) => x.active)))
     void api<string[]>('GET', '/channels').then(setChannels)
-  }, [teamId])
+  }, [teamId, policy])
   const sort = useSortable<HTMLOListElement>(rows.map((r) => r.key), (keys) => setRows(keys.map((k) => rows.find((r) => r.key === k)!)))
   const patch = (key: string, p: Partial<Row>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...p } : r)))
 

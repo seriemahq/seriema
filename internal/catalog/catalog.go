@@ -37,6 +37,7 @@ type Service struct {
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
 	PolicyID    *string `json:"policyId"`
+	HasSchedule bool    `json:"hasSchedule"` // its team has someone to call by default
 	Keys        []Key   `json:"keys"`
 }
 
@@ -49,14 +50,15 @@ func (s *Store) write(ctx context.Context, fn func(pgx.Tx) error) error {
 }
 
 func (s *Store) Services(ctx context.Context) ([]Service, error) {
-	rows, err := s.pool.Query(ctx, `SELECT s.id, s.team_id, t.name, s.name, s.description, s.policy_id
+	rows, err := s.pool.Query(ctx, `SELECT s.id, s.team_id, t.name, s.name, s.description, s.policy_id,
+		EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id)
 		FROM services s JOIN teams t ON t.id = s.team_id ORDER BY lower(s.name), lower(t.name)`)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Service, error) {
 		v := Service{Keys: []Key{}}
-		return v, row.Scan(&v.ID, &v.TeamID, &v.TeamName, &v.Name, &v.Description, &v.PolicyID)
+		return v, row.Scan(&v.ID, &v.TeamID, &v.TeamName, &v.Name, &v.Description, &v.PolicyID, &v.HasSchedule)
 	})
 	if err != nil {
 		return nil, err

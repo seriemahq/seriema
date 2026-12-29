@@ -23,7 +23,8 @@ indica a quién avisar (un turno, una persona o un canal) y cuántos minutos esp
 La política puede repetirse hasta 9 veces.
 
 Luego, en **Configuración > Integraciones**, elija la política de cada servicio. Un servicio sin política
-no avisa a nadie.
+avisa, una vez, a quien está de guardia en todos los turnos del equipo. Si el equipo no tiene turnos, no
+avisa a nadie.
 
 ## Cómo se avisa a cada persona
 

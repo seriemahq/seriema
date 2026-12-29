@@ -284,7 +284,7 @@
   "policy.title": "Políticas",
   "policy.new": "Nova política",
   "policy.edit": "Editar",
-  "policy.none": "Nenhuma política. Sem ela, os alertas não avisam ninguém.",
+  "policy.none": "Nenhuma política. Sem ela, quem está de plantão é avisado uma vez, se o time tiver uma escala.",
   "policy.confirmDelete": "Excluir a política {{name}}?",
   "policy.step": "Passo {{n}}",
   "policy.move": "Mover o passo {{n}}",
@@ -349,5 +349,7 @@
   "notify.step_telegram_3": "Copie o número que ele mostra como Id e cole abaixo.",
   "notify.step_slack_1": "No Slack, clique na sua foto e escolha Perfil.",
   "notify.step_slack_2": "Abra o menu ⋮ e escolha Copiar ID de membro.",
-  "notify.step_slack_3": "Cole abaixo. Ele começa com U ou W."
+  "notify.step_slack_3": "Cole abaixo. Ele começa com U ou W.",
+  "policy.defaultOption": "Padrão: quem está de plantão",
+  "policy.default": "Sem política, quem está de plantão é avisado uma vez."
 }

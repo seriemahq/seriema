@@ -284,7 +284,7 @@
   "policy.title": "Policies",
   "policy.new": "New policy",
   "policy.edit": "Edit",
-  "policy.none": "No policy yet. Without one, alerts notify nobody.",
+  "policy.none": "No policy. Without one, whoever is on call is notified once, if the team has a schedule.",
   "policy.confirmDelete": "Delete policy {{name}}?",
   "policy.step": "Step {{n}}",
   "policy.move": "Move step {{n}}",
@@ -349,5 +349,7 @@
   "notify.step_telegram_3": "Copy the number it shows as Id and paste it below.",
   "notify.step_slack_1": "In Slack, click your picture and choose Profile.",
   "notify.step_slack_2": "Open the ⋮ menu and choose Copy member ID.",
-  "notify.step_slack_3": "Paste it below. It starts with U or W."
+  "notify.step_slack_3": "Paste it below. It starts with U or W.",
+  "policy.defaultOption": "Default: whoever is on call",
+  "policy.default": "Without a policy, whoever is on call is notified once."
 }

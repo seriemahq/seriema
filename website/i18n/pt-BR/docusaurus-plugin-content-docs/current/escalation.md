@@ -23,7 +23,8 @@ quem avisar (uma escala, uma pessoa ou um canal) e quantos minutos esperar até 
 pode recomeçar até 9 vezes.
 
 Depois, em **Configurações > Integrações**, escolha a política de cada serviço. Um serviço sem política
-não avisa ninguém.
+avisa, uma vez, quem está de plantão em todas as escalas do time. Se o time não tiver escala, não avisa
+ninguém.
 
 ## Como cada pessoa é avisada
 

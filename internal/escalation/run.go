@@ -34,13 +34,15 @@ func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, err
 				Scan(&repeat, &steps); err != nil {
 				return err
 			}
+		} else if steps, err = onCallStep(ctx, tx, alertID); err != nil {
+			return err
 		}
 		index, ok := At(len(steps), repeat, run)
 		if !ok {
-			if _, err := tx.Exec(ctx, "UPDATE alerts SET next_step_at = NULL, exhausted = $2 WHERE id = $1", alertID, policyID != nil); err != nil {
+			if _, err := tx.Exec(ctx, "UPDATE alerts SET next_step_at = NULL, exhausted = $2 WHERE id = $1", alertID, len(steps) > 0); err != nil {
 				return err
 			}
-			if policyID == nil {
+			if len(steps) == 0 {
 				return nil
 			}
 			return event(ctx, tx, alertID, "exhausted")
@@ -67,6 +69,25 @@ func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, err
 		}
 	}
 	return found, err
+}
+
+// onCallStep is what a service without a policy does: tell, once, whoever is on
+// call in every schedule of its team.
+func onCallStep(ctx context.Context, tx pgx.Tx, alertID string) ([]Step, error) {
+	rows, err := tx.Query(ctx, `SELECT c.id FROM alerts a JOIN services v ON v.id = a.service_id
+		JOIN schedules c ON c.team_id = v.team_id WHERE a.id = $1 ORDER BY c.id`, alertID)
+	if err != nil {
+		return nil, err
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	step := Step{WaitMinutes: 5}
+	for _, id := range ids {
+		step.Targets = append(step.Targets, Target{Kind: "schedule", ID: id})
+	}
+	return []Step{step}, nil
 }
 
 func (s *Store) send(ctx context.Context, tx pgx.Tx, alertID string, step Step, now time.Time, lang string) (int, error) {
