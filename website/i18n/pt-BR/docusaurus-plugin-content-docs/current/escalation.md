@@ -12,6 +12,8 @@ Ainda não há ligação nem SMS. Um alerta de madrugada pode não acordar ningu
 
 ## Antes de começar
 
+Quem administra vê em **Visão geral** o que ainda falta configurar.
+
 1. Em **Configurações > Providers**, ligue pelo menos um provider e envie um teste. Quem não tem regras
    é avisado no e-mail da conta, o que exige SMTP ou Resend.
 2. Em **Configurações > Geral**, preencha a **URL pública**. Sem ela, as mensagens vão sem link.

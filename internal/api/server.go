@@ -87,6 +87,7 @@ func New(d Deps) http.Handler {
 	signedIn("GET /api/users", s.listUsers)
 	signedIn("POST /api/users", adminOnly(s.createUser))
 	signedIn("PATCH /api/users/{id}", adminOnly(s.updateUser))
+	signedIn("GET /api/overview", adminOnly(s.overview))
 	signedIn("GET /api/settings", adminOnly(s.getSettings))
 	signedIn("PUT /api/settings", adminOnly(s.saveSettings))
 	signedIn("GET /api/providers", adminOnly(s.listProviders))

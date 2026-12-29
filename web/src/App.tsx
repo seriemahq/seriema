@@ -8,6 +8,7 @@ import { AlertDetail } from './pages/AlertDetail'
 import { Alerts } from './pages/Alerts'
 import { Login } from './pages/Login'
 import { OnCall } from './pages/OnCall'
+import { Overview } from './pages/Overview'
 import { People } from './pages/People'
 import { Profile } from './pages/Profile'
 import { ScheduleDetail } from './pages/ScheduleDetail'
@@ -46,6 +47,7 @@ export function App() {
     <BrowserRouter>
       <Layout me={state.user} onLogout={logout}>
         <Routes>
+          {state.user.role === 'admin' && <Route path="/overview" element={<Overview />} />}
           <Route path="/on-call" element={<OnCall />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/alerts/:id" element={<AlertDetail />} />

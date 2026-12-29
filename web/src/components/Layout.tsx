@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import type { User } from '../api'
+import { useOverview } from '../useOverview'
 import { ContactWarning } from './ContactWarning'
 import { Icon } from './Icon'
 import { Person } from './Person'
@@ -12,11 +13,18 @@ export function Brand() {
 
 export function Layout({ me, children, onLogout }: { me: User; children: ReactNode; onLogout: () => void }) {
   const { t } = useTranslation()
+  const pending = useOverview(me.role === 'admin')?.filter((s) => !s.done && !s.optional).length
   return (
     <div className="shell">
       <header className="rail">
         <Brand />
         <nav aria-label={t('nav.main')}>
+          {me.role === 'admin' && (
+            <NavLink to="/overview">
+              <Icon name="checklist" />{t('nav.overview')}
+              {!!pending && <span className="badge" aria-label={t('overview.pending', { count: pending })}>{pending}</span>}
+            </NavLink>
+          )}
           <NavLink to="/on-call"><Icon name="oncall" />{t('nav.oncall')}</NavLink>
           <NavLink to="/alerts"><Icon name="alert" />{t('nav.alerts')}</NavLink>
           <NavLink to="/teams"><Icon name="teams" />{t('nav.teams')}</NavLink>

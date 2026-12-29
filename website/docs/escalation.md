@@ -12,6 +12,8 @@ There are no phone calls or SMS yet. An alert at night may not wake anyone.
 
 ## Before you start
 
+Administrators see what is still to be configured in **Overview**.
+
 1. In **Settings > Providers**, turn on at least one provider and send a test. People without rules are
    notified at their account e-mail, which needs SMTP or Resend.
 2. In **Settings > General**, fill in the **public URL**. Without it, messages carry no link.
