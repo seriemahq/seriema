@@ -5,7 +5,9 @@ import { ErrorText, Field } from './Field'
 import { Modal } from './Modal'
 import { Select } from './Select'
 
-const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', webhook: 'Webhook' }
+const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', discord: 'Discord', rocketchat: 'Rocket.Chat', teams: 'Teams', webhook: 'Webhook' }
+// These send to a fixed webhook, so a test asks for no destination.
+const fixed: ProviderKind[] = ['webhook', 'discord', 'rocketchat', 'teams']
 type List = { providers: Provider[]; canStoreSecrets: boolean }
 type Open = { provider: Provider; mode: 'edit' | 'test' }
 
@@ -110,7 +112,7 @@ export function Providers() {
       {open?.mode === 'test' && (
         <Modal title={t('provider.test')} subtitle={names[open.provider.kind]} onClose={() => show()}>
           <form onSubmit={(e) => void test(e, open.provider)}>
-            {open.provider.kind !== 'webhook' && (
+            {!fixed.includes(open.provider.kind) && (
               <Field label={t(`provider.to_${open.provider.kind}`)} name="to"
                 type={open.provider.kind === 'smtp' || open.provider.kind === 'resend' ? 'email' : 'text'} />
             )}

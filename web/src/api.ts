@@ -51,7 +51,7 @@ export type Shift = { start: string; end: string; users: PersonRef[] }
 export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null }
 
 export type General = { organization: string; publicUrl: string; language: string; timezone: string }
-export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'webhook'
+export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string }
 export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; testedAt: string | null; lastError: string }
 

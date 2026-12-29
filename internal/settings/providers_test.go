@@ -28,7 +28,7 @@ func TestSecretIsKeptUntilTheDestinationChanges(t *testing.T) {
 		t.Fatalf("new destination kept the secret: %v", err)
 	}
 	list, err := s.Providers(ctx)
-	if err != nil || len(list) != 5 {
+	if err != nil || len(list) != 8 {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
 	for _, p := range list {
@@ -52,5 +52,24 @@ func TestResendCanBeSaved(t *testing.T) {
 	err := s.SaveProvider(context.Background(), actor, "resend", true, notify.Config{From: "a@example.com"}, "re_123456789")
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestChatProvidersKeepTheAddressSecret(t *testing.T) {
+	s, actor := newStore(t)
+	ctx := context.Background()
+	save := func(kind, secret string) error {
+		return s.SaveProvider(ctx, actor, kind, true, notify.Config{}, secret)
+	}
+	for _, kind := range []string{"discord", "rocketchat", "teams"} {
+		if err := save(kind, "not a url"); !errors.Is(err, ErrInvalid) {
+			t.Errorf("%s: %v", kind, err)
+		}
+		if err := save(kind, "https://chat.example.com/hooks/abc"); err != nil {
+			t.Errorf("%s: %v", kind, err)
+		}
+		if err := save(kind, ""); err != nil {
+			t.Errorf("%s should keep the address: %v", kind, err)
+		}
 	}
 }

@@ -58,6 +58,9 @@ func (s *Store) SaveProvider(ctx context.Context, actorID, kind string, enabled 
 		return ErrInvalid
 	}
 	needsSecret := kind != "smtp" || c.User != ""
+	if secret != "" && notify.ValidateSecret(kind, secret) != nil {
+		return ErrInvalid
+	}
 	if secret != "" && s.box == nil {
 		return ErrNoSecretKey
 	}

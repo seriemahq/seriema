@@ -27,7 +27,7 @@ import (
 
 var ErrInvalid = errors.New("invalid provider configuration")
 
-var Kinds = []string{"slack", "telegram", "smtp", "resend", "webhook"}
+var Kinds = []string{"slack", "telegram", "smtp", "resend", "discord", "rocketchat", "teams", "webhook"}
 
 // Variables so tests can point them at fake servers.
 var (
@@ -89,9 +89,28 @@ func Validate(kind string, c Config) error {
 	return nil
 }
 
+// secretURL lists the providers whose secret is the webhook address itself.
+var secretURL = []string{"discord", "rocketchat", "teams"}
+
+func webURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
+// ValidateSecret checks a secret before it is saved.
+func ValidateSecret(kind, secret string) error {
+	if slices.Contains(secretURL, kind) && !webURL(secret) {
+		return ErrInvalid
+	}
+	return nil
+}
+
 // Send delivers m. The secret never appears in the returned error.
 func Send(ctx context.Context, kind string, c Config, secret string, m Message) error {
 	if err := Validate(kind, c); err != nil {
+		return err
+	}
+	if err := ValidateSecret(kind, secret); err != nil {
 		return err
 	}
 	var err error
@@ -108,6 +127,8 @@ func Send(ctx context.Context, kind string, c Config, secret string, m Message) 
 				mac.Write(body)
 				h.Set("X-Seriema-Signature", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 			})
+	case "discord", "rocketchat", "teams":
+		err = sendChat(ctx, kind, secret, m)
 	case "resend":
 		err = sendResend(ctx, c, secret, m)
 	case "smtp":
@@ -157,6 +178,47 @@ func sendSlack(ctx context.Context, token string, m Message) error {
 	}
 	if err := json.Unmarshal(out, &res); err != nil || !res.OK {
 		return fmt.Errorf("slack: %s", res.Error)
+	}
+	return nil
+}
+
+// Discord rejects longer messages.
+const discordLimit = 2000
+
+func sendChat(ctx context.Context, kind, target string, m Message) error {
+	var payload any
+	switch kind {
+	case "discord":
+		content := []rune("**" + m.Subject + "**\n" + m.Text)
+		content = content[:min(len(content), discordLimit)]
+		// Text from an alert must not be able to ping everyone.
+		payload = map[string]any{"content": string(content), "allowed_mentions": map[string]any{"parse": []string{}}}
+	case "rocketchat":
+		payload = map[string]string{"text": "*" + m.Subject + "*\n" + m.Text}
+	case "teams":
+		// The Adaptive Card message that Teams workflow webhooks expect.
+		block := func(text, weight string) map[string]any {
+			return map[string]any{"type": "TextBlock", "text": text, "weight": weight, "wrap": true}
+		}
+		payload = map[string]any{"type": "message", "attachments": []any{map[string]any{
+			"contentType": "application/vnd.microsoft.card.adaptive",
+			"content": map[string]any{"type": "AdaptiveCard", "version": "1.4",
+				"$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+				"body":    []any{block(m.Subject, "Bolder"), block(m.Text, "Default")}},
+		}}}
+	}
+	out, err := post(ctx, target, payload, nil)
+	// The address carries the token, so it is dropped from network errors.
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+	if err != nil {
+		return err
+	}
+	var res struct{ Success *bool }
+	if kind == "rocketchat" && json.Unmarshal(out, &res) == nil && res.Success != nil && !*res.Success {
+		return errors.New("rocket.chat refused the message")
 	}
 	return nil
 }

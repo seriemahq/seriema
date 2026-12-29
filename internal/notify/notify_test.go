@@ -192,3 +192,42 @@ func TestResend(t *testing.T) {
 		t.Fatal("sender is required")
 	}
 }
+
+// For these the webhook address is the secret.
+func TestChatWebhooks(t *testing.T) {
+	var body string
+	url := server(t, func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		_, _ = io.WriteString(w, `{"success":true}`)
+	}) + "/hooks/SECRET-TOKEN"
+	for kind, want := range map[string]string{
+		"discord":    `"allowed_mentions":{"parse":[]}`,
+		"rocketchat": `"text":"*Test*\nhello"`,
+		"teams":      `"contentType":"application/vnd.microsoft.card.adaptive"`,
+	} {
+		if err := Send(ctx, kind, Config{}, url, msg); err != nil {
+			t.Fatal(kind, err)
+		}
+		if !strings.Contains(body, want) || !strings.Contains(body, "hello") {
+			t.Errorf("%s sent %s", kind, body)
+		}
+		err := Send(ctx, kind, Config{}, "http://127.0.0.1:1/hooks/SECRET-TOKEN", msg)
+		if err == nil || strings.Contains(err.Error(), "SECRET") {
+			t.Errorf("%s leaks the address: %v", kind, err)
+		}
+		if ValidateSecret(kind, "file:///etc/passwd") == nil {
+			t.Errorf("%s accepted a file address", kind)
+		}
+	}
+	refused := server(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"success":false}`)
+	})
+	if Send(ctx, "rocketchat", Config{}, refused, msg) == nil {
+		t.Error("rocket.chat refusal ignored")
+	}
+	long := Message{Subject: "s", Text: strings.Repeat("é", 3000)}
+	if err := Send(ctx, "discord", Config{}, url, long); err != nil || strings.Count(body, "é") > 2000 {
+		t.Errorf("discord limit: %v, %d", err, strings.Count(body, "é"))
+	}
+}

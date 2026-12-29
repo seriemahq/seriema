@@ -24,6 +24,9 @@ Administrators configure them in **Settings > Providers** and check each with **
 | Telegram | The bot token from @BotFather and the chat ID |
 | SMTP | Server, port, encryption, sender and, if required, user and password |
 | Resend | An API key and a sender on a domain verified in Resend |
+| Discord | The channel webhook URL (Edit channel > Integrations > Webhooks) |
+| Rocket.Chat | The URL of an incoming webhook integration |
+| Teams | The URL of the "When a Teams webhook request is received" workflow |
 | Webhook | An address and a signing key. Each call carries `X-Seriema-Signature: sha256=<HMAC of the body>` |
 
 ## Services and API keys

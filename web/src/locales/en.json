@@ -227,5 +227,11 @@
   "provider.about_resend": "E-mail through the Resend API.",
   "provider.secret_resend": "API key",
   "provider.to_resend": "Recipient e-mail",
-  "provider.fromHint": "An address on a domain verified in Resend."
+  "provider.fromHint": "An address on a domain verified in Resend.",
+  "provider.about_discord": "Messages to a Discord channel.",
+  "provider.secret_discord": "Webhook URL",
+  "provider.about_rocketchat": "Messages to a Rocket.Chat channel.",
+  "provider.secret_rocketchat": "Webhook URL",
+  "provider.about_teams": "Messages to a Microsoft Teams channel.",
+  "provider.secret_teams": "Webhook URL"
 }

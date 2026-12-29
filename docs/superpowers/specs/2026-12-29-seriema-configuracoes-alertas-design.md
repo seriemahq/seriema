@@ -22,13 +22,13 @@ Pronto quando:
 | Entra | Fica para depois |
 |---|---|
 | Tela de Configurações (Geral, Providers, Integrações) | Autenticação OIDC, aba de auditoria |
-| Providers Slack, Telegram, SMTP, Resend e Webhook, com teste | Discord, Rocket.Chat, Teams, Twilio, WhatsApp |
+| Providers Slack, Telegram, SMTP, Resend, Discord, Rocket.Chat, Teams e Webhook, com teste | Twilio, WhatsApp |
 | Serviços e chaves de API | Escalonamento e notificação |
 | Entrada Alertmanager, Grafana e genérica | Roteamento, manutenção, heartbeat |
 | Lista e detalhe de alertas; reconhecer e fechar | Alerta manual, alerta por e-mail |
 
-A especificação geral deixava Twilio, Teams e Discord fora da primeira versão. Eles entram,
-junto com Rocket.Chat, Resend e WhatsApp, na etapa 3.
+A especificação geral deixava Twilio, Teams e Discord fora da primeira versão. Teams e Discord já
+entraram nesta etapa; Twilio e WhatsApp ficam para a etapa 3.
 
 ## 3. Telas
 
@@ -48,6 +48,7 @@ e último erro. Há uma configuração por tipo.
 | Telegram | nenhum | token do bot | chat ID |
 | SMTP | servidor, porta, TLS, usuário, remetente | senha | e-mail |
 | Resend | remetente | chave de API | e-mail |
+| Discord, Rocket.Chat, Teams | nenhum | URL do webhook de entrada | a própria URL |
 | Webhook | URL | chave de assinatura | a própria URL |
 
 - Segredo nunca volta para o navegador: o campo mostra "configurado". Vazio mantém o atual.
@@ -161,6 +162,6 @@ Textos em pt-BR, inglês e espanhol, com documentação de cada integração.
 ## 9. Depois desta etapa
 
 2. Políticas de escalonamento, regras de notificação por pessoa e envio pelos quatro providers.
-3. Resend, Discord, Rocket.Chat, Teams, Twilio (SMS e ligação) e WhatsApp.
+3. Twilio (SMS e ligação) e WhatsApp.
 
 A comparação completa com o GoAlert continua pendente e deve ser feita antes de fechar a etapa 2.
