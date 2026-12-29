@@ -104,8 +104,8 @@
   "schedules.calendar": "Calendario",
   "schedules.layers": "Capas",
   "schedules.nobody": "Nadie",
-  "schedules.previous": "Dos semanas anteriores",
-  "schedules.next": "Próximas dos semanas",
+  "schedules.previous": "Período anterior",
+  "schedules.next": "Período siguiente",
   "schedules.today": "Hoy",
   "schedules.shownIn": "Horarios en {{zone}}",
   "overrides.title": "Cambios",
@@ -128,5 +128,9 @@
   "calendar.link": "Enlace del calendario",
   "oncall.team": "Equipo",
   "oncall.schedule": "Turno",
-  "oncall.who": "De guardia ahora"
+  "oncall.who": "De guardia ahora",
+  "schedules.view": "Vista",
+  "schedules.view_week": "Semana",
+  "schedules.view_fortnight": "2 semanas",
+  "schedules.view_month": "Mes"
 }

@@ -74,6 +74,10 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByRole('heading', { name: 'Primária', level: 1 })).toBeVisible()
   await expect(page.getByRole('img', { name: /^Bob ·/ }).first()).toBeVisible()
+  for (const name of ['2 semanas', 'Mês', 'Semana']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('img', { name: /^Bob ·/ }).first()).toBeVisible()
+  }
   await page.getByRole('link', { name: 'Plantão', exact: true }).click()
   await expect(page.getByRole('row', { name: /Primária.*Bob/ })).toBeVisible()
   // An override takes Bob out, and the feed link is generated from the profile.

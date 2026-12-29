@@ -104,8 +104,8 @@
   "schedules.calendar": "Calendar",
   "schedules.layers": "Layers",
   "schedules.nobody": "Nobody",
-  "schedules.previous": "Previous two weeks",
-  "schedules.next": "Next two weeks",
+  "schedules.previous": "Previous period",
+  "schedules.next": "Next period",
   "schedules.today": "Today",
   "schedules.shownIn": "Times in {{zone}}",
   "overrides.title": "Overrides",
@@ -128,5 +128,9 @@
   "calendar.link": "Calendar link",
   "oncall.team": "Team",
   "oncall.schedule": "Schedule",
-  "oncall.who": "On call now"
+  "oncall.who": "On call now",
+  "schedules.view": "View",
+  "schedules.view_week": "Week",
+  "schedules.view_fortnight": "2 weeks",
+  "schedules.view_month": "Month"
 }

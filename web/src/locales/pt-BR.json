@@ -104,8 +104,8 @@
   "schedules.calendar": "Calendário",
   "schedules.layers": "Camadas",
   "schedules.nobody": "Ninguém",
-  "schedules.previous": "Duas semanas anteriores",
-  "schedules.next": "Próximas duas semanas",
+  "schedules.previous": "Período anterior",
+  "schedules.next": "Próximo período",
   "schedules.today": "Hoje",
   "schedules.shownIn": "Horários em {{zone}}",
   "overrides.title": "Trocas",
@@ -128,5 +128,9 @@
   "calendar.link": "Link do calendário",
   "oncall.team": "Time",
   "oncall.schedule": "Escala",
-  "oncall.who": "De plantão agora"
+  "oncall.who": "De plantão agora",
+  "schedules.view": "Visualização",
+  "schedules.view_week": "Semana",
+  "schedules.view_fortnight": "2 semanas",
+  "schedules.view_month": "Mês"
 }

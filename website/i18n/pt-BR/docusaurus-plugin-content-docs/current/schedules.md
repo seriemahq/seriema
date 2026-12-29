@@ -10,6 +10,8 @@ A escala define quem está de plantão e quando. Crie em **Times → seu time �
 - **Trocas pontuais** permitem cobrir, somar ou retirar alguém por um período sem mudar a escala.
 - Só membros ativos do time contam: remover alguém muda a ordem de quem vem depois.
 
+O calendário tem visões de semana, duas semanas e mês; o navegador lembra a sua escolha.
+
 ## Seu calendário
 
 No seu perfil, gere um link de calendário e assine no Google Agenda, Outlook ou outro app que leia iCal. Quem tiver o link lê seus plantões; gere outro ou revogue quando quiser.

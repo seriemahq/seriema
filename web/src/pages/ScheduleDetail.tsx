@@ -8,13 +8,22 @@ import { Modal } from '../components/Modal'
 import { ScheduleForm, type ScheduleInput } from '../components/ScheduleForm'
 import { Select } from '../components/Select'
 import { Timeline } from '../components/Timeline'
+import { MonthGrid, WeekGrid } from '../components/Calendar'
+import { period, step, views, type View } from '../timeline'
 
 type Detail = { schedule: Schedule; overrides: Override[] | null; members: PersonRef[]; canManage: boolean; canOverride: boolean }
 
-const DAYS = 14
-const midnight = (offset: number) => {
+const today = () => {
   const d = new Date()
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
+const savedView = (): View => views.find((v) => v === localStorage.getItem('calendarView')) ?? 'week'
+
+/** The language's first day of the week, 0 (Sunday) to 6; Monday when unknown. */
+function firstDayOf(language: string) {
+  const locale = new Intl.Locale(language) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }
+  return (locale.getWeekInfo?.().firstDay ?? 1) % 7
 }
 
 export function ScheduleDetail({ me }: { me: User }) {
@@ -24,17 +33,23 @@ export function ScheduleDetail({ me }: { me: User }) {
   const { error, run, clear } = useAsync()
   const [detail, setDetail] = useState<Detail>()
   const [shifts, setShifts] = useState<Shift[]>([])
-  const [offset, setOffset] = useState(0)
+  const [view, setView] = useState<View>(savedView)
+  const [anchor, setAnchor] = useState(today)
   const [adding, setAdding] = useState(false)
   const [kind, setKind] = useState<Override['kind']>('replace')
-  const from = midnight(offset)
+  const { from, days } = period(view, anchor, firstDayOf(i18n.language))
+  const until = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
+  function pick(next: View) {
+    localStorage.setItem('calendarView', next)
+    setView(next)
+  }
 
   const load = () => run(async () => {
     setDetail(await api<Detail>('GET', `/schedules/${id}`))
-    const query = new URLSearchParams({ from: from.toISOString(), to: midnight(offset + DAYS).toISOString() })
+    const query = new URLSearchParams({ from: from.toISOString(), to: until.toISOString() })
     setShifts(await api<Shift[]>('GET', `/schedules/${id}/shifts?${query}`))
   })
-  useEffect(() => { void load() }, [id, offset])
+  useEffect(() => { void load() }, [id, from.getTime(), days])
 
   if (!detail) return <ErrorText code={error} />
   const { schedule, members, canManage, canOverride } = detail
@@ -42,6 +57,11 @@ export function ScheduleDetail({ me }: { me: User }) {
   const name = (userId: string) => members.find((m) => m.id === userId)?.name ?? `#${userId}`
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
   const options = members.map((m) => ({ value: m.id, label: m.name }))
+
+  const title = view === 'month'
+    ? new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(anchor)
+    : new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })
+      .formatRange(from, new Date(until.getTime() - 1))
 
   async function save(input: ScheduleInput) {
     if (await run(() => api('PUT', `/schedules/${id}`, input))) {
@@ -88,12 +108,20 @@ export function ScheduleDetail({ me }: { me: User }) {
       {!tab && (
         <>
           <div className="tools">
-            <button className="quiet" onClick={() => setOffset(offset - DAYS)} aria-label={t('schedules.previous')}>←</button>
-            <button className="quiet" onClick={() => setOffset(0)}>{t('schedules.today')}</button>
-            <button className="quiet" onClick={() => setOffset(offset + DAYS)} aria-label={t('schedules.next')}>→</button>
-            <span className="count">{t('schedules.shownIn', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</span>
+            <button className="quiet" onClick={() => setAnchor(step(view, anchor, -1))} aria-label={t('schedules.previous')}>←</button>
+            <button className="quiet" onClick={() => setAnchor(today())}>{t('schedules.today')}</button>
+            <button className="quiet" onClick={() => setAnchor(step(view, anchor, 1))} aria-label={t('schedules.next')}>→</button>
+            <h2 className="period">{title}</h2>
+            <div className="segmented" role="group" aria-label={t('schedules.view')}>
+              {views.map((v) => (
+                <button key={v} aria-pressed={v === view} onClick={() => pick(v)}>{t(`schedules.view_${v}`)}</button>
+              ))}
+            </div>
           </div>
-          <Timeline shifts={shifts} from={from} days={DAYS} />
+          {view === 'week' && <WeekGrid shifts={shifts} from={from} days={days} />}
+          {view === 'fortnight' && <Timeline shifts={shifts} from={from} days={days} />}
+          {view === 'month' && <MonthGrid shifts={shifts} from={from} days={days} month={anchor.getMonth()} />}
+          <p className="zone">{t('schedules.shownIn', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
         </>
       )}
 

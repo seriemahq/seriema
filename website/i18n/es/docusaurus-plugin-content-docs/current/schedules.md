@@ -10,6 +10,8 @@ Un turno define quién está de guardia y cuándo. Créalo en **Equipos → tu e
 - Los **cambios** permiten cubrir, sumar o retirar a alguien por un período sin modificar el turno.
 - Solo cuentan los miembros activos del equipo: quitar a alguien cambia el orden de quienes siguen.
 
+El calendario tiene vistas de semana, dos semanas y mes; el navegador recuerda tu elección.
+
 ## Tu calendario
 
 En tu perfil, genera un enlace de calendario y suscríbete en Google Calendar, Outlook u otra aplicación que lea iCal. Cualquiera con el enlace ve tus guardias; genera otro o revócalo cuando quieras.

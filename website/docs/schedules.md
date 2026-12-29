@@ -10,6 +10,8 @@ A schedule says who is on call and when. Create it in **Teams → your team → 
 - **Overrides** let someone cover, join or leave for a period without changing the schedule.
 - Only active team members count: removing someone changes the order for those after them.
 
+The calendar has week, two-week and month views; your choice is remembered in the browser.
+
 ## Your calendar
 
 In your profile, generate a calendar link and subscribe to it in Google Calendar, Outlook or any app that reads iCal. Anyone with the link can read your shifts; generate a new one or revoke it at any time.
