@@ -157,6 +157,9 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await webhook.getByRole('button', { name: 'Enviar teste' }).click()
   await dialog.getByRole('button', { name: 'Enviar', exact: true }).click()
   await expect(dialog.getByRole('alert')).toContainText('connect')
+  // Enabled but failing its last test is a warning, not a success.
+  await expect(webhook).toHaveClass('warn')
+  await expect(webhook).toContainText('Ligado, com falha')
   await dialog.getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('link', { name: 'Integrações' }).click()
   await page.getByRole('button', { name: 'Novo serviço' }).click()

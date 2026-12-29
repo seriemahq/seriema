@@ -256,5 +256,6 @@
   "provider.step_rocketchat_3": "Guarde y copie la Webhook URL.",
   "provider.step_teams_1": "En el canal, abra el menú ⋯ y elija Workflows.",
   "provider.step_teams_2": "Seleccione el flujo que publica en el canal al recibir una solicitud de webhook.",
-  "provider.step_teams_3": "Termine y copie la URL."
+  "provider.step_teams_3": "Termine y copie la URL.",
+  "provider.warn": "Activado, con fallo"
 }

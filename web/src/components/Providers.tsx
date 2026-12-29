@@ -51,7 +51,7 @@ export function Providers() {
   }
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
   const state = (p: Provider) => (!p.testedAt && !p.hasSecret && !Object.keys(p.config).length
-    ? 'unconfigured' : p.enabled ? 'on' : 'off')
+    ? 'unconfigured' : !p.enabled ? 'off' : p.lastError ? 'warn' : 'on')
 
   return (
     <>

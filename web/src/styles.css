@@ -420,7 +420,7 @@ label.pick input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0
 .guide pre { margin: 0; overflow-x: auto; font-size: .85rem; }
 .guide a { color: var(--accent-text); justify-self: start; }
 
-:root { --ok: light-dark(#157347, #4ade80); }
+:root { --ok: light-dark(#157347, #4ade80); --warn: light-dark(#8a5a00, #fbbf24); }
 .tag.on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 13%, transparent); font-weight: 600; }
 .tag.on::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .35rem; border-radius: 50%; background: currentColor; }
 label.switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; cursor: pointer; }
@@ -431,3 +431,6 @@ label.switch { display: flex; justify-content: space-between; align-items: cente
 @media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }
 .dialog-head:has(.logo) { border-radius: 13px 13px 0 0; }
 .providers article.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--panel)); box-shadow: inset 0 0 0 1px var(--ok); }
+.tag.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 14%, transparent); font-weight: 600; }
+.tag.warn::before { content: '!'; margin-right: .35rem; font-weight: 800; }
+.providers article.warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); box-shadow: inset 0 0 0 1px var(--warn); }
