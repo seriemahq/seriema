@@ -9,6 +9,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
   const { t } = useTranslation()
   const { error, run } = useAsync()
   const [saved, setSaved] = useState(false)
+  const [link, setLink] = useState('')
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -52,6 +53,23 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
           <Field label={t('field.currentPassword')} name="current" type="password" />
           <Field label={t('field.newPassword')} name="new" type="password" minLength={10} />
           <button>{t('profile.changePassword')}</button>
+        </form>
+      </section>
+      <section className="section">
+        <h2>{t('calendar.title')}</h2>
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          void run(async () => setLink(location.origin + (await api<{ path: string }>('POST', '/me/calendar-token')).path))
+        }}>
+          <p>{t('calendar.hint')}</p>
+          {link && <Field label={t('calendar.link')} value={link} readOnly onFocus={(e) => e.target.select()} />}
+          <div className="row">
+            <button>{t('calendar.create')}</button>
+            <button type="button" className="quiet"
+              onClick={() => void run(() => api('DELETE', '/me/calendar-token')).then((ok) => ok && setLink(''))}>
+              {t('calendar.revoke')}
+            </button>
+          </div>
         </form>
       </section>
     </>

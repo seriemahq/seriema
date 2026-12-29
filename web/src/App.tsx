@@ -4,6 +4,7 @@ import { api, type User } from './api'
 import { Layout } from './components/Layout'
 import i18n from './i18n'
 import { Login } from './pages/Login'
+import { OnCall } from './pages/OnCall'
 import { People } from './pages/People'
 import { Profile } from './pages/Profile'
 import { ScheduleDetail } from './pages/ScheduleDetail'
@@ -37,12 +38,13 @@ export function App() {
     <BrowserRouter>
       <Layout me={state.user} onLogout={logout}>
         <Routes>
+          <Route path="/on-call" element={<OnCall />} />
           <Route path="/teams" element={<Teams me={state.user} />} />
           <Route path="/teams/:id/:tab?" element={<TeamDetail me={state.user} />} />
           <Route path="/schedules/:id/:tab?" element={<ScheduleDetail me={state.user} />} />
           <Route path="/people" element={<People me={state.user} />} />
           <Route path="/profile" element={<Profile me={state.user} onUser={enter} />} />
-          <Route path="*" element={<Navigate to="/teams" replace />} />
+          <Route path="*" element={<Navigate to="/on-call" replace />} />
         </Routes>
       </Layout>
     </BrowserRouter>
