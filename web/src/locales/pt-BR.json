@@ -86,8 +86,6 @@
   "schedules.removeLayer": "Remover camada",
   "schedules.participants": "Ordem do rodízio",
   "schedules.addPerson": "Adicionar pessoa",
-  "schedules.moveUp": "Subir {{name}}",
-  "schedules.moveDown": "Descer {{name}}",
   "schedules.removePerson": "Remover {{name}}",
   "schedules.start": "Primeira troca (fuso da escala)",
   "schedules.rotation": "Rodízio",
@@ -141,5 +139,10 @@
   "profile.theme": "Tema",
   "theme.light": "Claro",
   "theme.dark": "Escuro",
-  "theme.system": "Sistema"
+  "theme.system": "Sistema",
+  "schedules.dragHint": "Arraste para ordenar, ou use as setas do teclado. O primeiro começa o rodízio.",
+  "schedules.reorder": "Reordenar {{name}}, posição {{n}} de {{total}}",
+  "schedules.first": "Começa",
+  "schedules.addName": "Adicionar {{name}}",
+  "schedules.addAll": "Adicionar todos"
 }

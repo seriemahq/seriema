@@ -86,8 +86,6 @@
   "schedules.removeLayer": "Remove layer",
   "schedules.participants": "Rotation order",
   "schedules.addPerson": "Add person",
-  "schedules.moveUp": "Move {{name}} up",
-  "schedules.moveDown": "Move {{name}} down",
   "schedules.removePerson": "Remove {{name}}",
   "schedules.start": "First handoff (schedule time zone)",
   "schedules.rotation": "Rotation",
@@ -141,5 +139,10 @@
   "profile.theme": "Theme",
   "theme.light": "Light",
   "theme.dark": "Dark",
-  "theme.system": "System"
+  "theme.system": "System",
+  "schedules.dragHint": "Drag to sort, or use the arrow keys. The first one starts the rotation.",
+  "schedules.reorder": "Reorder {{name}}, position {{n}} of {{total}}",
+  "schedules.first": "Starts",
+  "schedules.addName": "Add {{name}}",
+  "schedules.addAll": "Add everyone"
 }

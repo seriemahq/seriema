@@ -235,8 +235,6 @@ dialog::backdrop { background: #09090b99; backdrop-filter: blur(3px); }
 .row.end { justify-content: flex-end; }
 .layer { display: grid; gap: .9rem; margin: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
 .layer legend { font-weight: 600; padding: 0 .4rem; }
-.order { margin: 0; padding: 0 0 0 1.4rem; display: grid; gap: .25rem; }
-.order li > span { display: inline-block; min-width: 12rem; }
 .window { display: grid; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 .window > button { justify-self: start; }
 .days { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -310,3 +308,21 @@ dialog:has(.picker) { width: min(48rem, calc(100vw - 2rem)); }
 
 .appearance { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.2rem; }
 .appearance .segmented { margin: 0; }
+
+.rotation { display: grid; gap: .5rem; min-width: 0; }
+.hint { margin: 0; color: var(--muted); font-size: .9rem; }
+.rotation ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.rotation li { display: flex; align-items: center; gap: .25rem; padding-right: .35rem; background: var(--panel); border: 1px solid var(--field-line); border-radius: 8px; }
+.rotation li.dragging { border-color: var(--accent); box-shadow: 0 6px 18px #0003; }
+button.handle { flex: 1; min-width: 0; justify-content: flex-start; gap: .7rem; min-height: 2.9rem; padding-inline: .7rem; background: transparent; color: var(--fg); font-weight: 500; cursor: grab; touch-action: none; user-select: none; }
+button.handle:hover { background: transparent; }
+.dragging button.handle { cursor: grabbing; }
+.handle .icon { color: var(--muted); stroke-width: 3; }
+.handle .position { min-width: 1.2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.handle .dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; }
+.handle .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.available { display: grid; gap: .4rem; padding-top: .3rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button { min-height: 2.1rem; padding: .2rem .7rem; border-radius: 99px; }
+button.link { background: transparent; color: var(--accent-text); }
+button.link:hover { background: var(--hover); }

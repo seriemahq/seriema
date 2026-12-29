@@ -86,8 +86,6 @@
   "schedules.removeLayer": "Quitar capa",
   "schedules.participants": "Orden de rotación",
   "schedules.addPerson": "Agregar persona",
-  "schedules.moveUp": "Subir a {{name}}",
-  "schedules.moveDown": "Bajar a {{name}}",
   "schedules.removePerson": "Quitar a {{name}}",
   "schedules.start": "Primer relevo (zona del turno)",
   "schedules.rotation": "Rotación",
@@ -141,5 +139,10 @@
   "profile.theme": "Tema",
   "theme.light": "Claro",
   "theme.dark": "Oscuro",
-  "theme.system": "Sistema"
+  "theme.system": "Sistema",
+  "schedules.dragHint": "Arrastra para ordenar, o usa las flechas del teclado. El primero empieza la rotación.",
+  "schedules.reorder": "Reordenar a {{name}}, posición {{n}} de {{total}}",
+  "schedules.first": "Empieza",
+  "schedules.addName": "Agregar a {{name}}",
+  "schedules.addAll": "Agregar a todos"
 }

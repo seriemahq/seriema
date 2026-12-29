@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Layer, PersonRef, Schedule, Window } from '../api'
 import { ErrorText, Field } from './Field'
 import { Icon } from './Icon'
+import { RotationOrder } from './RotationOrder'
 import { Select } from './Select'
 
 export type ScheduleInput = Pick<Schedule, 'name' | 'timezone' | 'layers'>
@@ -33,15 +34,9 @@ export function ScheduleForm({ members, initial, timezone, error, onSave, onCanc
   const [name, setName] = useState(initial?.name ?? '')
   const [zone, setZone] = useState(initial?.timezone ?? timezone)
   const [layers, setLayers] = useState<Layer[]>(initial?.layers ?? [newLayer()])
-  const names = new Map(members.map((m) => [m.id, m.name]))
   const patch = (i: number, change: Partial<Layer>) =>
     setLayers(layers.map((l, j) => (j === i ? { ...l, ...change } : l)))
 
-  function move(i: number, from: number, by: number) {
-    const next = [...layers[i].participants]
-    ;[next[from], next[from + by]] = [next[from + by], next[from]]
-    patch(i, { participants: next })
-  }
   function patchWindow(i: number, w: number, change: Partial<Window>) {
     patch(i, { restrictions: layers[i].restrictions!.map((r, j) => (j === w ? { ...r, ...change } : r)) })
   }
@@ -69,25 +64,7 @@ export function ScheduleForm({ members, initial, timezone, error, onSave, onCanc
                 onChange={(e) => patch(i, { rotation: { kind: 'hours', hours: Number(e.target.value) } })} />
             )}
           </div>
-          <span className="select-label">{t('schedules.participants')}</span>
-          <ol className="order">
-            {l.participants.map((id, p) => (
-              <li key={id}>
-                <span>{names.get(id) ?? `#${id}`}</span>
-                <button type="button" className="icon-button" disabled={p === 0} onClick={() => move(i, p, -1)}
-                  aria-label={t('schedules.moveUp', { name: names.get(id) })}>↑</button>
-                <button type="button" className="icon-button" disabled={p === l.participants.length - 1}
-                  onClick={() => move(i, p, 1)} aria-label={t('schedules.moveDown', { name: names.get(id) })}>↓</button>
-                <button type="button" className="icon-button"
-                  onClick={() => patch(i, { participants: l.participants.filter((x) => x !== id) })}
-                  aria-label={t('schedules.removePerson', { name: names.get(id) })}><Icon name="close" /></button>
-              </li>
-            ))}
-          </ol>
-          <Select label={t('schedules.addPerson')} value=""
-            onChange={(v) => v && patch(i, { participants: [...l.participants, v] })}
-            options={[{ value: '', label: t('schedules.addPerson') },
-              ...members.filter((m) => !l.participants.includes(m.id)).map((m) => ({ value: m.id, label: m.name }))]} />
+          <RotationOrder members={members} value={l.participants} onChange={(participants) => patch(i, { participants })} />
           {l.restrictions?.map((r, w) => (
             <div key={w} className="window">
               <span className="select-label">{t('schedules.windows')}</span>
