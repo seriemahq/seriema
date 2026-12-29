@@ -57,7 +57,7 @@ export type Report = {
   days: { date: string; count: number }[]; services: { name: string; team: string; count: number; open: number }[]
 }
 
-export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string; autoCloseDays: number; cleanupDays: number }
+export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string; autoCloseDays: number; cleanupDays: number; requiredLabels: string; limits: Record<string, number> }
 export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook' | 'twilio'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string; buttons?: boolean }
 export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; hasAppToken: boolean; testedAt: string | null; lastError: string }
@@ -72,7 +72,7 @@ export type Policy = { id: string; teamId: string; name: string; repeat: number;
 export type SentNotice = { userName: string; kind: 'alert' | 'change'; provider: string; status: 'pending' | 'sent' | 'failed' | 'canceled'; error: string; runAt: string; sentAt: string | null }
 
 export type ApiKey = { id: string; name: string; kind: 'alertmanager' | 'grafana' | 'generic'; last4: string; createdAt: string; lastUsedAt: string | null }
-export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[]; policyId: string | null; hasSchedule: boolean; maintenanceUntil: string | null; heartbeats: Heartbeat[] }
+export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[]; policyId: string | null; hasSchedule: boolean; maintenanceUntil: string | null; heartbeats: Heartbeat[]; brokenPolicy: boolean }
 export type Heartbeat = { id: string; name: string; timeoutMinutes: number; last4: string; lastPingAt: string | null; down: boolean }
 
 export type AlertStatus = 'open' | 'acked' | 'closed'

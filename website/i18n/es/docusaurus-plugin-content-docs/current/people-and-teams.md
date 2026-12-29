@@ -17,3 +17,9 @@ Desactivar a una persona cierra su sesión y bloquea nuevos accesos. El último 
 ## Equipos
 
 Los administradores crean y eliminan equipos en **Equipos**. Abre un equipo para editarlo, añadir miembros y elegir quién es responsable.
+
+## Etiquetas, favoritos y búsqueda
+
+Los servicios, turnos y políticas admiten etiquetas (`clave=valor`); los equipos y todos ellos se pueden marcar como
+favoritos, y aparecen primero. La búsqueda mira nombres y etiquetas. En Configuración, General, se pueden exigir claves
+de etiqueta en los servicios nuevos y cambiar los límites del sistema.

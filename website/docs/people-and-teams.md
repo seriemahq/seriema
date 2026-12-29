@@ -17,3 +17,9 @@ Deactivating a person signs them out and blocks new sign-ins. The last active ad
 ## Teams
 
 Administrators create and delete teams under **Teams**. Open a team to edit it, add members and choose who manages it.
+
+## Labels, favorites and search
+
+Services, schedules and policies take labels (`key=value`); teams and all of these can be marked as favorites, which
+come first. The search box matches names and labels. Under Settings, General, you can require label keys on new
+services and change the system limits.

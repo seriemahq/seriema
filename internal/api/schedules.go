@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/schedule"
 )
 
@@ -70,10 +71,17 @@ func (s *server) readSchedule(w http.ResponseWriter, r *http.Request, teamID str
 		len(in.Layers) == 0 || len(in.Layers) > 10 {
 		return in, errInvalid
 	}
+	people, err := limits.Of(r.Context(), s.Pool, "peoplePerRotation")
+	if err != nil {
+		return in, err
+	}
 	seen := map[string]bool{}
 	for i, l := range in.Layers {
 		if !validLayer(l, members) || len(l.ID) > 40 || strings.Contains(l.ID, "/") {
 			return in, errInvalid
+		}
+		if len(l.Participants) > people {
+			return in, limits.ErrReached
 		}
 		if l.ID == "" || seen[l.ID] {
 			in.Layers[i].ID = strings.ToLower(rand.Text())

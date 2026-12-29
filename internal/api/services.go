@@ -6,7 +6,10 @@ import (
 	"github.com/seriemahq/seriema/internal/directory"
 )
 
-type serviceInput struct{ TeamID, Name, Description, Kind string }
+type serviceInput struct {
+	TeamID, Name, Description, Kind string
+	Labels                          map[string]string
+}
 
 func (s *server) listServices(w http.ResponseWriter, r *http.Request, _ directory.User) error {
 	list, err := s.Services.Services(r.Context())
@@ -25,9 +28,18 @@ func (s *server) createService(w http.ResponseWriter, r *http.Request, me direct
 	if !uuidPattern.MatchString(in.TeamID) {
 		return errInvalid
 	}
+	// Checked first, so that a service never exists without its required labels.
+	if err := s.Organize.Check(r.Context(), "service", in.Labels); err != nil {
+		return err
+	}
 	id, err := s.Services.CreateService(r.Context(), me.ID, in.TeamID, in.Name, in.Description)
 	if err != nil {
 		return err
+	}
+	if len(in.Labels) > 0 {
+		if err := s.Organize.SetLabels(r.Context(), me.ID, "service", id, in.Labels); err != nil {
+			return err
+		}
 	}
 	writeJSON(w, 201, map[string]string{"id": id})
 	return nil

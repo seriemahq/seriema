@@ -18,6 +18,8 @@ import (
 	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/internal/limits"
+	"github.com/seriemahq/seriema/internal/organize"
 	"github.com/seriemahq/seriema/internal/settings"
 )
 
@@ -42,6 +44,8 @@ type Deps struct {
 	Dispatch        *dispatch.Dispatcher
 	Actions         *chat.Actions
 	Handover        *handover.Store
+	Organize        *organize.Store
+	Pool            limits.Querier // for limits checked at the edge
 }
 
 type server struct{ Deps }
@@ -134,6 +138,9 @@ func New(d Deps) http.Handler {
 	signedIn("GET /api/schedules/{id}/shifts", s.scheduleShifts)
 	signedIn("POST /api/schedules/{id}/overrides", s.createOverride)
 	signedIn("DELETE /api/overrides/{id}", s.deleteOverride)
+	signedIn("GET /api/organize", s.organized)
+	signedIn("PUT /api/favorites", s.favorite)
+	signedIn("PUT /api/labels/{kind}/{id}", s.setLabels)
 	signedIn("GET /api/oncall", s.onCall)
 	signedIn("POST /api/schedules/{id}/temporaries", s.createTemporary)
 	signedIn("DELETE /api/schedules/{id}/temporaries/{temporary}", s.deleteTemporary)

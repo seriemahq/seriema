@@ -5,12 +5,14 @@ import { api, useAsync, type Team, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
+import { SearchBox, Star, useOrganize } from '../components/Organize'
 
 export function Teams({ me }: { me: User }) {
   const { t } = useTranslation()
   const { error, run, clear } = useAsync()
   const [teams, setTeams] = useState<Team[]>()
   const [creating, setCreating] = useState(false)
+  const organize = useOrganize()
   const load = () => run(async () => setTeams(await api<Team[]>('GET', '/teams')))
   useEffect(() => { void load() }, [])
 
@@ -36,10 +38,12 @@ export function Teams({ me }: { me: User }) {
       </header>
       {!creating && <ErrorText code={error} />}
       {teams?.length === 0 && <p className="empty">{t('teams.empty')}</p>}
+      {!!teams?.length && <div className="tools"><SearchBox organize={organize} /></div>}
       {!!teams?.length && (
         <ul className="teams">
-          {teams.map((team) => (
-            <li key={team.id}>
+          {organize.arrange(teams).map((team) => (
+            <li key={team.id} className="starred">
+              <Star organize={organize} kind="team" id={team.id} name={team.name} />
               <Link to={`/teams/${team.id}`}><strong>{team.name}</strong><span>{team.description}</span></Link>
             </li>
           ))}

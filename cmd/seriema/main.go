@@ -25,6 +25,7 @@ import (
 	"github.com/seriemahq/seriema/internal/handover"
 	"github.com/seriemahq/seriema/internal/i18n"
 	"github.com/seriemahq/seriema/internal/metrics"
+	"github.com/seriemahq/seriema/internal/organize"
 	"github.com/seriemahq/seriema/internal/settings"
 	"github.com/seriemahq/seriema/web"
 )
@@ -97,7 +98,7 @@ func run() error {
 		}
 	}()
 	handler := api.New(api.Deps{
-		Handover: over,
+		Handover: over, Organize: organize.NewStore(pool), Pool: pool,
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
 		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
 		Settings: cfgStore, Services: catalog.NewStore(pool),

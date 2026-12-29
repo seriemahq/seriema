@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api, useAsync, type PersonRef, type Schedule } from '../api'
 import { ErrorText } from './Field'
 import { Icon } from './Icon'
+import { LabelList, SearchBox, Star, useOrganize } from './Organize'
 import { ScheduleForm, type ScheduleInput } from './ScheduleForm'
 
 type Props = { teamId: string; members: PersonRef[]; canManage: boolean; timezone: string }
@@ -14,6 +15,7 @@ export function TeamSchedules({ teamId, members, canManage, timezone }: Props) {
   const { error, run, clear } = useAsync()
   const [list, setList] = useState<Schedule[]>()
   const [creating, setCreating] = useState(false)
+  const organize = useOrganize()
   useEffect(() => { void run(async () => setList(await api<Schedule[]>('GET', `/teams/${teamId}/schedules`))) }, [teamId])
 
   async function create(input: ScheduleInput) {
@@ -43,9 +45,14 @@ export function TeamSchedules({ teamId, members, canManage, timezone }: Props) {
       )}
       <ErrorText code={error} />
       {list?.length === 0 && <p className="empty">{t('schedules.empty')}</p>}
+      {!!list?.length && <div className="tools"><SearchBox organize={organize} /></div>}
       <ul className="teams">
-        {list?.map((s) => (
-          <li key={s.id}><Link to={`/schedules/${s.id}`}><strong>{s.name}</strong><span>{s.timezone}</span></Link></li>
+        {organize.arrange(list ?? []).map((s) => (
+          <li key={s.id} className="starred">
+            <Star organize={organize} kind="schedule" id={s.id} name={s.name} />
+            <Link to={`/schedules/${s.id}`}><strong>{s.name}</strong><span>{s.timezone}</span></Link>
+            <LabelList organize={organize} kind="schedule" id={s.id} name={s.name} canEdit={canManage} />
+          </li>
         ))}
       </ul>
     </>

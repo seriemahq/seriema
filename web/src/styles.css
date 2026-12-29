@@ -572,3 +572,16 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .choices input, .bulk input, .alerts li > input { flex: none; width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; }
 .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .5rem 1.7rem; border-bottom: 1px solid var(--line); margin: 0; }
 @media (max-width: 760px) { .bulk { padding-inline: 1rem; } }
+
+/* Favorites and labels */
+.star { flex: none; font-size: 1.15rem; line-height: 1; color: var(--muted); }
+.star[aria-pressed="true"] { color: var(--warn); }
+.teams li.starred { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.teams li.starred > a { flex: 1; min-width: 0; }
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.marks ul { margin: 0; }
+.services header .grow { flex: 1; min-width: 0; }
+button.small { min-height: 1.8rem; padding: .1rem .6rem; font-size: .85rem; }
+.area { display: grid; gap: .35rem; }
+.tools .search { max-width: 18rem; }
+details > summary { cursor: pointer; font-weight: 500; margin-bottom: .5rem; }

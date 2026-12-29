@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/limits"
 )
 
 type Heartbeat struct {
@@ -53,6 +54,9 @@ func (s *Store) CreateHeartbeat(ctx context.Context, actorID, serviceID, name st
 	}
 	token := "hb_" + base64.RawURLEncoding.EncodeToString(raw)
 	err := s.write(ctx, func(tx pgx.Tx) error {
+		if err := limits.Room(ctx, tx, "heartbeatsPerService", "SELECT count(*) FROM heartbeats WHERE service_id = $1", serviceID); err != nil {
+			return err
+		}
 		var id string
 		if err := tx.QueryRow(ctx, `INSERT INTO heartbeats (service_id, name, timeout_minutes, hash, last4)
 			VALUES ($1,$2,$3,$4,$5) RETURNING id`, serviceID, name, minutes, hash(token), token[len(token)-4:]).Scan(&id); err != nil {

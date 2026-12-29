@@ -17,3 +17,9 @@ Desativar uma pessoa encerra a sessão dela e bloqueia novos acessos. O último 
 ## Times
 
 Administradores criam e excluem times em **Times**. Abra um time para editá-lo, adicionar membros e definir quem o gerencia.
+
+## Labels, favoritos e busca
+
+Serviços, escalas e políticas recebem labels (`chave=valor`); times e todos esses podem ser favoritados, e aparecem
+primeiro. A busca procura por nome e por label. Em Configurações, Geral, dá para exigir chaves de label nos serviços
+novos e mudar os limites do sistema.

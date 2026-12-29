@@ -137,3 +137,20 @@ test('a schedule takes a temporary period, a notice and a calendar address', asy
   await page.goto('/profile')
   await expect(page.getByRole('main')).toContainText('Feriados')
 })
+
+test('a service takes labels, becomes a favorite and is found by label', async ({ page }) => {
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+  const services = await (await page.request.get('/api/services')).json()
+  const name = services[0].name as string
+  await page.goto('/settings/integrations')
+  const card = page.getByRole('article', { name })
+  await card.getByRole('button', { name: 'Labels' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('camada=critica')
+  await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click()
+  await expect(card).toContainText('critica')
+  await card.getByRole('button', { name: `Favoritar ${name}` }).click()
+  await expect(card.getByRole('button', { name: `Tirar ${name} dos favoritos` })).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Buscar por nome ou label' }).fill('camada=critica')
+  await expect(page.getByRole('article')).toHaveCount(1)
+})
