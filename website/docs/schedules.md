@@ -12,6 +12,7 @@ A schedule says who is on call and when. Create it in **Teams → your team → 
 
 The calendar has week, two-week and month views; your choice is remembered in the browser.
 - When adding team members you can include them in a rotation: they join at the end of the queue.
+- The **On call** page shows every schedule: filter by team or name, hide, collapse and drag to reorder. The layout is kept in your browser.
 
 ## Your calendar
 

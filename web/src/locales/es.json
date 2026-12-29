@@ -125,7 +125,6 @@
   "calendar.revoke": "Revocar enlace",
   "calendar.link": "Enlace del calendario",
   "oncall.team": "Equipo",
-  "oncall.schedule": "Turno",
   "oncall.who": "De guardia ahora",
   "schedules.view": "Vista",
   "schedules.view_week": "Semana",
@@ -146,5 +145,14 @@
   "schedules.addName": "Agregar a {{name}}",
   "schedules.addAll": "Agregar a todos",
   "teams.joinRotation": "Incluir en la rotación",
-  "teams.joinRotationHint": "Opcional. Entran al final de la cola; quien está de guardia ahora sigue."
+  "teams.joinRotationHint": "Opcional. Entran al final de la cola; quien está de guardia ahora sigue.",
+  "oncall.search": "Buscar turno o equipo",
+  "oncall.allTeams": "Equipo: todos",
+  "oncall.shown": "Turnos visibles",
+  "oncall.collapse": "Minimizar {{name}}",
+  "oncall.expand": "Expandir {{name}}",
+  "oncall.collapseAll": "Minimizar todos",
+  "oncall.expandAll": "Expandir todos",
+  "oncall.reorder": "Mover {{name}}",
+  "oncall.noneShown": "Ningún turno coincide con el filtro."
 }

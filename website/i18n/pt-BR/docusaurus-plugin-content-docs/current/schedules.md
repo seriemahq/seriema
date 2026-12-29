@@ -12,6 +12,7 @@ A escala define quem está de plantão e quando. Crie em **Times → seu time �
 
 O calendário tem visões de semana, duas semanas e mês; o navegador lembra a sua escolha.
 - Ao adicionar membros ao time, você pode incluí-los no rodízio: entram no fim da fila.
+- A página **Plantão** mostra todas as escalas: filtre por time ou nome, oculte, minimize e arraste para ordenar. O navegador guarda o arranjo.
 
 ## Seu calendário
 

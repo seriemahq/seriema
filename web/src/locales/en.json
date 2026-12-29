@@ -125,7 +125,6 @@
   "calendar.revoke": "Revoke link",
   "calendar.link": "Calendar link",
   "oncall.team": "Team",
-  "oncall.schedule": "Schedule",
   "oncall.who": "On call now",
   "schedules.view": "View",
   "schedules.view_week": "Week",
@@ -146,5 +145,14 @@
   "schedules.addName": "Add {{name}}",
   "schedules.addAll": "Add everyone",
   "teams.joinRotation": "Include in the rotation",
-  "teams.joinRotationHint": "Optional. They join at the end of the queue; whoever is on call now stays."
+  "teams.joinRotationHint": "Optional. They join at the end of the queue; whoever is on call now stays.",
+  "oncall.search": "Search schedule or team",
+  "oncall.allTeams": "Team: all",
+  "oncall.shown": "Shown schedules",
+  "oncall.collapse": "Collapse {{name}}",
+  "oncall.expand": "Expand {{name}}",
+  "oncall.collapseAll": "Collapse all",
+  "oncall.expandAll": "Expand all",
+  "oncall.reorder": "Move {{name}}",
+  "oncall.noneShown": "No schedule matches this filter."
 }

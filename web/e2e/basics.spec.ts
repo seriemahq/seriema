@@ -90,7 +90,18 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
     await expect(page.getByRole('img', { name: /^Bob ·/ }).first()).toBeVisible()
   }
   await page.getByRole('link', { name: 'Plantão', exact: true }).click()
-  await expect(page.getByRole('row', { name: /Primária.*Bob/ })).toBeVisible()
+  const card = page.getByRole('article', { name: 'Primária' })
+  await expect(card.getByRole('group', { name: 'De plantão agora' })).toContainText('Bob')
+  await card.getByRole('button', { name: 'Minimizar Primária' }).click()
+  await expect(card.getByRole('img')).toHaveCount(0)
+  await page.reload()
+  await expect(card.getByRole('button', { name: 'Expandir Primária' })).toBeVisible()
+  await card.getByRole('button', { name: 'Expandir Primária' }).click()
+  await expect(card.getByRole('img').first()).toBeVisible()
+  const chip = page.getByRole('button', { name: 'Plataforma · Primária' })
+  await chip.click()
+  await expect(card).toBeHidden()
+  await chip.click()
   // An override takes Bob out, and the feed link is generated from the profile.
   await page.getByRole('link', { name: 'Primária' }).click()
   await page.getByRole('link', { name: 'Trocas' }).click()
@@ -105,7 +116,7 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await dialog.getByRole('button', { name: 'Adicionar' }).click()
   await expect(page.getByRole('cell', { name: 'Bob' })).toBeVisible()
   await page.getByRole('link', { name: 'Plantão', exact: true }).click()
-  await expect(page.getByRole('row', { name: /Primária.*Ninguém/ })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Primária' }).getByRole('group', { name: 'De plantão agora' })).toContainText('Ninguém')
   // Someone added to the team can join a rotation at the same time.
   await page.request.post('/api/users', { headers: { 'X-Requested-With': 'seriema' },
     data: { name: 'Carol', email: 'carol@seriema.test', password: 'test-password-1', role: 'member' } })

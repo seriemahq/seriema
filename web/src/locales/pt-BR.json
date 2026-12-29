@@ -125,7 +125,6 @@
   "calendar.revoke": "Revogar link",
   "calendar.link": "Link do calendário",
   "oncall.team": "Time",
-  "oncall.schedule": "Escala",
   "oncall.who": "De plantão agora",
   "schedules.view": "Visualização",
   "schedules.view_week": "Semana",
@@ -146,5 +145,14 @@
   "schedules.addName": "Adicionar {{name}}",
   "schedules.addAll": "Adicionar todos",
   "teams.joinRotation": "Incluir no rodízio",
-  "teams.joinRotationHint": "Opcional. Entram no fim da fila; quem está de plantão agora continua."
+  "teams.joinRotationHint": "Opcional. Entram no fim da fila; quem está de plantão agora continua.",
+  "oncall.search": "Buscar escala ou time",
+  "oncall.allTeams": "Time: todos",
+  "oncall.shown": "Escalas exibidas",
+  "oncall.collapse": "Minimizar {{name}}",
+  "oncall.expand": "Expandir {{name}}",
+  "oncall.collapseAll": "Minimizar todas",
+  "oncall.expandAll": "Expandir todas",
+  "oncall.reorder": "Mover {{name}}",
+  "oncall.noneShown": "Nenhuma escala com esse filtro."
 }

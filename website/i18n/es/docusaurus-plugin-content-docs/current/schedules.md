@@ -12,6 +12,7 @@ Un turno define quién está de guardia y cuándo. Créalo en **Equipos → tu e
 
 El calendario tiene vistas de semana, dos semanas y mes; el navegador recuerda tu elección.
 - Al agregar miembros al equipo puedes incluirlos en la rotación: entran al final de la cola.
+- La página **Guardia** muestra todos los turnos: filtra por equipo o nombre, oculta, minimiza y arrastra para ordenar. El navegador guarda la disposición.
 
 ## Tu calendario
 
