@@ -43,3 +43,11 @@ func audit(ctx context.Context, tx pgx.Tx, actorID string, action, targetType st
 		actorID, action, targetType, targetID)
 	return err
 }
+
+// Audit records a configuration change inside the caller's transaction.
+func Audit(ctx context.Context, tx pgx.Tx, actorID, action, targetType, targetID string) error {
+	return audit(ctx, tx, actorID, action, targetType, targetID)
+}
+
+// Translate turns database errors into the errors of this package.
+func Translate(err error) error { return translate(err) }

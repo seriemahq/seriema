@@ -1,13 +1,17 @@
 // Package config reads Seriema settings from the environment.
 package config
 
-import "errors"
+import (
+	"encoding/base64"
+	"errors"
+)
 
 type Config struct {
 	Addr            string
 	DatabaseURL     string
 	DefaultLanguage string
 	SecureCookies   bool
+	SecretKey       []byte
 }
 
 func Load(getenv func(string) string) (Config, error) {
@@ -19,6 +23,13 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if c.DatabaseURL == "" {
 		return Config{}, errors.New("SERIEMA_DATABASE_URL is required")
+	}
+	if raw := getenv("SERIEMA_SECRET_KEY"); raw != "" {
+		key, err := base64.StdEncoding.DecodeString(raw)
+		if err != nil || len(key) != 32 {
+			return Config{}, errors.New("SERIEMA_SECRET_KEY must be 32 bytes in base64 (openssl rand -base64 32)")
+		}
+		c.SecretKey = key
 	}
 	return c, nil
 }
