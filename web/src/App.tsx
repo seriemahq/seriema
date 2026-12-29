@@ -47,7 +47,7 @@ export function App() {
     <BrowserRouter>
       <Layout me={state.user} onLogout={logout}>
         <Routes>
-          {state.user.role === 'admin' && <Route path="/overview" element={<Overview />} />}
+          <Route path="/overview" element={<Overview me={state.user} />} />
           <Route path="/on-call" element={<OnCall />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/alerts/:id" element={<AlertDetail />} />

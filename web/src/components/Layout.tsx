@@ -19,12 +19,10 @@ export function Layout({ me, children, onLogout }: { me: User; children: ReactNo
       <header className="rail">
         <Brand />
         <nav aria-label={t('nav.main')}>
-          {me.role === 'admin' && (
-            <NavLink to="/overview">
-              <Icon name="checklist" />{t('nav.overview')}
-              {!!pending && <span className="badge" aria-label={t('overview.pending', { count: pending })}>{pending}</span>}
-            </NavLink>
-          )}
+          <NavLink to="/overview">
+            <Icon name="checklist" />{t('nav.overview')}
+            {!!pending && <span className="badge" aria-label={t('overview.pending', { count: pending })}>{pending}</span>}
+          </NavLink>
           <NavLink to="/on-call"><Icon name="oncall" />{t('nav.oncall')}</NavLink>
           <NavLink to="/alerts"><Icon name="alert" />{t('nav.alerts')}</NavLink>
           <NavLink to="/teams"><Icon name="teams" />{t('nav.teams')}</NavLink>

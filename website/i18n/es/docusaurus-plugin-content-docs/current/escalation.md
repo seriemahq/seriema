@@ -12,7 +12,7 @@ Todavía no hay llamadas ni SMS. Una alerta de madrugada puede no despertar a na
 
 ## Antes de empezar
 
-Quien administra ve en **Vista general** lo que todavía falta configurar.
+La **Vista general** muestra quién está de guardia y las cifras de alertas. Quien administra ve ahí también lo que falta configurar.
 
 1. En **Configuración > Providers**, active al menos un proveedor y envíe una prueba. Quien no tiene
    reglas recibe el aviso en el correo de su cuenta, lo que requiere SMTP o Resend.

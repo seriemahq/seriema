@@ -50,6 +50,11 @@ export type Override = { id: string; kind: 'add' | 'remove' | 'replace'; userId:
 export type Shift = { start: string; end: string; users: PersonRef[] }
 export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null; unreachable: string[] }
 
+export type Report = {
+  open: number; acked: number; created: number; ackSeconds: number | null
+  days: { date: string; count: number }[]; services: { name: string; team: string; count: number; open: number }[]
+}
+
 export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string }
 export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string; buttons?: boolean }

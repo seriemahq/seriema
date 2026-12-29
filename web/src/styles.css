@@ -461,17 +461,38 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .contact-warning a { font-weight: 600; white-space: nowrap; }
 .contact-settings form.inline .guide { flex: 1 0 100%; order: 1; }
 .rail nav .badge { margin-left: auto; background: var(--accent); color: #fff; }
-.checklist { max-width: 52rem; padding: 1.2rem 1.5rem 2rem; }
 .checklist > p { margin: 0 0 .5rem; }
 .checklist progress { width: 100%; height: .5rem; accent-color: var(--accent); }
 .checklist ul { margin: 1rem 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .checklist li { display: flex; align-items: flex-start; gap: .9rem; padding: .9rem 1rem; }
 .checklist li + li { border-top: 1px solid var(--line); }
 .checklist li > div { flex: 1; min-width: 0; }
-.checklist h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; font-size: 1rem; }
+.checklist h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; font-size: 1rem; }
 .checklist li p { margin: .2rem 0 0; color: var(--muted); }
 .checklist li p.missing { color: var(--fg); }
 .checklist .box { flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid var(--muted); border-radius: 6px; }
 .checklist li.done .box { border-color: var(--ok); color: var(--ok); }
-.checklist li.done h2 { color: var(--muted); font-weight: 500; }
+.checklist li.done h3 { color: var(--muted); font-weight: 500; }
 .checklist .go { font-weight: 600; white-space: nowrap; }
+.overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 64rem; padding: 1.2rem 1.5rem 2rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .7rem; }
+.section-head h2 { margin: 0; font-size: 1.05rem; }
+.now { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.now li { display: grid; align-content: start; gap: .6rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.now li.mine { border-color: var(--accent-text); }
+.now p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin: 0; font-weight: 600; }
+.now p span, .now small, .now .nobody { color: var(--muted); font-weight: 400; }
+.now small { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.periods { display: flex; gap: .3rem; }
+.periods button { min-height: 2rem; padding: .2rem .7rem; background: var(--panel); color: var(--fg); border-color: var(--line); }
+.periods button[aria-pressed="true"] { border-color: var(--accent-text); color: var(--accent-text); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: 0 0 .8rem; }
+.stats div { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.stats dt { color: var(--muted); font-size: .9rem; }
+.stats dd { margin: 0; font-size: 1.7rem; font-weight: 600; }
+.perday { margin: 0 0 .8rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.perday figcaption, .perday > p { display: flex; justify-content: space-between; gap: 1rem; margin: 0; color: var(--muted); font-size: .9rem; }
+.perday ol { display: flex; align-items: stretch; gap: 2px; height: 8rem; margin: .7rem 0 .4rem; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.perday li { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+.perday li:hover, .perday li:focus-visible { background: var(--selected); }
+.perday li span { width: 100%; max-width: 2.5rem; border-radius: 4px 4px 0 0; background: var(--accent); }

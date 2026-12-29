@@ -100,6 +100,7 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/services/{id}/keys", adminOnly(s.createKey))
 	signedIn("DELETE /api/keys/{id}", adminOnly(s.revokeKey))
 	public("POST /api/ingest/{kind}", s.receive)
+	signedIn("GET /api/report", s.report)
 	signedIn("GET /api/alerts", s.listAlerts)
 	signedIn("GET /api/alerts/{id}", s.getAlert)
 	signedIn("POST /api/alerts/{id}/ack", s.moveAlert("acked"))
