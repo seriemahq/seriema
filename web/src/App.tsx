@@ -6,6 +6,7 @@ import i18n from './i18n'
 import { Login } from './pages/Login'
 import { People } from './pages/People'
 import { Profile } from './pages/Profile'
+import { ScheduleDetail } from './pages/ScheduleDetail'
 import { Setup } from './pages/Setup'
 import { TeamDetail } from './pages/TeamDetail'
 import { Teams } from './pages/Teams'
@@ -38,6 +39,7 @@ export function App() {
         <Routes>
           <Route path="/teams" element={<Teams me={state.user} />} />
           <Route path="/teams/:id/:tab?" element={<TeamDetail me={state.user} />} />
+          <Route path="/schedules/:id/:tab?" element={<ScheduleDetail me={state.user} />} />
           <Route path="/people" element={<People me={state.user} />} />
           <Route path="/profile" element={<Profile me={state.user} onUser={enter} />} />
           <Route path="*" element={<Navigate to="/teams" replace />} />

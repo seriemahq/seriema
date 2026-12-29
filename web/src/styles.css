@@ -240,3 +240,10 @@ dialog::backdrop { background: #09090b99; backdrop-filter: blur(3px); }
 .days { display: flex; flex-wrap: wrap; gap: .3rem; }
 button.day-toggle { background: var(--panel); color: var(--muted); border-color: var(--field-line); }
 button.day-toggle[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.timeline { list-style: none; margin: 0; padding: 0 1.7rem 1.7rem; }
+.timeline li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .8rem; align-items: center; padding: .3rem 0; border-bottom: 1px solid var(--line); }
+.timeline li > span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 2rem; }
+.slot { position: absolute; top: 0; bottom: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 .5rem; border-radius: 6px; border-right: 2px solid var(--bg); color: #fff; font-size: .9rem; line-height: 2rem; }
+.slot.nobody { background: var(--hover); color: var(--muted); }
