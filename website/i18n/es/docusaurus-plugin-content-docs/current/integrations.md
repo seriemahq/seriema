@@ -1,0 +1,61 @@
+# Proveedores y alertas
+
+:::warning
+Esta versión recibe las alertas y las muestra. **Todavía no avisa a nadie automáticamente.**
+:::
+
+## Clave de cifrado
+
+Las contraseñas y tokens de los proveedores se guardan cifrados. Genere la clave una vez y consérvela:
+
+```bash
+openssl rand -base64 32
+```
+
+Defínala como `SERIEMA_SECRET_KEY` (en `.env` si usa Compose). Si se pierde, ingrese los secretos de nuevo.
+
+## Proveedores
+
+Los administradores los configuran en **Configuración > Proveedores** y prueban cada uno con **Enviar prueba**.
+
+| Proveedor | Qué se necesita |
+|---|---|
+| Slack | Token de bot con `chat:write`; invite al bot al canal |
+| Telegram | Token del bot (@BotFather) y el ID del chat |
+| SMTP | Servidor, puerto, cifrado, remitente y, si se exige, usuario y contraseña |
+| Webhook | Una dirección y una clave de firma. Cada llamada lleva `X-Seriema-Signature: sha256=<HMAC del cuerpo>` |
+
+## Servicios y claves de API
+
+En **Configuración > Integraciones**, cree un servicio de un equipo y luego una clave. La clave se muestra una sola vez.
+
+### Alertmanager
+
+```yaml
+receivers:
+  - name: seriema
+    webhook_configs:
+      - url: https://oncall.example.com/api/ingest/alertmanager
+        send_resolved: true
+        http_config:
+          authorization:
+            credentials: srm_...
+```
+
+### Grafana
+
+Cree un contact point de tipo **Webhook** con la dirección `https://oncall.example.com/api/ingest/grafana`, esquema `Bearer` en Authorization Header y la clave como credencial.
+
+### Otras herramientas
+
+```bash
+curl -X POST https://oncall.example.com/api/ingest/generic \
+  -H 'Authorization: Bearer srm_...' \
+  -d '{"status":"firing","dedupKey":"disk-db01","title":"Disk full","priority":2}'
+```
+
+Envíe `"status":"resolved"` con el mismo `dedupKey` para cerrar la alerta.
+
+## Prioridad
+
+La etiqueta `severity` la define: `critical` P1, `error` P2, `warning` P3, `info` P4. Sin la etiqueta, P3.

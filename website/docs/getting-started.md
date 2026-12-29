@@ -28,4 +28,5 @@ Open http://localhost:8080 and create the first administrator. Until you do, any
 | `SERIEMA_ADDR` | Listen address, `:8080` by default |
 | `SERIEMA_DEFAULT_LANGUAGE` | Language of new accounts when none is chosen: `en`, `pt-BR` or `es` |
 | `SERIEMA_SECURE_COOKIES` | Keep `true` behind HTTPS. The bundled Compose file sets `false` for local HTTP |
+| `SERIEMA_SECRET_KEY` | Encrypts provider secrets: `openssl rand -base64 32` |
 | `POSTGRES_PASSWORD` | Database password used by Compose. Change it in production |

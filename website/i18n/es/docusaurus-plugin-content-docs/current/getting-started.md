@@ -28,4 +28,5 @@ Abre http://localhost:8080 y crea el primer administrador. Hasta entonces, cualq
 | `SERIEMA_ADDR` | Dirección de escucha, `:8080` por defecto |
 | `SERIEMA_DEFAULT_LANGUAGE` | Idioma de las cuentas nuevas cuando no se elige ninguno: `en`, `pt-BR` o `es` |
 | `SERIEMA_SECURE_COOKIES` | Mantén `true` detrás de HTTPS. El Compose incluido usa `false` para HTTP local |
+| `SERIEMA_SECRET_KEY` | Cifra los secretos de los proveedores: `openssl rand -base64 32` |
 | `POSTGRES_PASSWORD` | Contraseña de la base de datos usada por Compose. Cámbiala en producción |
