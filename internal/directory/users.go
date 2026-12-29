@@ -7,7 +7,7 @@ import (
 )
 
 type User struct {
-	ID       int64  `json:"id"`
+	ID       string `json:"id"`
 	Name     string `json:"name"`
 	Email    string `json:"email"`
 	Role     string `json:"role"`
@@ -70,7 +70,7 @@ func (s *Store) CreateFirstAdmin(ctx context.Context, n NewUser) (User, error) {
 	return u, err
 }
 
-func (s *Store) CreateUser(ctx context.Context, actorID int64, n NewUser) (User, error) {
+func (s *Store) CreateUser(ctx context.Context, actorID string, n NewUser) (User, error) {
 	var u User
 	err := s.write(ctx, func(tx pgx.Tx) error {
 		var err error
@@ -82,7 +82,7 @@ func (s *Store) CreateUser(ctx context.Context, actorID int64, n NewUser) (User,
 	return u, err
 }
 
-func (s *Store) User(ctx context.Context, id int64) (User, error) {
+func (s *Store) User(ctx context.Context, id string) (User, error) {
 	return scanUser(s.pool.QueryRow(ctx, "SELECT "+userColumns+" FROM users WHERE id = $1", id))
 }
 
@@ -101,19 +101,19 @@ func (s *Store) Users(ctx context.Context) ([]User, error) {
 	})
 }
 
-func (s *Store) Credentials(ctx context.Context, email string) (id int64, hash string, active bool, err error) {
+func (s *Store) Credentials(ctx context.Context, email string) (id string, hash string, active bool, err error) {
 	err = s.pool.QueryRow(ctx, "SELECT id, password_hash, active FROM users WHERE lower(email) = lower($1)", email).
 		Scan(&id, &hash, &active)
 	return id, hash, active, translate(err)
 }
 
-func (s *Store) PasswordHash(ctx context.Context, id int64) (string, error) {
+func (s *Store) PasswordHash(ctx context.Context, id string) (string, error) {
 	var hash string
 	err := s.pool.QueryRow(ctx, "SELECT password_hash FROM users WHERE id = $1", id).Scan(&hash)
 	return hash, translate(err)
 }
 
-func (s *Store) SetPassword(ctx context.Context, actorID, id int64, hash string) error {
+func (s *Store) SetPassword(ctx context.Context, actorID, id string, hash string) error {
 	return s.write(ctx, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, "UPDATE users SET password_hash = $2 WHERE id = $1", id, hash)
 		if err != nil {
@@ -126,7 +126,7 @@ func (s *Store) SetPassword(ctx context.Context, actorID, id int64, hash string)
 	})
 }
 
-func (s *Store) UpdateUser(ctx context.Context, actorID, id int64, p UserPatch) (User, error) {
+func (s *Store) UpdateUser(ctx context.Context, actorID, id string, p UserPatch) (User, error) {
 	var u User
 	err := s.write(ctx, func(tx pgx.Tx) error {
 		// Locking every active admin serializes concurrent demotions.
@@ -134,7 +134,7 @@ func (s *Store) UpdateUser(ctx context.Context, actorID, id int64, p UserPatch) 
 		if err != nil {
 			return err
 		}
-		admins, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+		admins, err := pgx.CollectRows(rows, pgx.RowTo[string])
 		if err != nil {
 			return err
 		}

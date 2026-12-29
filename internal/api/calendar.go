@@ -45,7 +45,7 @@ func (s *server) feed(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	list, err := s.Store.Schedules(r.Context(), 0)
+	list, err := s.Store.Schedules(r.Context(), "")
 	if err != nil {
 		return err
 	}
@@ -67,7 +67,7 @@ func (s *server) feed(w http.ResponseWriter, r *http.Request) error {
 			case mine && open:
 				events[len(events)-1].End = sh.End
 			case mine:
-				events = append(events, ical.Event{UID: fmt.Sprintf("%d-%d@seriema", sc.ID, sh.Start.Unix()),
+				events = append(events, ical.Event{UID: fmt.Sprintf("%s-%d@seriema", sc.ID, sh.Start.Unix()),
 					Summary: summary, Start: sh.Start, End: sh.End})
 			}
 			open = mine

@@ -11,8 +11,8 @@ import (
 )
 
 type Schedule struct {
-	ID       int64            `json:"id"`
-	TeamID   int64            `json:"teamId"`
+	ID       string           `json:"id"`
+	TeamID   string           `json:"teamId"`
 	TeamName string           `json:"teamName"`
 	Name     string           `json:"name"`
 	Timezone string           `json:"timezone"`
@@ -20,18 +20,18 @@ type Schedule struct {
 }
 
 type Override struct {
-	ID             int64     `json:"id"`
-	ScheduleID     int64     `json:"scheduleId"`
+	ID             string    `json:"id"`
+	ScheduleID     string    `json:"scheduleId"`
 	Kind           string    `json:"kind"`
-	UserID         int64     `json:"userId"`
-	ReplacedUserID *int64    `json:"replacedUserId"`
+	UserID         string    `json:"userId"`
+	ReplacedUserID *string   `json:"replacedUserId"`
 	StartsAt       time.Time `json:"startsAt"`
 	EndsAt         time.Time `json:"endsAt"`
-	CreatedBy      *int64    `json:"createdBy"`
+	CreatedBy      *string   `json:"createdBy"`
 }
 
 // Engine builds the pure schedule, leaving out people who are not in active.
-func (s Schedule) Engine(active map[int64]string) (schedule.Schedule, error) {
+func (s Schedule) Engine(active map[string]string) (schedule.Schedule, error) {
 	loc, err := time.LoadLocation(s.Timezone)
 	if err != nil {
 		return schedule.Schedule{}, err
@@ -39,14 +39,14 @@ func (s Schedule) Engine(active map[int64]string) (schedule.Schedule, error) {
 	layers := make([]schedule.Layer, len(s.Layers))
 	for i, l := range s.Layers {
 		l.Participants = slices.DeleteFunc(slices.Clone(l.Participants),
-			func(id int64) bool { _, ok := active[id]; return !ok })
+			func(id string) bool { _, ok := active[id]; return !ok })
 		layers[i] = l
 	}
 	return schedule.Schedule{Location: loc, Layers: layers}, nil
 }
 
 // EngineOverrides drops overrides that point at someone who can no longer serve.
-func EngineOverrides(list []Override, active map[int64]string) []schedule.Override {
+func EngineOverrides(list []Override, active map[string]string) []schedule.Override {
 	var out []schedule.Override
 	for _, o := range list {
 		if _, ok := active[o.UserID]; !ok && o.Kind != schedule.Remove {
@@ -70,14 +70,14 @@ func scanSchedule(row pgx.Row) (Schedule, error) {
 	return s, translate(err)
 }
 
-func (st *Store) Schedule(ctx context.Context, id int64) (Schedule, error) {
+func (st *Store) Schedule(ctx context.Context, id string) (Schedule, error) {
 	return scanSchedule(st.pool.QueryRow(ctx, scheduleSelect+" WHERE s.id = $1", id))
 }
 
-// Schedules lists a team's schedules, or all of them when teamID is 0.
-func (st *Store) Schedules(ctx context.Context, teamID int64) ([]Schedule, error) {
+// Schedules lists a team's schedules, or all of them when teamID is empty.
+func (st *Store) Schedules(ctx context.Context, teamID string) ([]Schedule, error) {
 	rows, err := st.pool.Query(ctx, scheduleSelect+
-		" WHERE $1 = 0 OR s.team_id = $1 ORDER BY lower(t.name), lower(s.name)", teamID)
+		" WHERE $1 = '' OR s.team_id = NULLIF($1, '')::uuid ORDER BY lower(t.name), lower(s.name)", teamID)
 	if err != nil {
 		return nil, err
 	}
@@ -85,11 +85,11 @@ func (st *Store) Schedules(ctx context.Context, teamID int64) ([]Schedule, error
 }
 
 // SaveSchedule inserts when ID is 0 and updates otherwise.
-func (st *Store) SaveSchedule(ctx context.Context, actorID int64, s Schedule) (Schedule, error) {
+func (st *Store) SaveSchedule(ctx context.Context, actorID string, s Schedule) (Schedule, error) {
 	action := "update"
 	err := st.write(ctx, func(tx pgx.Tx) error {
 		var err error
-		if s.ID == 0 {
+		if s.ID == "" {
 			action = "create"
 			err = tx.QueryRow(ctx, "INSERT INTO schedules (team_id, name, timezone, layers) VALUES ($1,$2,$3,$4) RETURNING id",
 				s.TeamID, s.Name, s.Timezone, s.Layers).Scan(&s.ID)
@@ -108,7 +108,7 @@ func (st *Store) SaveSchedule(ctx context.Context, actorID int64, s Schedule) (S
 	return st.Schedule(ctx, s.ID)
 }
 
-func (st *Store) remove(ctx context.Context, actorID, id int64, target, sql string) error {
+func (st *Store) remove(ctx context.Context, actorID, id string, target, sql string) error {
 	return st.write(ctx, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, sql, id)
 		if err != nil {
@@ -121,14 +121,14 @@ func (st *Store) remove(ctx context.Context, actorID, id int64, target, sql stri
 	})
 }
 
-func (st *Store) DeleteSchedule(ctx context.Context, actorID, id int64) error {
+func (st *Store) DeleteSchedule(ctx context.Context, actorID, id string) error {
 	return st.remove(ctx, actorID, id, "schedule", "DELETE FROM schedules WHERE id = $1")
 }
 
 const overrideColumns = "id, schedule_id, kind, user_id, replaced_user_id, starts_at, ends_at, created_by"
 
 // Overrides returns those that touch [from, to), oldest first.
-func (st *Store) Overrides(ctx context.Context, scheduleID int64, from, to time.Time) ([]Override, error) {
+func (st *Store) Overrides(ctx context.Context, scheduleID string, from, to time.Time) ([]Override, error) {
 	rows, err := st.pool.Query(ctx, "SELECT "+overrideColumns+
 		" FROM overrides WHERE schedule_id = $1 AND ends_at > $2 AND starts_at < $3 ORDER BY id", scheduleID, from, to)
 	if err != nil {
@@ -137,13 +137,13 @@ func (st *Store) Overrides(ctx context.Context, scheduleID int64, from, to time.
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Override])
 }
 
-func (st *Store) Override(ctx context.Context, id int64) (Override, error) {
+func (st *Store) Override(ctx context.Context, id string) (Override, error) {
 	rows, _ := st.pool.Query(ctx, "SELECT "+overrideColumns+" FROM overrides WHERE id = $1", id)
 	o, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[Override])
 	return o, translate(err)
 }
 
-func (st *Store) CreateOverride(ctx context.Context, actorID int64, o Override) (Override, error) {
+func (st *Store) CreateOverride(ctx context.Context, actorID string, o Override) (Override, error) {
 	err := st.write(ctx, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `INSERT INTO overrides
 			(schedule_id, kind, user_id, replaced_user_id, starts_at, ends_at, created_by)
@@ -157,26 +157,26 @@ func (st *Store) CreateOverride(ctx context.Context, actorID int64, o Override) 
 	return o, err
 }
 
-func (st *Store) DeleteOverride(ctx context.Context, actorID, id int64) error {
+func (st *Store) DeleteOverride(ctx context.Context, actorID, id string) error {
 	return st.remove(ctx, actorID, id, "override", "DELETE FROM overrides WHERE id = $1")
 }
 
 // ActiveMembers maps the ids of a team's active members to their names.
-func (st *Store) ActiveMembers(ctx context.Context, teamID int64) (map[int64]string, error) {
+func (st *Store) ActiveMembers(ctx context.Context, teamID string) (map[string]string, error) {
 	rows, err := st.pool.Query(ctx, `SELECT u.id, u.name FROM team_members m JOIN users u ON u.id = m.user_id
 		WHERE m.team_id = $1 AND u.active`, teamID)
 	if err != nil {
 		return nil, err
 	}
-	out := map[int64]string{}
-	var id int64
+	out := map[string]string{}
+	var id string
 	var name string
 	_, err = pgx.ForEachRow(rows, []any{&id, &name}, func() error { out[id] = name; return nil })
 	return out, err
 }
 
 // SetFeedToken stores the hash of a person's calendar token; nil revokes it.
-func (st *Store) SetFeedToken(ctx context.Context, userID int64, hash []byte) error {
+func (st *Store) SetFeedToken(ctx context.Context, userID string, hash []byte) error {
 	_, err := st.pool.Exec(ctx, "UPDATE users SET ical_token_hash = $2 WHERE id = $1", userID, hash)
 	return err
 }

@@ -23,7 +23,7 @@ func readTeam(w http.ResponseWriter, r *http.Request) (teamInput, error) {
 	return in, nil
 }
 
-func (s *server) canManage(r *http.Request, me directory.User, teamID int64) (bool, error) {
+func (s *server) canManage(r *http.Request, me directory.User, teamID string) (bool, error) {
 	if me.Role == "admin" {
 		return true, nil
 	}
@@ -120,7 +120,7 @@ func (s *server) deleteTeam(w http.ResponseWriter, r *http.Request, me directory
 	return nil
 }
 
-func (s *server) memberPath(r *http.Request) (team, user int64, err error) {
+func (s *server) memberPath(r *http.Request) (team, user string, err error) {
 	if team, err = pathID(r, "id"); err != nil {
 		return
 	}

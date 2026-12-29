@@ -11,11 +11,11 @@ import (
 )
 
 type person struct {
-	ID   int64  `json:"id"`
+	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
-func people(ids []int64, names map[int64]string) []person {
+func people(ids []string, names map[string]string) []person {
 	out := []person{}
 	for _, id := range ids {
 		out = append(out, person{ID: id, Name: names[id]})
@@ -23,7 +23,7 @@ func people(ids []int64, names map[int64]string) []person {
 	return out
 }
 
-func validLayer(l schedule.Layer, members map[int64]string) bool {
+func validLayer(l schedule.Layer, members map[string]string) bool {
 	if len(l.Participants) == 0 || len(l.Restrictions) > 7 {
 		return false
 	}
@@ -55,7 +55,7 @@ func validLayer(l schedule.Layer, members map[int64]string) bool {
 	return true
 }
 
-func (s *server) readSchedule(w http.ResponseWriter, r *http.Request, teamID int64) (directory.Schedule, error) {
+func (s *server) readSchedule(w http.ResponseWriter, r *http.Request, teamID string) (directory.Schedule, error) {
 	var in directory.Schedule
 	if err := decode(w, r, &in); err != nil {
 		return in, err
@@ -113,7 +113,7 @@ func (s *server) createSchedule(w http.ResponseWriter, r *http.Request, me direc
 	if err != nil {
 		return err
 	}
-	in.ID = 0
+	in.ID = ""
 	out, err := s.Store.SaveSchedule(r.Context(), me.ID, in)
 	if err != nil {
 		return err
@@ -183,7 +183,7 @@ func (s *server) getSchedule(w http.ResponseWriter, r *http.Request, me director
 }
 
 // shiftsOf computes a schedule's shifts and the names to show them with.
-func (s *server) shiftsOf(r *http.Request, sc directory.Schedule, from, to time.Time) ([]schedule.Shift, map[int64]string, error) {
+func (s *server) shiftsOf(r *http.Request, sc directory.Schedule, from, to time.Time) ([]schedule.Shift, map[string]string, error) {
 	members, err := s.Store.ActiveMembers(r.Context(), sc.TeamID)
 	if err != nil {
 		return nil, nil, err
@@ -222,7 +222,7 @@ func (s *server) scheduleShifts(w http.ResponseWriter, r *http.Request, me direc
 }
 
 func (s *server) onCall(w http.ResponseWriter, r *http.Request, _ directory.User) error {
-	list, err := s.Store.Schedules(r.Context(), 0)
+	list, err := s.Store.Schedules(r.Context(), "")
 	if err != nil {
 		return err
 	}

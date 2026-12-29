@@ -2,7 +2,8 @@ package api
 
 import (
 	"net/http"
-	"strconv"
+	"regexp"
+	"strings"
 
 	"github.com/seriemahq/seriema/internal/directory"
 )
@@ -16,10 +17,13 @@ func adminOnly(h userHandler) userHandler {
 	}
 }
 
-func pathID(r *http.Request, name string) (int64, error) {
-	id, err := strconv.ParseInt(r.PathValue(name), 10, 64)
-	if err != nil {
-		return 0, errNotFound
+var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
+// pathID rejects anything that is not a UUID before it reaches the database.
+func pathID(r *http.Request, name string) (string, error) {
+	id := strings.ToLower(r.PathValue(name))
+	if !uuidPattern.MatchString(id) {
+		return "", errNotFound
 	}
 	return id, nil
 }

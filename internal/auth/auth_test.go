@@ -29,7 +29,7 @@ func TestPassword(t *testing.T) {
 func TestSessions(t *testing.T) {
 	pool := dbtest.New(t)
 	ctx := context.Background()
-	var uid int64
+	var uid string
 	err := pool.QueryRow(ctx, `INSERT INTO users (name,email,password_hash,role,language,timezone)
 		VALUES ('a','a@x.test','h','admin','en','UTC') RETURNING id`).Scan(&uid)
 	if err != nil {
@@ -41,7 +41,7 @@ func TestSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got, err := s.UserID(ctx, token); err != nil || got != uid {
-		t.Fatalf("got %d, %v", got, err)
+		t.Fatalf("got %s, %v", got, err)
 	}
 	if err := s.Delete(ctx, token); err != nil {
 		t.Fatal(err)

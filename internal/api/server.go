@@ -109,7 +109,7 @@ func (s *server) currentUser(r *http.Request) (directory.User, error) {
 	return s.Store.User(r.Context(), id)
 }
 
-func (s *server) signIn(w http.ResponseWriter, r *http.Request, userID int64) error {
+func (s *server) signIn(w http.ResponseWriter, r *http.Request, userID string) error {
 	token, err := s.Sessions.Create(r.Context(), userID)
 	if err != nil {
 		return err

@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"slices"
 	"testing"
 
@@ -20,9 +21,9 @@ func TestPermissions(t *testing.T) {
 	bob := a.expect(201, "POST", "/api/users", map[string]any{"name": "Bob", "email": "bob@x.test",
 		"password": "test-password-1", "role": "member"})
 	team := a.expect(201, "POST", "/api/teams", map[string]any{"name": "Platform"})
-	teamURL := fmt.Sprintf("/api/teams/%.0f", team["id"])
-	memberURL := fmt.Sprintf("%s/members/%.0f", teamURL, bob["id"])
-	bobURL := fmt.Sprintf("/api/users/%.0f", bob["id"])
+	teamURL := fmt.Sprintf("/api/teams/%s", team["id"])
+	memberURL := fmt.Sprintf("%s/members/%s", teamURL, bob["id"])
+	bobURL := fmt.Sprintf("/api/users/%s", bob["id"])
 
 	b := a.fresh()
 	b.login("bob@x.test", "test-password-1")
@@ -54,7 +55,7 @@ func TestUserListCarriesTeamNames(t *testing.T) {
 	for _, name := range []string{"SRE", "platform"} {
 		team := a.expect(201, "POST", "/api/teams", map[string]any{"name": name})
 		me := a.expect(200, "GET", "/api/me", nil)
-		a.expect(204, "PUT", fmt.Sprintf("/api/teams/%.0f/members/%.0f", team["id"], me["id"]),
+		a.expect(204, "PUT", fmt.Sprintf("/api/teams/%s/members/%s", team["id"], me["id"]),
 			map[string]any{"role": "member"})
 	}
 
@@ -70,4 +71,18 @@ func TestUserListCarriesTeamNames(t *testing.T) {
 	if len(users) != 1 || !slices.Equal(users[0].Teams, []string{"platform", "SRE"}) {
 		t.Fatalf("users = %+v", users)
 	}
+}
+
+func TestIDsAreUUIDv7(t *testing.T) {
+	a := newClient(t)
+	a.setup()
+	v7 := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+	team := a.expect(201, "POST", "/api/teams", map[string]any{"name": "Platform"})
+	me := a.expect(200, "GET", "/api/me", nil)
+	for _, id := range []any{team["id"], me["id"]} {
+		if s, _ := id.(string); !v7.MatchString(s) {
+			t.Fatalf("id %v is not a UUIDv7", id)
+		}
+	}
+	a.expect(404, "GET", "/api/teams/1", nil)
 }

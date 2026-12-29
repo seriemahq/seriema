@@ -27,7 +27,7 @@ type Window struct {
 }
 
 type Layer struct {
-	Participants []int64  `json:"participants"`
+	Participants []string `json:"participants"`
 	Start        string   `json:"start"` // local "2006-01-02T15:04", the first handoff
 	Rotation     Rotation `json:"rotation"`
 	Restrictions []Window `json:"restrictions,omitempty"`
@@ -41,8 +41,8 @@ const (
 
 type Override struct {
 	Kind       string
-	UserID     int64
-	ReplacedID int64 // only for Replace
+	UserID     string
+	ReplacedID string // only for Replace
 	Start, End time.Time
 }
 
@@ -53,7 +53,7 @@ type Schedule struct {
 
 type Shift struct {
 	Start, End time.Time
-	Users      []int64
+	Users      []string
 }
 
 const startFormat = "2006-01-02T15:04"
@@ -88,23 +88,23 @@ func (w Window) contains(local time.Time) bool {
 		slices.Contains(w.Days, yesterday) && minute < w.To
 }
 
-func (l Layer) at(local time.Time) (int64, bool) {
+func (l Layer) at(local time.Time) (string, bool) {
 	start, err := ParseStart(l.Start)
 	step := l.Rotation.step()
 	if err != nil || step <= 0 || len(l.Participants) == 0 || local.Before(start) {
-		return 0, false
+		return "", false
 	}
 	if len(l.Restrictions) > 0 && !slices.ContainsFunc(l.Restrictions, func(w Window) bool { return w.contains(local) }) {
-		return 0, false
+		return "", false
 	}
 	return l.Participants[int(local.Sub(start)/step)%len(l.Participants)], true
 }
 
 // OnCall lists who is on call at t: every layer adds its person, then the
 // overrides apply in the order given.
-func (s Schedule) OnCall(overrides []Override, t time.Time) []int64 {
-	users := []int64{}
-	add := func(id int64) {
+func (s Schedule) OnCall(overrides []Override, t time.Time) []string {
+	users := []string{}
+	add := func(id string) {
 		if !slices.Contains(users, id) {
 			users = append(users, id)
 		}
@@ -123,7 +123,7 @@ func (s Schedule) OnCall(overrides []Override, t time.Time) []int64 {
 		case Add:
 			add(o.UserID)
 		case Remove:
-			users = slices.DeleteFunc(users, func(id int64) bool { return id == o.UserID })
+			users = slices.DeleteFunc(users, func(id string) bool { return id == o.UserID })
 		case Replace:
 			if i := slices.Index(users, o.ReplacedID); i >= 0 {
 				users = slices.Delete(users, i, i+1)

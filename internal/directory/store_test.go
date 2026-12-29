@@ -71,7 +71,7 @@ func TestTeamsAndMembers(t *testing.T) {
 	if len(members) != 1 || members[0].Role != "manager" {
 		t.Fatalf("%+v", members)
 	}
-	if err := s.SetMember(ctx, a.ID, team.ID, 9999, "member"); !errors.Is(err, ErrNotFound) {
+	if err := s.SetMember(ctx, a.ID, team.ID, "00000000-0000-7000-8000-000000000000", "member"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("got %v", err)
 	}
 	if err := s.DeleteTeam(ctx, a.ID, team.ID); err != nil {

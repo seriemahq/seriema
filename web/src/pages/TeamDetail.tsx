@@ -43,7 +43,7 @@ export function TeamDetail({ me }: { me: User }) {
     if (ok) await load()
     return ok
   }
-  const setMember = (userId: number | string, memberRole: string) =>
+  const setMember = (userId: string, memberRole: string) =>
     change(() => api('PUT', `/teams/${id}/members/${userId}`, { role: memberRole }))
   function close() {
     clear()
@@ -170,7 +170,7 @@ export function TeamDetail({ me }: { me: User }) {
         <Modal title={t('teams.addMember')} onClose={close}>
           <form onSubmit={(e) => void add(e)}>
             <Select label={t('field.name')} name="userId"
-              options={candidates.map((u) => ({ value: String(u.id), label: u.name, hint: u.email }))} />
+              options={candidates.map((u) => ({ value: u.id, label: u.name, hint: u.email }))} />
             <Select label={t('field.role')} name="role" defaultValue="member" options={[
               { value: 'member', label: t('role.member'), hint: t('roleHint.teamMember') },
               { value: 'manager', label: t('role.manager'), hint: t('roleHint.teamManager') },

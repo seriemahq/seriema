@@ -85,9 +85,9 @@ export function ScheduleForm({ members, initial, timezone, error, onSave, onCanc
             ))}
           </ol>
           <Select label={t('schedules.addPerson')} value=""
-            onChange={(v) => v && patch(i, { participants: [...l.participants, Number(v)] })}
+            onChange={(v) => v && patch(i, { participants: [...l.participants, v] })}
             options={[{ value: '', label: t('schedules.addPerson') },
-              ...members.filter((m) => !l.participants.includes(m.id)).map((m) => ({ value: String(m.id), label: m.name }))]} />
+              ...members.filter((m) => !l.participants.includes(m.id)).map((m) => ({ value: m.id, label: m.name }))]} />
           {l.restrictions?.map((r, w) => (
             <div key={w} className="window">
               <span className="select-label">{t('schedules.windows')}</span>

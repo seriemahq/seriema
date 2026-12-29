@@ -39,9 +39,9 @@ export function ScheduleDetail({ me }: { me: User }) {
   if (!detail) return <ErrorText code={error} />
   const { schedule, members, canManage, canOverride } = detail
   const overrides = detail.overrides ?? []
-  const name = (userId: number) => members.find((m) => m.id === userId)?.name ?? `#${userId}`
+  const name = (userId: string) => members.find((m) => m.id === userId)?.name ?? `#${userId}`
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
-  const options = members.map((m) => ({ value: String(m.id), label: m.name }))
+  const options = members.map((m) => ({ value: m.id, label: m.name }))
 
   async function save(input: ScheduleInput) {
     if (await run(() => api('PUT', `/schedules/${id}`, input))) {
@@ -57,8 +57,8 @@ export function ScheduleDetail({ me }: { me: User }) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     const body = {
-      kind, userId: Number(data.get('userId')),
-      replacedUserId: kind === 'replace' ? Number(data.get('replacedUserId')) : null,
+      kind, userId: String(data.get('userId')),
+      replacedUserId: kind === 'replace' ? String(data.get('replacedUserId')) : null,
       startsAt: new Date(String(data.get('startsAt'))).toISOString(),
       endsAt: new Date(String(data.get('endsAt'))).toISOString(),
     }

@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:18-alpine
         env: { POSTGRES_USER: seriema, POSTGRES_PASSWORD: seriema, POSTGRES_DB: seriema }
         ports: ["5433:5432"]
         options: --health-cmd "pg_isready -U seriema" --health-interval 2s --health-retries 20

@@ -38,7 +38,7 @@ func (s *Store) write(ctx context.Context, fn func(pgx.Tx) error) error {
 	return translate(pgx.BeginFunc(ctx, s.pool, fn))
 }
 
-func audit(ctx context.Context, tx pgx.Tx, actorID int64, action, targetType string, targetID int64) error {
+func audit(ctx context.Context, tx pgx.Tx, actorID string, action, targetType string, targetID string) error {
 	_, err := tx.Exec(ctx, "INSERT INTO audit_log (actor_id, action, target_type, target_id) VALUES ($1,$2,$3,$4)",
 		actorID, action, targetType, targetID)
 	return err

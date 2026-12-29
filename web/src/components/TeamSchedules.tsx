@@ -6,7 +6,7 @@ import { ErrorText } from './Field'
 import { Icon } from './Icon'
 import { ScheduleForm, type ScheduleInput } from './ScheduleForm'
 
-type Props = { teamId: number; members: PersonRef[]; canManage: boolean; timezone: string }
+type Props = { teamId: string; members: PersonRef[]; canManage: boolean; timezone: string }
 
 export function TeamSchedules({ teamId, members, canManage, timezone }: Props) {
   const { t } = useTranslation()

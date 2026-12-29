@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-export type User = { id: number; name: string; email: string; role: 'admin' | 'member'; language: string; timezone: string; active: boolean; teams?: string[] }
-export type Team = { id: number; name: string; description: string }
-export type Member = { userId: number; name: string; email: string; role: 'manager' | 'member' }
+export type User = { id: string; name: string; email: string; role: 'admin' | 'member'; language: string; timezone: string; active: boolean; teams?: string[] }
+export type Team = { id: string; name: string; description: string }
+export type Member = { userId: string; name: string; email: string; role: 'manager' | 'member' }
 
 export class ApiError extends Error {
   code: string
@@ -43,9 +43,9 @@ export function useAsync() {
 
 export type Rotation = { kind: 'daily' | 'weekly' | 'hours'; hours?: number }
 export type Window = { days: number[]; from: number; to: number }
-export type Layer = { participants: number[]; start: string; rotation: Rotation; restrictions?: Window[] }
-export type Schedule = { id: number; teamId: number; teamName: string; name: string; timezone: string; layers: Layer[] }
-export type PersonRef = { id: number; name: string }
-export type Override = { id: number; kind: 'add' | 'remove' | 'replace'; userId: number; replacedUserId: number | null; startsAt: string; endsAt: string; createdBy: number | null }
+export type Layer = { participants: string[]; start: string; rotation: Rotation; restrictions?: Window[] }
+export type Schedule = { id: string; teamId: string; teamName: string; name: string; timezone: string; layers: Layer[] }
+export type PersonRef = { id: string; name: string }
+export type Override = { id: string; kind: 'add' | 'remove' | 'replace'; userId: string; replacedUserId: string | null; startsAt: string; endsAt: string; createdBy: string | null }
 export type Shift = { start: string; end: string; users: PersonRef[] }
-export type OnCallEntry = { teamId: number; teamName: string; scheduleId: number; scheduleName: string; users: PersonRef[]; until: string | null }
+export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null }

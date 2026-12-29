@@ -16,5 +16,6 @@ export function byDay(shifts: Shift[], from: Date, days: number) {
   })
 }
 
-/** A stable colour per person. */
-export const color = (id: number) => `hsl(${(id * 137) % 360} 55% 40%)`
+/** A stable colour per person. UUIDv7 ids share a prefix, so hash every character. */
+export const color = (id: string) =>
+  `hsl(${[...id].reduce((hue, c) => (hue * 31 + c.charCodeAt(0)) % 360, 0)} 55% 40%)`

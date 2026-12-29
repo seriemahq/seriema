@@ -23,21 +23,21 @@ func (c *client) getJSON(path string, v any) {
 }
 
 // onCallTeam creates a team with Bob (member) and a daily schedule for him.
-func onCallTeam(t *testing.T) (a *client, teamID, bobID float64, scheduleURL string) {
+func onCallTeam(t *testing.T) (a *client, teamID, bobID string, scheduleURL string) {
 	t.Helper()
 	a = newClient(t)
 	a.setup()
 	bob := a.expect(201, "POST", "/api/users", map[string]any{"name": "Bob", "email": "bob@x.test",
 		"password": "test-password-1", "role": "member"})
 	team := a.expect(201, "POST", "/api/teams", map[string]any{"name": "Platform"})
-	teamID, bobID = team["id"].(float64), bob["id"].(float64)
-	a.expect(204, "PUT", fmt.Sprintf("/api/teams/%.0f/members/%.0f", teamID, bobID), map[string]any{"role": "member"})
-	s := a.expect(201, "POST", fmt.Sprintf("/api/teams/%.0f/schedules", teamID), map[string]any{
+	teamID, bobID = team["id"].(string), bob["id"].(string)
+	a.expect(204, "PUT", fmt.Sprintf("/api/teams/%s/members/%s", teamID, bobID), map[string]any{"role": "member"})
+	s := a.expect(201, "POST", fmt.Sprintf("/api/teams/%s/schedules", teamID), map[string]any{
 		"name": "Primary", "timezone": "UTC",
 		"layers": []any{map[string]any{"participants": []any{bobID}, "start": "2020-01-01T00:00",
 			"rotation": map[string]any{"kind": "daily"}}},
 	})
-	return a, teamID, bobID, fmt.Sprintf("/api/schedules/%.0f", s["id"])
+	return a, teamID, bobID, fmt.Sprintf("/api/schedules/%s", s["id"])
 }
 
 func TestSchedules(t *testing.T) {
@@ -53,8 +53,8 @@ func TestSchedules(t *testing.T) {
 	}
 
 	// Participants must belong to the team (the admin does not).
-	a.expect(400, "POST", fmt.Sprintf("/api/teams/%.0f/schedules", teamID), map[string]any{
-		"name": "Bad", "timezone": "UTC", "layers": []any{map[string]any{"participants": []any{1},
+	a.expect(400, "POST", fmt.Sprintf("/api/teams/%s/schedules", teamID), map[string]any{
+		"name": "Bad", "timezone": "UTC", "layers": []any{map[string]any{"participants": []any{a.expect(200, "GET", "/api/me", nil)["id"]},
 			"start": "2020-01-01T00:00", "rotation": map[string]any{"kind": "daily"}}}})
 
 	b := a.fresh()
@@ -73,6 +73,6 @@ func TestSchedules(t *testing.T) {
 		t.Fatalf("shifts = %+v", shifts)
 	}
 	a.expect(400, "GET", url+"/shifts?from=2027-01-01T00:00:00Z&to=2028-01-01T00:00:00Z", nil)
-	b.expect(204, "DELETE", fmt.Sprintf("/api/overrides/%.0f", o["id"]), nil)
+	b.expect(204, "DELETE", fmt.Sprintf("/api/overrides/%s", o["id"]), nil)
 	a.expect(204, "DELETE", url, nil)
 }
