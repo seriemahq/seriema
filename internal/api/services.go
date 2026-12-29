@@ -90,3 +90,36 @@ func (s *server) revokeKey(w http.ResponseWriter, r *http.Request, me directory.
 	w.WriteHeader(204)
 	return nil
 }
+
+// serviceNames lets anyone pick a service, without exposing its keys.
+func (s *server) serviceNames(w http.ResponseWriter, r *http.Request, _ directory.User) error {
+	list, err := s.Services.Services(r.Context())
+	if err != nil {
+		return err
+	}
+	out := []map[string]string{}
+	for _, v := range list {
+		out = append(out, map[string]string{"id": v.ID, "name": v.Name, "teamName": v.TeamName})
+	}
+	writeJSON(w, 200, out)
+	return nil
+}
+
+func (s *server) setServicePolicy(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	id, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	var in struct{ PolicyID string }
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if in.PolicyID != "" && !uuidPattern.MatchString(in.PolicyID) {
+		return errInvalid
+	}
+	if err := s.Services.SetPolicy(r.Context(), me.ID, id, in.PolicyID); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}

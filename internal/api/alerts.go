@@ -41,7 +41,11 @@ func (s *server) getAlert(w http.ResponseWriter, r *http.Request, me directory.U
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"alert": a, "events": events, "canAct": canAct})
+	sent, err := s.Queue.ForAlert(r.Context(), a.ID)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, map[string]any{"alert": a, "events": events, "canAct": canAct, "notifications": sent})
 	return nil
 }
 
@@ -60,4 +64,38 @@ func (s *server) moveAlert(to string) userHandler {
 		w.WriteHeader(204)
 		return nil
 	}
+}
+
+func (s *server) createAlert(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	var in struct {
+		ServiceID, Title, Details string
+		Priority                  int
+	}
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if !uuidPattern.MatchString(in.ServiceID) {
+		return errInvalid
+	}
+	id, err := s.Alerts.Create(r.Context(), me.ID, in.ServiceID, in.Title, in.Details, in.Priority)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 201, map[string]string{"id": id})
+	return nil
+}
+
+func (s *server) escalateAlert(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	a, _, canAct, err := s.alertInPath(r, me)
+	if err != nil {
+		return err
+	}
+	if !canAct {
+		return errForbidden
+	}
+	if err := s.Policies.EscalateNow(r.Context(), me.ID, a.ID); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
 }

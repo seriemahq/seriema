@@ -3,6 +3,9 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"github.com/seriemahq/seriema/internal/alert"
+	"github.com/seriemahq/seriema/internal/contact"
+	"github.com/seriemahq/seriema/internal/escalation"
 	"log"
 	"net/http"
 
@@ -32,6 +35,8 @@ var (
 	errLastAdmin      = apiError{409, "last_admin"}
 	errTooLarge       = apiError{413, "too_large"}
 	errTooMany        = apiError{429, "too_many_requests"}
+	errDelivery       = apiError{502, "delivery_failed"}
+	errBadCode        = apiError{400, "bad_code"}
 )
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -52,8 +57,11 @@ func writeError(w http.ResponseWriter, err error) {
 		e = errNoSecretKey
 	case errors.Is(err, settings.ErrSecretRequired):
 		e = errSecretRequired
-	case errors.Is(err, catalog.ErrInvalid):
+	case errors.Is(err, catalog.ErrInvalid), errors.Is(err, contact.ErrInvalid),
+		errors.Is(err, escalation.ErrInvalid), errors.Is(err, alert.ErrInvalid):
 		e = errInvalid
+	case errors.Is(err, contact.ErrBadCode):
+		e = errBadCode
 	case errors.Is(err, directory.ErrHasOpenAlerts):
 		e = errHasOpenAlerts
 	case errors.Is(err, directory.ErrNotFound):

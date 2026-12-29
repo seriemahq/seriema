@@ -2,8 +2,14 @@
 package api
 
 import (
+	"github.com/seriemahq/seriema/internal/ack"
+	"github.com/seriemahq/seriema/internal/contact"
+	"github.com/seriemahq/seriema/internal/dispatch"
+	"github.com/seriemahq/seriema/internal/escalation"
+	"github.com/seriemahq/seriema/internal/outbox"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/auth"
@@ -26,6 +32,12 @@ type Deps struct {
 	Services        *catalog.Store
 	Alerts          *alert.Store
 	IngestLimiter   *auth.Limiter
+	CodeLimiter     *auth.Limiter
+	Contacts        *contact.Store
+	Policies        *escalation.Store
+	Queue           *outbox.Store
+	Links           *ack.Signer
+	Dispatch        *dispatch.Dispatcher
 }
 
 type server struct{ Deps }
@@ -54,7 +66,17 @@ func New(d Deps) http.Handler {
 		})
 	}
 
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(204) })
+	public("GET /healthz", func(w http.ResponseWriter, r *http.Request) error {
+		late, err := s.Queue.Late(r.Context(), time.Now().Add(-5*time.Minute))
+		if err != nil {
+			return err
+		}
+		if late {
+			return apiError{503, "queue_late"}
+		}
+		w.WriteHeader(204)
+		return nil
+	})
 	public("GET /api/status", s.status)
 	public("POST /api/setup", s.setup)
 	public("POST /api/login", s.login)
@@ -101,6 +123,23 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/me/calendar-token", s.createFeedToken)
 	signedIn("DELETE /api/me/calendar-token", s.deleteFeedToken)
 	public("GET /ical/{file}", s.feed)
+	signedIn("GET /api/services/names", s.serviceNames)
+	signedIn("PUT /api/services/{id}/policy", adminOnly(s.setServicePolicy))
+	signedIn("GET /api/teams/{id}/policies", s.listPolicies)
+	signedIn("POST /api/teams/{id}/policies", s.managing(s.createPolicy))
+	signedIn("PUT /api/policies/{id}", s.updatePolicy)
+	signedIn("DELETE /api/policies/{id}", s.deletePolicy)
+	signedIn("GET /api/channels", s.channels)
+	signedIn("GET /api/me/notifications", s.getNotifications)
+	signedIn("PUT /api/me/notifications", s.saveNotifications)
+	signedIn("POST /api/me/contacts", s.addContact)
+	signedIn("POST /api/me/contacts/{id}/code", s.resendCode)
+	signedIn("POST /api/me/contacts/{id}/verify", s.verifyContact)
+	signedIn("DELETE /api/me/contacts/{id}", s.deleteContact)
+	signedIn("POST /api/alerts", s.createAlert)
+	signedIn("POST /api/alerts/{id}/escalate", s.escalateAlert)
+	public("GET /api/ack/{token}", s.showLinked)
+	public("POST /api/ack/{token}/{action}", s.actLinked)
 	public("/api/", func(http.ResponseWriter, *http.Request) error { return errNotFound })
 
 	return csrf(mux)

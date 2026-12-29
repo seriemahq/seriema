@@ -238,7 +238,11 @@ func (s *server) onCall(w http.ResponseWriter, r *http.Request, _ directory.User
 		if end := shifts[0].End; end.Before(horizon) {
 			until = &end
 		}
-		out = append(out, map[string]any{"teamId": sc.TeamID, "teamName": sc.TeamName, "scheduleId": sc.ID,
+		unreachable, err := s.Contacts.WithoutRules(r.Context(), shifts[0].Users)
+		if err != nil {
+			return err
+		}
+		out = append(out, map[string]any{"unreachable": unreachable, "teamId": sc.TeamID, "teamName": sc.TeamName, "scheduleId": sc.ID,
 			"scheduleName": sc.Name, "users": people(shifts[0].Users, names), "until": until})
 	}
 	writeJSON(w, 200, out)

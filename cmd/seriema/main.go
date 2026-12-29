@@ -1,7 +1,13 @@
 package main
 
 import (
+	"cmp"
 	"context"
+	"github.com/seriemahq/seriema/internal/ack"
+	"github.com/seriemahq/seriema/internal/contact"
+	"github.com/seriemahq/seriema/internal/dispatch"
+	"github.com/seriemahq/seriema/internal/escalation"
+	"github.com/seriemahq/seriema/internal/outbox"
 	"log"
 	"net/http"
 	"os"
@@ -47,10 +53,20 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	contacts, queue := contact.NewStore(pool), outbox.NewStore(pool)
+	dir := directory.NewStore(pool)
+	alerts := alert.NewStore(pool)
+	policies := escalation.NewStore(pool, contacts, queue, dir)
+	links := ack.New(cfg.SecretKey)
+	sender := &dispatch.Dispatcher{Queue: queue, Settings: cfgStore, Alerts: alerts, Links: links,
+		Catalog: cat, DefaultLanguage: cfg.DefaultLanguage}
+	go work(ctx, policies, sender, cfgStore, cfg.DefaultLanguage)
 	handler := api.New(api.Deps{
-		Settings: cfgStore, Services: catalog.NewStore(pool),
-		Alerts: alert.NewStore(pool), IngestLimiter: auth.NewLimiter(600, time.Minute),
-		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, 7*24*time.Hour),
+		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
+		CodeLimiter: auth.NewLimiter(5, 10*time.Minute),
+		Settings:    cfgStore, Services: catalog.NewStore(pool),
+		Alerts: alerts, IngestLimiter: auth.NewLimiter(600, time.Minute),
+		Store: dir, Sessions: auth.NewSessions(pool, 7*24*time.Hour),
 		Limiter: auth.NewLimiter(10, time.Minute), Catalog: cat,
 		DefaultLanguage: cfg.DefaultLanguage, SecureCookies: cfg.SecureCookies,
 	})
@@ -62,4 +78,27 @@ func run() error {
 	srv := &http.Server{Addr: cfg.Addr, Handler: root, ReadHeaderTimeout: 10 * time.Second}
 	log.Printf("seriema listening on %s", cfg.Addr)
 	return srv.ListenAndServe()
+}
+
+// work advances escalations and drains the queue every few seconds.
+func work(ctx context.Context, p *escalation.Store, d *dispatch.Dispatcher, s *settings.Store, fallback string) {
+	for range time.Tick(5 * time.Second) {
+		g, err := s.General(ctx)
+		if err != nil {
+			log.Printf("worker: %v", err)
+			continue
+		}
+		for {
+			did, err := p.Tick(ctx, time.Now(), cmp.Or(g.Language, fallback))
+			if err != nil {
+				log.Printf("escalation: %v", err)
+			}
+			if err != nil || !did {
+				break
+			}
+		}
+		if err := d.Run(ctx, time.Now()); err != nil {
+			log.Printf("dispatch: %v", err)
+		}
+	}
 }

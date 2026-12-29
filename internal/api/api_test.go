@@ -3,6 +3,11 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/seriemahq/seriema/internal/ack"
+	"github.com/seriemahq/seriema/internal/contact"
+	"github.com/seriemahq/seriema/internal/dispatch"
+	"github.com/seriemahq/seriema/internal/escalation"
+	"github.com/seriemahq/seriema/internal/outbox"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -35,7 +40,12 @@ func newClient(t *testing.T) *client {
 	if err != nil {
 		t.Fatal(err)
 	}
+	queue, contacts := outbox.NewStore(pool), contact.NewStore(pool)
+	links := ack.New(bytes.Repeat([]byte{7}, 32))
 	srv := httptest.NewServer(New(Deps{
+		Queue: queue, Contacts: contacts, Links: links, CodeLimiter: auth.NewLimiter(100, time.Minute),
+		Policies: escalation.NewStore(pool, contacts, queue, directory.NewStore(pool)),
+		Dispatch: &dispatch.Dispatcher{Queue: queue, Settings: cfgStore, Alerts: alert.NewStore(pool), Links: links, Catalog: cat},
 		Settings: cfgStore, Services: catalog.NewStore(pool),
 		Alerts: alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
 		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
