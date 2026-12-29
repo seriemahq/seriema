@@ -137,5 +137,9 @@
   "teams.addMembersHint": "Escolha uma ou mais pessoas e o papel de cada uma.",
   "teams.selectAll": "Selecionar todos",
   "teams.addCount_one": "Adicionar {{count}} membro",
-  "teams.addCount_other": "Adicionar {{count}} membros"
+  "teams.addCount_other": "Adicionar {{count}} membros",
+  "profile.theme": "Tema",
+  "theme.light": "Claro",
+  "theme.dark": "Escuro",
+  "theme.system": "Sistema"
 }

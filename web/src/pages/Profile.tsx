@@ -4,11 +4,13 @@ import { api, useAsync, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
 import { Select } from '../components/Select'
 import { languages } from '../i18n'
+import { applyTheme, savedTheme, themes } from '../theme'
 
 export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void }) {
   const { t } = useTranslation()
   const { error, run } = useAsync()
   const [saved, setSaved] = useState(false)
+  const [theme, setTheme] = useState(savedTheme)
   const [link, setLink] = useState('')
 
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -46,6 +48,15 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
             options={[...new Set(['UTC', me.timezone, ...Intl.supportedValuesOf('timeZone')])].map((z) => ({ value: z, label: z }))} />
           <button>{t('action.save')}</button>
         </form>
+        <div className="appearance">
+          <span className="select-label">{t('profile.theme')}</span>
+          <div className="segmented" role="group" aria-label={t('profile.theme')}>
+            {themes.map((name) => (
+              <button key={name} type="button" aria-pressed={name === theme}
+                onClick={() => { applyTheme(name); setTheme(name) }}>{t(`theme.${name}`)}</button>
+            ))}
+          </div>
+        </div>
       </section>
       <section className="section">
         <h2>{t('profile.changePassword')}</h2>

@@ -103,6 +103,16 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
 
   await page.getByRole('link', { name: 'Perfil' }).click()
   await expect(page.getByRole('heading', { name: 'Perfil', level: 1 })).toBeVisible()
+  // The theme choice wins over the system setting and survives a reload.
+  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+  await page.getByRole('button', { name: 'Escuro' }).click()
+  expect(await scheme()).toBe('dark')
+  await page.reload()
+  expect(await scheme()).toBe('dark')
+  await page.getByRole('button', { name: 'Claro' }).click()
+  expect(await scheme()).toBe('light')
+  await page.getByRole('button', { name: 'Sistema' }).click()
+  expect(await scheme()).toBe('light dark')
   await page.getByRole('combobox', { name: 'Fuso horário' }).click()
   await page.getByRole('searchbox').fill('lisbon')
   await page.getByRole('searchbox').press('Enter')
