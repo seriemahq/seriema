@@ -160,3 +160,38 @@ func TelegramAnswer(ctx context.Context, token, callbackID, text string) error {
 	_, err := telegramCall(ctx, token, "answerCallbackQuery", map[string]any{"callback_query_id": callbackID, "text": text, "show_alert": true})
 	return err
 }
+
+var (
+	slackSocketURL = "https://slack.com/api/apps.connections.open"
+	slackHooks     = "https://hooks.slack.com/"
+)
+
+// SlackSocket asks Slack for the address of a Socket Mode connection.
+func SlackSocket(ctx context.Context, appToken string) (string, error) {
+	out, err := post(ctx, slackSocketURL, map[string]string{},
+		func(h http.Header, _ []byte) { h.Set("Authorization", "Bearer "+appToken) })
+	if err != nil {
+		return "", err
+	}
+	var res struct {
+		OK         bool
+		Error, URL string
+	}
+	if err := json.Unmarshal(out, &res); err != nil || !res.OK {
+		return "", fmt.Errorf("slack: %s", res.Error)
+	}
+	return res.URL, nil
+}
+
+// SlackReply shows text only to the person who pressed the button.
+func SlackReply(ctx context.Context, responseURL, text string) error {
+	if !strings.HasPrefix(responseURL, slackHooks) {
+		return errors.New("slack: unexpected response address")
+	}
+	_, err := post(ctx, responseURL, map[string]any{"response_type": "ephemeral", "replace_original": false, "text": text}, nil)
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+	return err
+}

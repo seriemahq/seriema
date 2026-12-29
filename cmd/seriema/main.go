@@ -17,6 +17,7 @@ import (
 	"github.com/seriemahq/seriema/internal/api"
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/catalog"
+	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/config"
 	"github.com/seriemahq/seriema/internal/db"
 	"github.com/seriemahq/seriema/internal/directory"
@@ -60,6 +61,17 @@ func run() error {
 	links := ack.New(cfg.SecretKey)
 	sender := &dispatch.Dispatcher{Queue: queue, Settings: cfgStore, Alerts: alerts, Links: links,
 		Catalog: cat, DefaultLanguage: cfg.DefaultLanguage}
+	actions := &chat.Actions{Pool: pool, Alerts: alerts, Catalog: cat}
+	go chat.Lead(ctx, pool, func(ctx context.Context) {
+		chat.Supervise(ctx, 10*time.Second, cfgStore.Listeners, func(ctx context.Context, l settings.Listener) {
+			switch l.Kind {
+			case "telegram":
+				_ = chat.Telegram(ctx, chat.TelegramBot(l.Token), actions.Do)
+			case "slack":
+				_ = chat.Slack(ctx, l.AppToken, actions.Do)
+			}
+		})
+	})
 	go work(ctx, policies, sender, cfgStore, cfg.DefaultLanguage)
 	handler := api.New(api.Deps{
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
@@ -82,7 +94,7 @@ func run() error {
 
 // work advances escalations and drains the queue every few seconds.
 func work(ctx context.Context, p *escalation.Store, d *dispatch.Dispatcher, s *settings.Store, fallback string) {
-	for range time.Tick(5 * time.Second) {
+	for range time.Tick(3 * time.Second) {
 		g, err := s.General(ctx)
 		if err != nil {
 			log.Printf("worker: %v", err)

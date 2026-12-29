@@ -60,3 +60,24 @@ func TestTelegramUpdates(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestSlackSocketAndReply(t *testing.T) {
+	var auth, said string
+	base := server(t, func(w http.ResponseWriter, r *http.Request) {
+		auth = r.Header.Get("Authorization")
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		said, _ = body["text"].(string)
+		_, _ = io.WriteString(w, `{"ok":true,"url":"wss://example/socket"}`)
+	})
+	slackSocketURL, slackHooks = base, base
+	if got, err := SlackSocket(ctx, "xapp-1"); err != nil || got != "wss://example/socket" || auth != "Bearer xapp-1" {
+		t.Fatalf("%q %q %v", got, auth, err)
+	}
+	if err := SlackReply(ctx, base+"/x", "done"); err != nil || said != "done" {
+		t.Fatalf("%q %v", said, err)
+	}
+	if err := SlackReply(ctx, "https://evil.example/x", "done"); err == nil {
+		t.Fatal("replied to an address that is not Slack")
+	}
+}
