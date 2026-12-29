@@ -333,5 +333,8 @@
   "alerts.choose": "Elija un servicio",
   "policy.summary_one": "{{count}} paso, repeticiones: {{repeat}}",
   "policy.summary_other": "{{count}} pasos, repeticiones: {{repeat}}",
-  "alerts.unavailable": "Proveedor desactivado o sin configurar."
+  "alerts.unavailable": "Proveedor desactivado o sin configurar.",
+  "provider.buttons": "Botones de reconocer y cerrar",
+  "provider.appToken": "Token de app",
+  "provider.appTokenHint": "Active Socket Mode e Interactivity y cree un token con connections:write."
 }

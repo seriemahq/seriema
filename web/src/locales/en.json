@@ -333,5 +333,8 @@
   "alerts.choose": "Choose a service",
   "policy.summary_one": "{{count}} step, repeats: {{repeat}}",
   "policy.summary_other": "{{count}} steps, repeats: {{repeat}}",
-  "alerts.unavailable": "The provider is off or not configured."
+  "alerts.unavailable": "The provider is off or not configured.",
+  "provider.buttons": "Acknowledge and close buttons",
+  "provider.appToken": "App-level token",
+  "provider.appTokenHint": "Turn on Socket Mode and Interactivity, then create a token with connections:write."
 }

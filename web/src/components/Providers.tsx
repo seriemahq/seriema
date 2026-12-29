@@ -18,6 +18,7 @@ export function Providers() {
   const { error, run, clear } = useAsync()
   const [list, setList] = useState<List>()
   const [open, setOpen] = useState<Open>()
+  const [buttons, setButtons] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; error: string }>()
   const load = () => run(async () => setList(await api<List>('GET', '/providers')))
   useEffect(() => { void load() }, [])
@@ -26,6 +27,7 @@ export function Providers() {
   function show(next?: Open) {
     clear()
     setResult(undefined)
+    setButtons(!!next?.provider.config.buttons)
     setOpen(next)
   }
   async function save(e: FormEvent<HTMLFormElement>, p: Provider) {
@@ -35,8 +37,9 @@ export function Providers() {
     const config = p.kind === 'smtp'
       ? { host: text('host'), port: Number(text('port')), tls: text('tls'), user: text('user'), from: text('from') }
       : p.kind === 'resend' ? { from: text('from') }
-      : p.kind === 'webhook' ? { url: text('url') } : {}
-    const body = { enabled: form.has('enabled'), config, secret: text('secret') }
+      : p.kind === 'webhook' ? { url: text('url') }
+      : p.kind === 'slack' || p.kind === 'telegram' ? { buttons } : {}
+    const body = { enabled: form.has('enabled'), config, secret: text('secret'), appToken: text('appToken') }
     if (await run(() => api('PUT', `/providers/${p.kind}`, body))) {
       show()
       await load()
@@ -101,6 +104,19 @@ export function Providers() {
             <Field label={t(`provider.secret_${open.provider.kind}`)} name="secret" type="password" required={false}
               placeholder={open.provider.hasSecret ? undefined : looks[open.provider.kind].secret}
               autoComplete="new-password" hint={open.provider.hasSecret ? t('provider.keepSecret') : undefined} />
+            {(open.provider.kind === 'slack' || open.provider.kind === 'telegram') && (
+              <>
+                <label className="switch">
+                  {t('provider.buttons')}
+                  <input type="checkbox" role="switch" checked={buttons} onChange={(e) => setButtons(e.target.checked)} />
+                </label>
+                {buttons && open.provider.kind === 'slack' && (
+                  <Field label={t('provider.appToken')} name="appToken" type="password" required={!open.provider.hasAppToken}
+                    placeholder={open.provider.hasAppToken ? undefined : 'xapp-…'} autoComplete="new-password"
+                    hint={open.provider.hasAppToken ? t('provider.keepSecret') : t('provider.appTokenHint')} />
+                )}
+              </>
+            )}
             <label className="switch">
               {t('provider.enabled')}
               <input type="checkbox" role="switch" name="enabled" defaultChecked={state(open.provider) === 'unconfigured' || open.provider.enabled} />

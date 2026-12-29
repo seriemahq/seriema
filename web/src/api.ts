@@ -52,8 +52,8 @@ export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string
 
 export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string }
 export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook'
-export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string }
-export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; testedAt: string | null; lastError: string }
+export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string; buttons?: boolean }
+export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; hasAppToken: boolean; testedAt: string | null; lastError: string }
 
 export type ContactKind = 'email' | 'telegram' | 'slack'
 export type Contact = { id: string; kind: ContactKind; address: string; verified: boolean }

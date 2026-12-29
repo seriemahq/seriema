@@ -65,3 +65,16 @@ func TestSavedDefaultsWin(t *testing.T) {
 		t.Fatalf("bob = %v", bob)
 	}
 }
+
+func TestSlackButtons(t *testing.T) {
+	a := newClient(t)
+	a.setup()
+	body := map[string]any{"enabled": true, "config": map[string]any{"buttons": true}, "secret": "xoxb-secret"}
+	a.expect(400, "PUT", "/api/providers/slack", body)
+	body["appToken"] = "xapp-secret"
+	a.expect(204, "PUT", "/api/providers/slack", body)
+	list := a.raw("/api/providers")
+	if !strings.Contains(list, `"hasAppToken":true`) || strings.Contains(list, "xapp-secret") {
+		t.Fatalf("list = %s", list)
+	}
+}

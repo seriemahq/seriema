@@ -142,6 +142,12 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await expect(dialog.getByRole('list', { name: 'Como obter' }).getByRole('listitem')).toHaveCount(3)
   await expect(dialog.getByLabel('Token do bot')).toHaveAttribute('placeholder', /^xoxb-/)
   await expect(dialog.getByRole('link', { name: /api\.slack\.com/ })).toBeVisible()
+  // Buttons are opt-in, and Slack needs a second token for them.
+  const inChat = dialog.getByRole('switch', { name: 'Botões de reconhecer e fechar' })
+  await expect(inChat).not.toBeChecked()
+  await expect(dialog.getByLabel('Token de app')).toBeHidden()
+  await inChat.press('Space')
+  await expect(dialog.getByLabel('Token de app')).toBeVisible()
   await dialog.getByRole('button', { name: 'Fechar' }).click()
   const webhook = page.getByRole('article', { name: 'Webhook' })
   await webhook.getByRole('button', { name: 'Configurar' }).click()

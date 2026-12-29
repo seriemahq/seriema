@@ -37,6 +37,18 @@ ainda não foi enviado. O link vale por 24 horas, sem login, então não o encam
 **Escalar agora** antecipa o próximo passo. **Novo alerta** abre um manualmente, bom para testar uma
 política.
 
+## Botões no Telegram e no Slack
+
+Em **Configurações > Providers**, ligue **Botões de reconhecer e fechar** no Telegram ou no Slack. A
+mensagem muda quando o alerta é reconhecido ou fechado. Não precisa de URL pública.
+
+- **Slack:** ligue Socket Mode e Interactivity no app, crie um token de app com `connections:write` e
+  cole no mesmo modal.
+- **Telegram:** o bot não pode ter webhook nem ser lido por outro sistema.
+
+O botão só funciona para quem cadastrou e verificou aquela conta no **Perfil** e é administrador, do time
+do serviço ou foi avisado do alerta. No Telegram, o ID do seu chat privado com o bot é o seu próprio ID.
+
 ## Quando um envio falha
 
 Há nova tentativa após 30 segundos, 2, 10 e 30 minutos. A tela do alerta mostra quem foi avisado e o que

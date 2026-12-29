@@ -51,9 +51,16 @@ func (s *server) saveProvider(w http.ResponseWriter, r *http.Request, me directo
 		Enabled bool
 		Config  notify.Config
 		Secret  string
+		// AppToken is Slack's Socket Mode token; empty keeps the saved one.
+		AppToken string
 	}
 	if err := decode(w, r, &in); err != nil {
 		return err
+	}
+	if r.PathValue("kind") == "slack" && in.AppToken != "" {
+		if err := s.Settings.SaveAppToken(r.Context(), me.ID, in.AppToken); err != nil {
+			return err
+		}
 	}
 	if err := s.Settings.SaveProvider(r.Context(), me.ID, r.PathValue("kind"), in.Enabled, in.Config, in.Secret); err != nil {
 		return err

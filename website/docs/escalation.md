@@ -37,6 +37,19 @@ what was not sent yet. The link works for 24 hours, without signing in, so do no
 **Escalate now** brings the next step forward. **New alert** opens one by hand, which is a good way to
 test a policy.
 
+## Buttons in Telegram and Slack
+
+In **Settings > Providers**, turn on **Acknowledge and close buttons** for Telegram or Slack. The message
+changes when the alert is acknowledged or closed. No public URL is needed.
+
+- **Slack:** turn on Socket Mode and Interactivity in your app, create an app-level token with
+  `connections:write` and paste it in the same dialog.
+- **Telegram:** the bot must not have a webhook or be read by another system.
+
+A button only works for someone who added that account in **Profile** and verified it, and who is an
+administrator, a member of the service's team or was notified of the alert. In Telegram, the ID of your
+private chat with the bot is your own ID.
+
 ## When a message fails
 
 It is retried after 30 seconds, 2, 10 and 30 minutes. The alert page shows who was notified and what
