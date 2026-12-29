@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, useAsync, type Member, type Team, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { DayStrip, Person } from '../components/Person'
 
 type Detail = { team: Team; members: Member[]; canManage: boolean }
 
@@ -40,48 +41,74 @@ export function TeamDetail({ me }: { me: User }) {
     if (await run(() => api('DELETE', `/teams/${id}`))) navigate('/teams')
   }
 
+  const byId = new Map(users.map((u) => [u.id, u]))
+  const candidates = users.filter((u) => u.active && !members.some((m) => m.userId === u.id))
+
   return (
     <>
-      <h1>{team.name}</h1>
-      <p>{team.description}</p>
+      <Link className="back" to="/teams">← {t('nav.teams')}</Link>
+      <div className="page-head">
+        <h1>{team.name}</h1>
+        <span className="count">{members.length}</span>
+        {team.description && <p>{team.description}</p>}
+      </div>
       <ErrorText code={error} />
-      {canManage && (
-        <form key={team.id} onSubmit={rename}>
-          <Field label={t('field.name')} name="name" defaultValue={team.name} />
-          <Field label={t('field.description')} name="description" defaultValue={team.description} required={false} />
-          <button>{t('action.save')}</button>
-        </form>
+      <div className="panel table-panel">
+        {members.length === 0 && <p className="empty">{t('teams.noMembers')}</p>}
+        {members.length > 0 && (
+          <table>
+            <thead>
+              <tr><th>{t('teams.members')}</th><th>{t('field.role')}</th><th>{t('time.local')}</th><th /></tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr key={m.userId}>
+                  <td><Person name={m.name} email={m.email} /></td>
+                  <td><span className={m.role === 'manager' ? 'tag lead' : 'tag'}>{t(`role.${m.role}`)}</span></td>
+                  <td>{byId.has(m.userId) && <DayStrip timeZone={byId.get(m.userId)!.timezone} />}</td>
+                  <td className="actions">{canManage && (
+                    <button className="quiet" onClick={() => void change(() => api('DELETE', `/teams/${id}/members/${m.userId}`))}>
+                      {t('action.remove')}
+                    </button>
+                  )}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {canManage && candidates.length > 0 && (
+        <section className="panel section">
+          <h2>{t('teams.addMember')}</h2>
+          <form onSubmit={add}>
+            <label>{t('field.name')}
+              <select name="userId" required>
+                {candidates.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+              </select>
+            </label>
+            <label>{t('field.role')}
+              <select name="role" defaultValue="member">
+                <option value="member">{t('role.member')}</option>
+                <option value="manager">{t('role.manager')}</option>
+              </select>
+            </label>
+            <button>{t('action.add')}</button>
+          </form>
+        </section>
       )}
-      <h2>{t('teams.members')}</h2>
-      <table><tbody>
-        {members.map((m) => (
-          <tr key={m.userId}>
-            <td>{m.name}</td><td>{m.email}</td><td>{t(`role.${m.role}`)}</td>
-            <td>{canManage && (
-              <button onClick={() => void change(() => api('DELETE', `/teams/${id}/members/${m.userId}`))}>
-                {t('action.remove')}
-              </button>
-            )}</td>
-          </tr>
-        ))}
-      </tbody></table>
       {canManage && (
-        <form onSubmit={add}>
-          <label>{t('teams.addMember')}
-            <select name="userId" required>
-              {users.filter((u) => u.active).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
-          </label>
-          <label>{t('field.role')}
-            <select name="role" defaultValue="member">
-              <option value="member">{t('role.member')}</option>
-              <option value="manager">{t('role.manager')}</option>
-            </select>
-          </label>
-          <button>{t('action.add')}</button>
-        </form>
+        <section className="panel section">
+          <h2>{t('teams.details')}</h2>
+          <form key={team.id} onSubmit={rename}>
+            <Field label={t('field.name')} name="name" defaultValue={team.name} />
+            <Field label={t('field.description')} name="description" defaultValue={team.description} required={false} />
+            <button>{t('action.save')}</button>
+          </form>
+        </section>
       )}
-      {me.role === 'admin' && <button onClick={() => void remove()}>{t('action.delete')}</button>}
+      {me.role === 'admin' && (
+        <button className="danger" onClick={() => void remove()}>{t('teams.danger')}</button>
+      )}
     </>
   )
 }

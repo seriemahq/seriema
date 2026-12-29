@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useAsync, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { Gate } from '../components/Gate'
 
 export function Login({ onUser }: { onUser: (u: User) => void }) {
   const { t } = useTranslation()
@@ -12,14 +13,13 @@ export function Login({ onUser }: { onUser: (u: User) => void }) {
     void run(async () => onUser(await api<User>('POST', '/login', form)))
   }
   return (
-    <main className="card">
-      <h1>{t('login.title')}</h1>
+    <Gate title={t('login.title')}>
       <form onSubmit={submit}>
         <Field label={t('field.email')} name="email" type="email" />
         <Field label={t('field.password')} name="password" type="password" />
         <button>{t('login.submit')}</button>
       </form>
       <ErrorText code={error} />
-    </main>
+    </Gate>
   )
 }

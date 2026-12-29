@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useAsync, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { Gate } from '../components/Gate'
 
 export function Setup({ onUser }: { onUser: (u: User) => void }) {
   const { t, i18n } = useTranslation()
@@ -14,8 +15,7 @@ export function Setup({ onUser }: { onUser: (u: User) => void }) {
     })))
   }
   return (
-    <main className="card">
-      <h1>{t('setup.title')}</h1>
+    <Gate title={t('setup.title')}>
       <form onSubmit={submit}>
         <Field label={t('field.name')} name="name" />
         <Field label={t('field.email')} name="email" type="email" />
@@ -23,6 +23,6 @@ export function Setup({ onUser }: { onUser: (u: User) => void }) {
         <button>{t('setup.submit')}</button>
       </form>
       <ErrorText code={error} />
-    </main>
+    </Gate>
   )
 }

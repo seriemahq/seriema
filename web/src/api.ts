@@ -37,5 +37,6 @@ export function useAsync() {
       return false
     }
   }
-  return { error, run }
+  const clear = () => setError('')
+  return { error, run, clear }
 }

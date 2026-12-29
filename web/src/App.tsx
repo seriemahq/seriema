@@ -34,7 +34,7 @@ export function App() {
   const logout = () => void api('POST', '/logout').then(() => setState({ kind: 'login' }))
   return (
     <BrowserRouter>
-      <Layout onLogout={logout}>
+      <Layout me={state.user} onLogout={logout}>
         <Routes>
           <Route path="/teams" element={<Teams me={state.user} />} />
           <Route path="/teams/:id" element={<TeamDetail me={state.user} />} />

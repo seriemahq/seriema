@@ -26,29 +26,38 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
 
   return (
     <>
-      <h1>{t('nav.profile')}</h1>
+      <div className="page-head">
+        <h1>{t('nav.profile')}</h1>
+        <p>{me.email}</p>
+      </div>
       <ErrorText code={error} />
-      {saved && <p role="status">{t('profile.saved')}</p>}
-      <form onSubmit={(e) => void save(e)}>
-        <Field label={t('field.name')} name="name" defaultValue={me.name} />
-        <label>{t('field.language')}
-          <select name="language" defaultValue={me.language}>
-            {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
-          </select>
-        </label>
-        <label>{t('field.timezone')}
-          <select name="timezone" defaultValue={me.timezone}>
-            {[...new Set(['UTC', me.timezone, ...Intl.supportedValuesOf('timeZone')])].map((z) =>
-              <option key={z}>{z}</option>)}
-          </select>
-        </label>
-        <button>{t('action.save')}</button>
-      </form>
-      <form onSubmit={(e) => void password(e)}>
-        <Field label={t('field.currentPassword')} name="current" type="password" />
-        <Field label={t('field.newPassword')} name="new" type="password" minLength={10} />
-        <button>{t('action.save')}</button>
-      </form>
+      {saved && <p role="status" className="saved">{t('profile.saved')}</p>}
+      <section className="panel section">
+        <h2>{t('profile.preferences')}</h2>
+        <form onSubmit={(e) => void save(e)}>
+          <Field label={t('field.name')} name="name" defaultValue={me.name} />
+          <label>{t('field.language')}
+            <select name="language" defaultValue={me.language}>
+              {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+            </select>
+          </label>
+          <label>{t('field.timezone')}
+            <select name="timezone" defaultValue={me.timezone}>
+              {[...new Set(['UTC', me.timezone, ...Intl.supportedValuesOf('timeZone')])].map((z) =>
+                <option key={z}>{z}</option>)}
+            </select>
+          </label>
+          <button>{t('action.save')}</button>
+        </form>
+      </section>
+      <section className="panel section">
+        <h2>{t('profile.changePassword')}</h2>
+        <form onSubmit={(e) => void password(e)}>
+          <Field label={t('field.currentPassword')} name="current" type="password" />
+          <Field label={t('field.newPassword')} name="new" type="password" minLength={10} />
+          <button>{t('profile.changePassword')}</button>
+        </form>
+      </section>
     </>
   )
 }
