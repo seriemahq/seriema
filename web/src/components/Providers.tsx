@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, useAsync, type Provider, type ProviderKind } from '../api'
 import { ErrorText, Field } from './Field'
 import { Modal } from './Modal'
+import { ProviderLogo } from './ProviderLogo'
 import { Select } from './Select'
 
 const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', discord: 'Discord', rocketchat: 'Rocket.Chat', teams: 'Teams', webhook: 'Webhook' }
@@ -57,7 +58,7 @@ export function Providers() {
       <div className="providers">
         {list.providers.map((p) => (
           <article key={p.kind} aria-label={names[p.kind]}>
-            <header><h2>{names[p.kind]}</h2><span className="tag">{t(`provider.${state(p)}`)}</span></header>
+            <header><ProviderLogo kind={p.kind} /><h2>{names[p.kind]}</h2><span className="tag">{t(`provider.${state(p)}`)}</span></header>
             <p className="hint">{t(`provider.about_${p.kind}`)}</p>
             {p.testedAt && <p className={p.lastError ? 'error' : 'hint'}>
               {p.lastError || t('provider.testOk', { time: when.format(new Date(p.testedAt)) })}</p>}
