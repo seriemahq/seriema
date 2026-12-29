@@ -60,5 +60,11 @@
   "people.count_one": "{{count}} person",
   "people.count_other": "{{count}} people",
   "people.actions": "Actions for {{name}}",
-  "people.noMatch": "No one matches this search."
+  "people.noMatch": "No one matches this search.",
+  "teams.settings": "Settings",
+  "teams.dangerZone": "Danger zone",
+  "teams.dangerHint": "Deleting the team removes its memberships. This cannot be undone.",
+  "teams.detailsHint": "Name and description shown in the team list.",
+  "teams.makeManager": "Make manager",
+  "teams.makeMember": "Make member"
 }

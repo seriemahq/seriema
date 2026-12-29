@@ -60,5 +60,11 @@
   "people.count_one": "{{count}} persona",
   "people.count_other": "{{count}} personas",
   "people.actions": "Acciones de {{name}}",
-  "people.noMatch": "Nadie coincide con la búsqueda."
+  "people.noMatch": "Nadie coincide con la búsqueda.",
+  "teams.settings": "Configuración",
+  "teams.dangerZone": "Zona de peligro",
+  "teams.dangerHint": "Eliminar el equipo quita sus membresías. Esto no se puede deshacer.",
+  "teams.detailsHint": "Nombre y descripción que aparecen en la lista de equipos.",
+  "teams.makeManager": "Hacer gestor",
+  "teams.makeMember": "Hacer miembro"
 }

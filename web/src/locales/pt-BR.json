@@ -60,5 +60,11 @@
   "people.count_one": "{{count}} pessoa",
   "people.count_other": "{{count}} pessoas",
   "people.actions": "Ações de {{name}}",
-  "people.noMatch": "Ninguém encontrado com essa busca."
+  "people.noMatch": "Ninguém encontrado com essa busca.",
+  "teams.settings": "Configurações",
+  "teams.dangerZone": "Zona de perigo",
+  "teams.dangerHint": "Excluir o time remove as participações. Isso não pode ser desfeito.",
+  "teams.detailsHint": "Nome e descrição exibidos na lista de times.",
+  "teams.makeManager": "Tornar gestor",
+  "teams.makeMember": "Tornar membro"
 }

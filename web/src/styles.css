@@ -114,6 +114,30 @@ tbody tr:hover { background: var(--hover); }
 .menu-list button { justify-content: flex-start; background: transparent; color: var(--fg); font-weight: 400; min-height: 2.2rem; }
 .menu-list button:hover { background: var(--hover); }
 
+button:disabled { opacity: .45; cursor: default; }
+button:disabled:hover { background: var(--accent); }
+.tools .end { margin-left: auto; }
+
+/* Team: header with tabs */
+.team-head { padding: 1rem 1.7rem 0; border-bottom: 1px solid var(--line); }
+.team-title { display: flex; align-items: center; gap: .9rem; margin: .6rem 0 1rem; }
+.team-title p { margin: 0; color: var(--muted); }
+.team-mark { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 10px; background: var(--accent); color: #fff; font-size: 1.3rem; font-weight: 600; }
+.tabs { display: flex; gap: 1.4rem; overflow-x: auto; }
+.tabs a { display: flex; align-items: center; gap: .45rem; padding: .6rem .1rem; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.tabs a:hover { color: var(--fg); }
+.tabs a.active { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline-offset: -2px; }
+.badge { padding: 0 .45rem; border-radius: 99px; background: var(--selected); font-size: .8rem; }
+
+.settings { display: grid; gap: 1.2rem; max-width: 60rem; padding: 1.7rem; }
+.settings > .saved { margin: 0; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; padding: 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.card p { margin: .3rem 0 0; color: var(--muted); }
+.card form button { justify-self: end; }
+.card > button { justify-self: end; align-self: center; }
+.danger-zone { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+
 .teams { list-style: none; margin: 0; padding: 0; }
 .teams li { border-bottom: 1px solid var(--line); }
 .teams a { display: grid; gap: .1rem; padding: .85rem 1.7rem; text-decoration: none; color: inherit; }
@@ -144,7 +168,9 @@ dialog h2 { margin-bottom: 1.25rem; overflow-wrap: anywhere; }
   .rail nav { display: flex; order: 3; width: 100%; }
   .account { margin: 0 0 0 auto; }
   .account .who > div { display: none; }
-  .page-head, .tools, .section { padding-inline: 1rem; }
+  .page-head, .tools, .section, .team-head, .settings { padding-inline: 1rem; }
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .tools .end { margin-left: 0; }
   .count { margin-left: 0; width: 100%; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody, tr, td { display: block; }

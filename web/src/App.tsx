@@ -37,7 +37,7 @@ export function App() {
       <Layout me={state.user} onLogout={logout}>
         <Routes>
           <Route path="/teams" element={<Teams me={state.user} />} />
-          <Route path="/teams/:id" element={<TeamDetail me={state.user} />} />
+          <Route path="/teams/:id/:tab?" element={<TeamDetail me={state.user} />} />
           <Route path="/people" element={<People me={state.user} />} />
           <Route path="/profile" element={<Profile me={state.user} onUser={enter} />} />
           <Route path="*" element={<Navigate to="/teams" replace />} />
