@@ -66,5 +66,14 @@
   "teams.dangerHint": "Deleting the team removes its memberships. This cannot be undone.",
   "teams.detailsHint": "Name and description shown in the team list.",
   "teams.makeManager": "Make manager",
-  "teams.makeMember": "Make member"
+  "teams.makeMember": "Make member",
+  "select.search": "Search…",
+  "select.none": "No results",
+  "roleHint.admin": "Manages people and teams",
+  "roleHint.member": "Uses the system without administering it",
+  "roleHint.teamManager": "Edits the team and its members",
+  "roleHint.teamMember": "Takes part in the team",
+  "people.newHint": "The person signs in with the e-mail and password set here.",
+  "field.passwordHint": "At least 10 characters",
+  "action.close": "Close"
 }

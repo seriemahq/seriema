@@ -66,5 +66,14 @@
   "teams.dangerHint": "Excluir o time remove as participações. Isso não pode ser desfeito.",
   "teams.detailsHint": "Nome e descrição exibidos na lista de times.",
   "teams.makeManager": "Tornar gestor",
-  "teams.makeMember": "Tornar membro"
+  "teams.makeMember": "Tornar membro",
+  "select.search": "Buscar…",
+  "select.none": "Nenhum resultado",
+  "roleHint.admin": "Gerencia pessoas e times",
+  "roleHint.member": "Usa o sistema sem administrar",
+  "roleHint.teamManager": "Edita o time e os membros",
+  "roleHint.teamMember": "Participa do time",
+  "people.newHint": "A pessoa entra com o e-mail e a senha definidos aqui.",
+  "field.passwordHint": "Mínimo de 10 caracteres",
+  "action.close": "Fechar"
 }

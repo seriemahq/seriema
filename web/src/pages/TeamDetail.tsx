@@ -6,6 +6,7 @@ import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Menu } from '../components/Menu'
 import { Modal } from '../components/Modal'
+import { Select } from '../components/Select'
 import { LocalTime, Person } from '../components/Person'
 import { filterPeople } from '../filter'
 
@@ -27,7 +28,6 @@ export function TeamDetail({ me }: { me: User }) {
     setUsers(await api<User[]>('GET', '/users'))
   })
   useEffect(() => { void load() }, [id])
-  useEffect(() => { setSaved(false) }, [tab])
 
   if (!detail) return <ErrorText code={error} />
   const { team, members, canManage } = detail
@@ -76,7 +76,7 @@ export function TeamDetail({ me }: { me: User }) {
           </div>
         </div>
         <nav className="tabs" aria-label={team.name}>
-          <NavLink to={`/teams/${id}`} end>
+          <NavLink to={`/teams/${id}`} end onClick={() => setSaved(false)}>
             <Icon name="people" />{t('teams.members')}<span className="badge">{members.length}</span>
           </NavLink>
           {canManage && <NavLink to={`/teams/${id}/settings`}><Icon name="settings" />{t('teams.settings')}</NavLink>}
@@ -92,11 +92,9 @@ export function TeamDetail({ me }: { me: User }) {
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('people.search')} aria-label={t('people.search')} />
             </div>
-            <select value={role} onChange={(e) => setRole(e.target.value as Member['role'] | '')} aria-label={t('field.role')}>
-              <option value="">{t('people.roleAll')}</option>
-              <option value="manager">{t('role.manager')}</option>
-              <option value="member">{t('role.member')}</option>
-            </select>
+            <Select label={t('field.role')} hideLabel value={role} onChange={(v) => setRole(v as Member['role'] | '')}
+              options={[{ value: '', label: t('people.roleAll') }, { value: 'manager', label: t('role.manager') },
+                { value: 'member', label: t('role.member') }]} />
             {canManage && (
               <button className="end" disabled={candidates.length === 0} onClick={() => { clear(); setAdding(true) }}>
                 <Icon name="plus" />{t('teams.addMember')}
@@ -164,17 +162,12 @@ export function TeamDetail({ me }: { me: User }) {
       {adding && (
         <Modal title={t('teams.addMember')} onClose={close}>
           <form onSubmit={(e) => void add(e)}>
-            <label>{t('field.name')}
-              <select name="userId" required>
-                {candidates.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
-            </label>
-            <label>{t('field.role')}
-              <select name="role" defaultValue="member">
-                <option value="member">{t('role.member')}</option>
-                <option value="manager">{t('role.manager')}</option>
-              </select>
-            </label>
+            <Select label={t('field.name')} name="userId"
+              options={candidates.map((u) => ({ value: String(u.id), label: u.name, hint: u.email }))} />
+            <Select label={t('field.role')} name="role" defaultValue="member" options={[
+              { value: 'member', label: t('role.member'), hint: t('roleHint.teamMember') },
+              { value: 'manager', label: t('role.manager'), hint: t('roleHint.teamManager') },
+            ]} />
             <ErrorText code={error} />
             <div className="form-actions">
               <button type="button" className="quiet" onClick={close}>{t('action.cancel')}</button>

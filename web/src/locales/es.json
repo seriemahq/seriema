@@ -66,5 +66,14 @@
   "teams.dangerHint": "Eliminar el equipo quita sus membresías. Esto no se puede deshacer.",
   "teams.detailsHint": "Nombre y descripción que aparecen en la lista de equipos.",
   "teams.makeManager": "Hacer gestor",
-  "teams.makeMember": "Hacer miembro"
+  "teams.makeMember": "Hacer miembro",
+  "select.search": "Buscar…",
+  "select.none": "Sin resultados",
+  "roleHint.admin": "Gestiona personas y equipos",
+  "roleHint.member": "Usa el sistema sin administrarlo",
+  "roleHint.teamManager": "Edita el equipo y sus miembros",
+  "roleHint.teamMember": "Forma parte del equipo",
+  "people.newHint": "La persona entra con el correo y la contraseña definidos aquí.",
+  "field.passwordHint": "Mínimo de 10 caracteres",
+  "action.close": "Cerrar"
 }

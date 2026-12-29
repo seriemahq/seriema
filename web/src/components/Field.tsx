@@ -1,8 +1,14 @@
-import type { InputHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function Field({ label, ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return <label>{label}<input required {...input} /></label>
+export function Field({ label, hint, ...input }: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label>{label}<input required aria-describedby={hint ? id : undefined} {...input} /></label>
+      {hint && <small id={id}>{hint}</small>}
+    </div>
+  )
 }
 
 export function ErrorText({ code }: { code: string }) {

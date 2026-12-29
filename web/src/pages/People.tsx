@@ -5,6 +5,7 @@ import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Menu } from '../components/Menu'
 import { Modal } from '../components/Modal'
+import { Select } from '../components/Select'
 import { LocalTime, Person } from '../components/Person'
 import { filterPeople } from '../filter'
 
@@ -54,11 +55,9 @@ export function People({ me }: { me: User }) {
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder={t('people.search')} aria-label={t('people.search')} />
         </div>
-        <select value={role} onChange={(e) => setRole(e.target.value as User['role'] | '')} aria-label={t('field.role')}>
-          <option value="">{t('people.roleAll')}</option>
-          <option value="admin">{t('role.admin')}</option>
-          <option value="member">{t('role.member')}</option>
-        </select>
+        <Select label={t('field.role')} hideLabel value={role} onChange={(v) => setRole(v as User['role'] | '')}
+          options={[{ value: '', label: t('people.roleAll') }, { value: 'admin', label: t('role.admin') },
+            { value: 'member', label: t('role.member') }]} />
         <span className="count" role="status">{t('people.count', { count: shown.length })}</span>
       </div>
       {!dialog && <ErrorText code={error} />}
@@ -92,18 +91,14 @@ export function People({ me }: { me: User }) {
         {users.length > 0 && shown.length === 0 && <p className="empty">{t('people.noMatch')}</p>}
       </div>
       {dialog && (
-        <Modal title={editing ? editing.email : t('people.new')} onClose={close}>
+        <Modal title={editing ? editing.name : t('people.new')} subtitle={editing ? editing.email : t('people.newHint')} onClose={close}>
           <form onSubmit={(e) => void save(e)}>
             <Field label={t('field.name')} name="name" defaultValue={editing?.name} />
             {!editing && <Field label={t('field.email')} name="email" type="email" />}
             <Field label={t(editing ? 'field.newPassword' : 'field.password')} name="password" type="password"
-              minLength={10} required={!editing} autoComplete="new-password" />
-            <label>{t('field.role')}
-              <select name="role" defaultValue={editing?.role ?? 'member'}>
-                <option value="member">{t('role.member')}</option>
-                <option value="admin">{t('role.admin')}</option>
-              </select>
-            </label>
+              minLength={10} required={!editing} hint={t('field.passwordHint')} autoComplete="new-password" />
+            <Select label={t('field.role')} name="role" defaultValue={editing?.role ?? 'member'}
+              options={(['member', 'admin'] as const).map((r) => ({ value: r, label: t(`role.${r}`), hint: t(`roleHint.${r}`) }))} />
             <ErrorText code={error} />
             <div className="form-actions">
               <button type="button" className="quiet" onClick={close}>{t('action.cancel')}</button>

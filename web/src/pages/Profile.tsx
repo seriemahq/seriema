@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useAsync, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { Select } from '../components/Select'
 import { languages } from '../i18n'
 
 export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void }) {
@@ -38,17 +39,10 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
         <h2>{t('profile.preferences')}</h2>
         <form onSubmit={(e) => void save(e)}>
           <Field label={t('field.name')} name="name" defaultValue={me.name} />
-          <label>{t('field.language')}
-            <select name="language" defaultValue={me.language}>
-              {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
-            </select>
-          </label>
-          <label>{t('field.timezone')}
-            <select name="timezone" defaultValue={me.timezone}>
-              {[...new Set(['UTC', me.timezone, ...Intl.supportedValuesOf('timeZone')])].map((z) =>
-                <option key={z}>{z}</option>)}
-            </select>
-          </label>
+          <Select label={t('field.language')} name="language" defaultValue={me.language}
+            options={languages.map((l) => ({ value: l.code, label: l.name }))} />
+          <Select label={t('field.timezone')} name="timezone" defaultValue={me.timezone}
+            options={[...new Set(['UTC', me.timezone, ...Intl.supportedValuesOf('timeZone')])].map((z) => ({ value: z, label: z }))} />
           <button>{t('action.save')}</button>
         </form>
       </section>
