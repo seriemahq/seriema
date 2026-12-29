@@ -1,0 +1,212 @@
+// Package schedule computes who is on call. It is pure: no I/O, no clock.
+package schedule
+
+import (
+	"slices"
+	"time"
+	_ "time/tzdata"
+)
+
+const (
+	Daily  = "daily"
+	Weekly = "weekly"
+	Hourly = "hours"
+)
+
+type Rotation struct {
+	Kind  string `json:"kind"`
+	Hours int    `json:"hours,omitempty"` // only for Hourly
+}
+
+// Window limits a layer to part of the week, in local time. When To <= From the
+// window crosses midnight and Days name the day it starts.
+type Window struct {
+	Days []time.Weekday `json:"days"`
+	From int            `json:"from"` // minutes since midnight
+	To   int            `json:"to"`
+}
+
+type Layer struct {
+	Participants []int64  `json:"participants"`
+	Start        string   `json:"start"` // local "2006-01-02T15:04", the first handoff
+	Rotation     Rotation `json:"rotation"`
+	Restrictions []Window `json:"restrictions,omitempty"`
+}
+
+const (
+	Add     = "add"
+	Remove  = "remove"
+	Replace = "replace"
+)
+
+type Override struct {
+	Kind       string
+	UserID     int64
+	ReplacedID int64 // only for Replace
+	Start, End time.Time
+}
+
+type Schedule struct {
+	Location *time.Location
+	Layers   []Layer
+}
+
+type Shift struct {
+	Start, End time.Time
+	Users      []int64
+}
+
+const startFormat = "2006-01-02T15:04"
+
+// ParseStart reads a layer start as wall-clock time.
+func ParseStart(s string) (time.Time, error) { return time.Parse(startFormat, s) }
+
+// wall returns the local clock reading of t as if it were UTC, so that
+// differences count clock hours and ignore daylight saving jumps.
+func wall(t time.Time, loc *time.Location) time.Time {
+	l := t.In(loc)
+	return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
+}
+
+func (r Rotation) step() time.Duration {
+	switch r.Kind {
+	case Daily:
+		return 24 * time.Hour
+	case Weekly:
+		return 7 * 24 * time.Hour
+	}
+	return time.Duration(r.Hours) * time.Hour
+}
+
+func (w Window) contains(local time.Time) bool {
+	minute := local.Hour()*60 + local.Minute()
+	today, yesterday := local.Weekday(), (local.Weekday()+6)%7
+	if w.From < w.To {
+		return slices.Contains(w.Days, today) && minute >= w.From && minute < w.To
+	}
+	return slices.Contains(w.Days, today) && minute >= w.From ||
+		slices.Contains(w.Days, yesterday) && minute < w.To
+}
+
+func (l Layer) at(local time.Time) (int64, bool) {
+	start, err := ParseStart(l.Start)
+	step := l.Rotation.step()
+	if err != nil || step <= 0 || len(l.Participants) == 0 || local.Before(start) {
+		return 0, false
+	}
+	if len(l.Restrictions) > 0 && !slices.ContainsFunc(l.Restrictions, func(w Window) bool { return w.contains(local) }) {
+		return 0, false
+	}
+	return l.Participants[int(local.Sub(start)/step)%len(l.Participants)], true
+}
+
+// OnCall lists who is on call at t: every layer adds its person, then the
+// overrides apply in the order given.
+func (s Schedule) OnCall(overrides []Override, t time.Time) []int64 {
+	users := []int64{}
+	add := func(id int64) {
+		if !slices.Contains(users, id) {
+			users = append(users, id)
+		}
+	}
+	local := wall(t, s.Location)
+	for _, l := range s.Layers {
+		if id, ok := l.at(local); ok {
+			add(id)
+		}
+	}
+	for _, o := range overrides {
+		if t.Before(o.Start) || !t.Before(o.End) {
+			continue
+		}
+		switch o.Kind {
+		case Add:
+			add(o.UserID)
+		case Remove:
+			users = slices.DeleteFunc(users, func(id int64) bool { return id == o.UserID })
+		case Replace:
+			if i := slices.Index(users, o.ReplacedID); i >= 0 {
+				users = slices.Delete(users, i, i+1)
+				add(o.UserID)
+			}
+		}
+	}
+	return users
+}
+
+// boundaries returns every instant in (from, to) where the answer may change.
+func (s Schedule) boundaries(overrides []Override, from, to time.Time) []time.Time {
+	var out []time.Time
+	push := func(t time.Time) {
+		if t.After(from) && t.Before(to) {
+			out = append(out, t)
+		}
+	}
+	// instant turns a wall-clock reading back into an instant.
+	instant := func(w time.Time) time.Time {
+		return time.Date(w.Year(), w.Month(), w.Day(), w.Hour(), w.Minute(), 0, 0, s.Location)
+	}
+	// A clock reading can happen twice when clocks move back (by 30 or 60
+	// minutes). Extra candidates are harmless: Shifts merges equal neighbours.
+	mark := func(w time.Time) {
+		t := instant(w)
+		for _, d := range []time.Duration{-time.Hour, -30 * time.Minute, 0, 30 * time.Minute, time.Hour} {
+			push(t.Add(d))
+		}
+	}
+	first, last := wall(from, s.Location).Add(-48*time.Hour), wall(to, s.Location).Add(48*time.Hour)
+	for _, l := range s.Layers {
+		start, err := ParseStart(l.Start)
+		step := l.Rotation.step()
+		if err != nil || step <= 0 {
+			continue
+		}
+		n := max(0, first.Sub(start)/step)
+		for t := start.Add(n * step); t.Before(last); t = t.Add(step) {
+			mark(t)
+		}
+		for _, w := range l.Restrictions {
+			for d := first.Truncate(24 * time.Hour); d.Before(last); d = d.AddDate(0, 0, 1) {
+				mark(d.Add(time.Duration(w.From) * time.Minute))
+				mark(d.Add(time.Duration(w.To) * time.Minute))
+			}
+		}
+	}
+	// Clocks jumping forward or back also move people in or out.
+	for t := from.In(s.Location); ; {
+		_, next := t.ZoneBounds()
+		if next.IsZero() || !next.Before(to) {
+			break
+		}
+		push(next)
+		t = next
+	}
+	for _, o := range overrides {
+		push(o.Start)
+		push(o.End)
+	}
+	slices.SortFunc(out, time.Time.Compare)
+	return out
+}
+
+// Shifts splits [from, to) into consecutive periods with the same people.
+func (s Schedule) Shifts(overrides []Override, from, to time.Time) []Shift {
+	if !from.Before(to) {
+		return nil
+	}
+	var shifts []Shift
+	start := from
+	for _, end := range append(s.boundaries(overrides, from, to), to) {
+		if !end.After(start) {
+			continue
+		}
+		users := s.OnCall(overrides, start)
+		if n := len(shifts); n > 0 && slices.Equal(shifts[n-1].Users, users) {
+			shifts[n-1].End = end
+		} else {
+			shifts = append(shifts, Shift{Start: start, End: end, Users: users})
+		}
+		start = end
+	}
+	return shifts
+}
