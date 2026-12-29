@@ -17,14 +17,14 @@ export function OnCallNow({ me }: { me: User }) {
   }, [])
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
   return (
-    <section aria-labelledby="now">
+    <section className="dash-card" aria-labelledby="now">
       <div className="section-head">
         <h2 id="now">{t('overview.oncall')}</h2>
         <Link to="/on-call">{t('overview.calendar')}</Link>
       </div>
       <ErrorText code={error} />
       {entries?.length === 0 && <p className="empty">{t('overview.noSchedules')}</p>}
-      <ul className="now">
+      <ul className="oncall-now">
         {entries?.map((e) => (
           <li key={e.scheduleId} className={e.users.some((u) => u.id === me.id) ? 'mine' : undefined}>
             <p><Link to={`/schedules/${e.scheduleId}`}>{e.scheduleName}</Link><span>{e.teamName}</span></p>

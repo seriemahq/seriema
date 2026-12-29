@@ -22,38 +22,45 @@ const places: Record<string, { to: string; item?: (id: string) => string }> = {
 
 export function Overview({ me }: { me: User }) {
   const { t } = useTranslation()
-  const admin = me.role === 'admin'
-  const steps = useOverview(admin)
-  // While something blocks alerts, setup comes before the numbers; after that it moves to the end.
-  const pending = steps?.some((s) => !s.done && !s.optional)
-  const setup = steps && <Setup steps={steps} />
+  const steps = useOverview(me.role === 'admin')
   return (
     <>
       <header className="page-head">
         <h1>{t('overview.title')}</h1>
       </header>
       <div className="overview">
-        <OnCallNow me={me} />
-        {pending && setup}
         <AlertReport />
-        {!pending && setup}
+        <div className="aside">
+          <OnCallNow me={me} />
+          {steps && <Setup steps={steps} />}
+        </div>
       </div>
     </>
   )
 }
 
+/** What is missing stays in sight; what is done folds away. */
 function Setup({ steps }: { steps: SetupStep[] }) {
   const { t } = useTranslation()
   const required = steps.filter((s) => !s.optional)
   const done = required.filter((s) => s.done).length
+  const pending = steps.filter((s) => !s.done)
+  const complete = steps.filter((s) => s.done)
   return (
-    <section className="checklist" aria-labelledby="setup">
-      <div className="section-head"><h2 id="setup">{t('overview.setup')}</h2></div>
-      <p>{done === required.length ? t('overview.ready') : t('overview.progress', { done, total: required.length })}</p>
+    <section className="checklist dash-card" aria-labelledby="setup">
+      <div className="section-head">
+        <h2 id="setup">{t('overview.setup')}</h2>
+        <span>{t('overview.progress', { done, total: required.length })}</span>
+      </div>
       <progress value={done} max={required.length} aria-label={t('overview.setup')} />
-      <ul>
-        {steps.map((s) => <Step key={s.key} step={s} />)}
-      </ul>
+      {done === required.length && <p className="ready">{t('overview.ready')}</p>}
+      {pending.length > 0 && <ul>{pending.map((s) => <Step key={s.key} step={s} />)}</ul>}
+      {complete.length > 0 && (
+        <details>
+          <summary>{t('overview.completed', { count: complete.length })}</summary>
+          <ul>{complete.map((s) => <Step key={s.key} step={s} />)}</ul>
+        </details>
+      )}
     </section>
   )
 }
@@ -82,10 +89,10 @@ function Step({ step }: { step: SetupStep }) {
                 ))}
               </p>
             )}
+            <Link className="go" to={to} aria-label={`${t('overview.go')}: ${t(`overview.${step.key}`)}`}>{t('overview.go')} →</Link>
           </>
         )}
       </div>
-      {!step.done && <Link className="go" to={to} aria-label={`${t('overview.go')}: ${t(`overview.${step.key}`)}`}>{t('overview.go')}</Link>}
     </li>
   )
 }

@@ -402,5 +402,7 @@
   "overview.alertCount_other": "{{count}} alerts",
   "overview.service": "Service",
   "overview.team": "Team",
-  "overview.allAlerts": "See all alerts"
+  "overview.allAlerts": "See all alerts",
+  "overview.completed_one": "{{count}} step done",
+  "overview.completed_other": "{{count}} steps done"
 }

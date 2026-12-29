@@ -402,5 +402,7 @@
   "overview.alertCount_other": "{{count}} alertas",
   "overview.service": "Serviço",
   "overview.team": "Time",
-  "overview.allAlerts": "Ver todos os alertas"
+  "overview.allAlerts": "Ver todos os alertas",
+  "overview.completed_one": "Ver {{count}} passo concluído",
+  "overview.completed_other": "Ver {{count}} passos concluídos"
 }
