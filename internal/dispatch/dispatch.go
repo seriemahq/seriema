@@ -1,0 +1,89 @@
+// Package dispatch writes the message for a queued item and sends it.
+package dispatch
+
+import (
+	"context"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/seriemahq/seriema/internal/ack"
+	"github.com/seriemahq/seriema/internal/alert"
+	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/internal/notify"
+	"github.com/seriemahq/seriema/internal/outbox"
+	"github.com/seriemahq/seriema/internal/settings"
+)
+
+type Dispatcher struct {
+	Queue           *outbox.Store
+	Settings        *settings.Store
+	Alerts          *alert.Store
+	Links           *ack.Signer // nil without a secret key
+	Catalog         *i18n.Catalog
+	DefaultLanguage string
+}
+
+func (d *Dispatcher) text(lang, key string, pairs ...string) string {
+	return strings.NewReplacer(pairs...).Replace(d.Catalog.T(lang, key))
+}
+
+// Run sends everything that is due.
+func (d *Dispatcher) Run(ctx context.Context, now time.Time) error {
+	for {
+		job, ok, err := d.Queue.Claim(ctx, now)
+		if err != nil || !ok {
+			return err
+		}
+		m, err := d.message(ctx, job, now)
+		if err == nil {
+			err = d.Settings.Deliver(ctx, job.Provider, m)
+		}
+		if err := d.Queue.Finish(ctx, now, job, err); err != nil {
+			return err
+		}
+	}
+}
+
+func (d *Dispatcher) message(ctx context.Context, j outbox.Job, now time.Time) (notify.Message, error) {
+	g, err := d.Settings.General(ctx)
+	if err != nil {
+		return notify.Message{}, err
+	}
+	base := strings.TrimRight(g.PublicURL, "/")
+	link := func(path string) string {
+		if base == "" {
+			return ""
+		}
+		return "\n" + base + path
+	}
+	m := notify.Message{To: j.Address}
+	if n := len(j.Also) + 1; n > 1 {
+		m.Subject = d.text(j.Lang, "msg.summary", "{count}", strconv.Itoa(n))
+		m.Text = m.Subject + link("/alerts")
+		return m, nil
+	}
+	a, _, err := d.Alerts.Get(ctx, j.AlertID)
+	if err != nil {
+		return m, err
+	}
+	pairs := []string{"{title}", a.Title, "{priority}", strconv.Itoa(a.Priority), "{service}", a.ServiceName, "{team}", a.TeamName}
+	if j.Kind == "change" {
+		m.Subject = d.text(j.Lang, "msg."+a.Status, pairs...)
+		m.Text = m.Subject + link("/alerts/"+a.ID)
+		return m, nil
+	}
+	m.Subject = d.text(j.Lang, "msg.alert.subject", pairs...)
+	path := "/alerts/" + a.ID
+	if j.UserID != "" && d.Links != nil {
+		path = "/a/" + d.Links.Sign(a.ID, j.UserID, now.Add(24*time.Hour))
+	}
+	m.Text = d.text(j.Lang, "msg.alert.text", pairs...) + link(path)
+	return m, nil
+}
+
+// SendCode delivers a verification code right away.
+func (d *Dispatcher) SendCode(ctx context.Context, kind, address, code, lang string) error {
+	return d.Settings.Deliver(ctx, kind, notify.Message{To: address,
+		Subject: d.text(lang, "msg.code.subject"), Text: d.text(lang, "msg.code.text", "{code}", code)})
+}

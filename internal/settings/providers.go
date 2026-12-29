@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/notify"
+	"github.com/seriemahq/seriema/internal/outbox"
 )
 
 var ErrSecretRequired = errors.New("secret required")
@@ -89,30 +91,68 @@ func (s *Store) SaveProvider(ctx context.Context, actorID, kind string, enabled 
 	})
 }
 
+// load reads a saved provider with its secret opened.
+func (s *Store) load(ctx context.Context, kind string) (enabled bool, c notify.Config, secret string, err error) {
+	var sealed []byte
+	err = s.pool.QueryRow(ctx, "SELECT enabled, config, secret FROM providers WHERE kind = $1", kind).Scan(&enabled, &c, &sealed)
+	if err != nil || sealed == nil {
+		return enabled, c, "", directory.Translate(err)
+	}
+	if s.box == nil {
+		return enabled, c, "", ErrNoSecretKey
+	}
+	plain, err := s.box.open(sealed, kind)
+	if err != nil {
+		return enabled, c, "", errUnreadable
+	}
+	return enabled, c, string(plain), nil
+}
+
+var errUnreadable = errors.New("cannot read the saved secret; enter it again")
+
 // Test sends m with the saved configuration and records the outcome. The
 // first result is the delivery failure; the second, a failure of our own.
 func (s *Store) Test(ctx context.Context, kind, to string, m notify.Message) (error, error) {
-	var c notify.Config
-	var sealed []byte
-	err := s.pool.QueryRow(ctx, "SELECT config, secret FROM providers WHERE kind = $1", kind).Scan(&c, &sealed)
-	if err != nil {
-		return nil, directory.Translate(err)
+	_, c, secret, err := s.load(ctx, kind)
+	if errors.Is(err, errUnreadable) {
+		return err, nil
 	}
-	var secret []byte
-	if sealed != nil {
-		if s.box == nil {
-			return nil, ErrNoSecretKey
-		}
-		if secret, err = s.box.open(sealed, kind); err != nil {
-			return errors.New("cannot read the saved secret; enter it again"), nil
-		}
+	if err != nil {
+		return nil, err
 	}
 	m.To = to
-	sendErr := notify.Send(ctx, kind, c, string(secret), m)
+	sendErr := notify.Send(ctx, kind, c, secret, m)
 	text := ""
 	if sendErr != nil {
 		text = sendErr.Error()
 	}
 	_, err = s.pool.Exec(ctx, "UPDATE providers SET tested_at = now(), last_error = $2 WHERE kind = $1", kind, text)
 	return sendErr, err
+}
+
+// Deliver sends m through an enabled provider. "email" picks SMTP or Resend.
+func (s *Store) Deliver(ctx context.Context, kind string, m notify.Message) error {
+	if kind == "email" {
+		var err error
+		if kind, err = s.EmailProvider(ctx); err != nil {
+			return err
+		}
+	}
+	enabled, c, secret, err := s.load(ctx, kind)
+	if err != nil || !enabled {
+		return fmt.Errorf("%w: provider %s is not available", outbox.ErrPermanent, kind)
+	}
+	return notify.Send(ctx, kind, c, secret, m)
+}
+
+// EmailProvider is the chosen e-mail provider, or the first enabled one.
+func (s *Store) EmailProvider(ctx context.Context) (string, error) {
+	var kind string
+	err := s.pool.QueryRow(ctx, `SELECT p.kind FROM providers p, settings s
+		WHERE p.enabled AND p.kind IN ('smtp', 'resend')
+		ORDER BY p.kind = s.email_provider DESC, p.kind = 'smtp' DESC LIMIT 1`).Scan(&kind)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("%w: no e-mail provider is enabled", outbox.ErrPermanent)
+	}
+	return kind, err
 }

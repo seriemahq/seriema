@@ -3,5 +3,12 @@
   "ical.name": "Guardias Seriema",
   "ical.summary": "Guardia: {schedule}",
   "test.subject": "Prueba de Seriema",
-  "test.text": "Si puedes leer esto, el proveedor funciona."
+  "test.text": "Si puedes leer esto, el proveedor funciona.",
+  "msg.alert.subject": "[P{priority}] {title}",
+  "msg.alert.text": "Alerta: {title}\nServicio: {service} · Equipo: {team}",
+  "msg.acked": "Reconocido: {title}",
+  "msg.closed": "Cerrado: {title}",
+  "msg.summary": "{count} alertas le están esperando.",
+  "msg.code.subject": "Código de verificación de Seriema",
+  "msg.code.text": "Su código es {code}. Vence en 10 minutos."
 }

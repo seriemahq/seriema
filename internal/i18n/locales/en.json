@@ -3,5 +3,12 @@
   "ical.name": "Seriema on call",
   "ical.summary": "On call: {schedule}",
   "test.subject": "Seriema test",
-  "test.text": "If you can read this, the provider works."
+  "test.text": "If you can read this, the provider works.",
+  "msg.alert.subject": "[P{priority}] {title}",
+  "msg.alert.text": "Alert: {title}\nService: {service} · Team: {team}",
+  "msg.acked": "Acknowledged: {title}",
+  "msg.closed": "Closed: {title}",
+  "msg.summary": "{count} alerts are waiting for you.",
+  "msg.code.subject": "Seriema verification code",
+  "msg.code.text": "Your code is {code}. It expires in 10 minutes."
 }
