@@ -591,3 +591,7 @@ a.button.sso { display: flex; justify-content: center; align-items: center; min-
 a.button.sso:hover { background: var(--hover); }
 .failure { color: var(--danger); }
 .report-links { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.services article > .marks { padding: 0 1rem .75rem; }
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+ul.contacts + form { margin-top: 1rem; }
+@media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

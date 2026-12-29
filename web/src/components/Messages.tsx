@@ -46,7 +46,7 @@ export function Messages() {
               {list.map((m) => (
                 <tr key={m.id}>
                   <td>{when.format(new Date(m.sentAt ?? m.createdAt))}</td>
-                  <td>{m.person || m.address}</td>
+                  <td>{m.person || m.address || '—'}</td>
                   <td>{m.provider}</td>
                   <td>{m.alertId ? <Link to={`/alerts/${m.alertId}`}>{m.alertTitle}</Link> : t(`messages.kind_${m.kind}`)}</td>
                   <td>{t(`messages.${m.status}`)}{m.error && <small className="failure"> {m.error}</small>}</td>
