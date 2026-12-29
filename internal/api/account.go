@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/mail"
 	"strings"
+	"sync"
 	"time"
 	_ "time/tzdata"
 
@@ -13,6 +14,16 @@ import (
 )
 
 const minPassword = 10
+
+// decoyHash is verified when no account matches, so that response time does
+// not reveal which e-mails are registered.
+var decoyHash = sync.OnceValue(func() string {
+	h, err := auth.HashPassword("decoy")
+	if err != nil {
+		panic(err) // the system random source failed
+	}
+	return h
+})
 
 type userInput struct {
 	Name     string `json:"name"`
@@ -108,7 +119,10 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) error {
 	if err != nil && err != directory.ErrNotFound {
 		return err
 	}
-	if err != nil || !active || !auth.VerifyPassword(hash, in.Password) {
+	if err != nil {
+		hash = decoyHash()
+	}
+	if ok := auth.VerifyPassword(hash, in.Password); !ok || err != nil || !active {
 		return errCredentials
 	}
 	if err := s.signIn(w, r, id); err != nil {

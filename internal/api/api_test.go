@@ -88,6 +88,7 @@ func TestSetupLoginLogout(t *testing.T) {
 	c.expect(204, "POST", "/api/logout", nil)
 	c.expect(401, "GET", "/api/me", nil)
 	c.expect(401, "POST", "/api/login", map[string]any{"email": "ana@x.test", "password": "nope"})
+	c.expect(401, "POST", "/api/login", map[string]any{"email": "who@x.test", "password": "nope"})
 	c.expect(200, "POST", "/api/login", map[string]any{"email": "ANA@x.test", "password": "test-password-1"})
 }
 
