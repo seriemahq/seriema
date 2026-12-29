@@ -1,0 +1,9 @@
+/seriema
+.env
+node_modules/
+web/dist/*
+!web/dist/.gitkeep
+website/build/
+website/.docusaurus/
+test-results/
+playwright-report/
