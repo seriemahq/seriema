@@ -125,5 +125,8 @@
   "calendar.hint": "Assine este link para ver seus plantões no seu app de calendário. Quem tiver o link consegue lê-los. Ele aparece só uma vez.",
   "calendar.create": "Gerar link",
   "calendar.revoke": "Revogar link",
-  "calendar.link": "Link do calendário"
+  "calendar.link": "Link do calendário",
+  "oncall.team": "Time",
+  "oncall.schedule": "Escala",
+  "oncall.who": "De plantão agora"
 }

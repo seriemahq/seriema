@@ -23,7 +23,7 @@ export function OnCall() {
       {list?.length === 0 && <p className="empty">{t('oncall.empty')}</p>}
       {!!list?.length && (
         <table>
-          <thead><tr><th>{t('nav.teams')}</th><th>{t('schedules.title')}</th><th>{t('nav.oncall')}</th><th /></tr></thead>
+          <thead><tr><th>{t('oncall.team')}</th><th>{t('oncall.schedule')}</th><th>{t('oncall.who')}</th><th /></tr></thead>
           <tbody>
             {list.map((e) => (
               <tr key={e.scheduleId}>

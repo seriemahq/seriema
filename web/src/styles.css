@@ -247,3 +247,5 @@ button.day-toggle[aria-pressed="true"] { background: var(--accent); color: #fff;
 .track { position: relative; height: 2rem; }
 .slot { position: absolute; top: 0; bottom: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 .5rem; border-radius: 6px; border-right: 2px solid var(--bg); color: #fff; font-size: .9rem; line-height: 2rem; }
 .slot.nobody { background: var(--hover); color: var(--muted); }
+
+.schedule-form > button, .settings > button { justify-self: start; }

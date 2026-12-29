@@ -1,0 +1,15 @@
+---
+title: Turnos
+---
+
+Un turno define quién está de guardia y cuándo. Créalo en **Equipos → tu equipo → Turnos**.
+
+- Las **capas** rotan a las personas en orden: diaria, semanal o cada N horas. Las capas se suman: dos capas significan dos personas de guardia.
+- Los **horarios** limitan una capa a ciertos días y horas.
+- Los relevos siguen el reloj de la zona del turno, incluido el horario de verano.
+- Los **cambios** permiten cubrir, sumar o retirar a alguien por un período sin modificar el turno.
+- Solo cuentan los miembros activos del equipo: quitar a alguien cambia el orden de quienes siguen.
+
+## Tu calendario
+
+En tu perfil, genera un enlace de calendario y suscríbete en Google Calendar, Outlook u otra aplicación que lea iCal. Cualquiera con el enlace ve tus guardias; genera otro o revócalo cuando quieras.

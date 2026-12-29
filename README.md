@@ -14,7 +14,7 @@ Open http://localhost:8080 and create the first administrator before exposing th
 
 ## Status
 
-Early development. People and teams work today. **It does not send alerts yet.** The first alerting releases will have no phone calls, SMS or push notifications, so an alert at night may not wake anyone.
+Early development. People, teams, schedules with rotations and overrides, the on-call view and personal iCal feeds work today. **It does not send alerts yet.** The first alerting releases will have no phone calls, SMS or push notifications, so an alert at night may not wake anyone.
 
 Documentation: [getting started](website/docs/getting-started.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 

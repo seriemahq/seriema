@@ -125,5 +125,8 @@
   "calendar.hint": "Suscríbete a este enlace para ver tus guardias en tu calendario. Cualquiera con el enlace puede verlas. Se muestra una sola vez.",
   "calendar.create": "Generar enlace",
   "calendar.revoke": "Revocar enlace",
-  "calendar.link": "Enlace del calendario"
+  "calendar.link": "Enlace del calendario",
+  "oncall.team": "Equipo",
+  "oncall.schedule": "Turno",
+  "oncall.who": "De guardia ahora"
 }

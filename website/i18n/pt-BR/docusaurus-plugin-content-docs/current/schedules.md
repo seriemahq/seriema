@@ -1,0 +1,15 @@
+---
+title: Escalas
+---
+
+A escala define quem está de plantão e quando. Crie em **Times → seu time → Escalas**.
+
+- **Camadas** fazem o rodízio das pessoas em ordem: diário, semanal ou a cada N horas. Camadas se somam: duas camadas significam duas pessoas de plantão.
+- **Horários** limitam uma camada a alguns dias e horas.
+- As trocas seguem o relógio do fuso da escala, inclusive no horário de verão.
+- **Trocas pontuais** permitem cobrir, somar ou retirar alguém por um período sem mudar a escala.
+- Só membros ativos do time contam: remover alguém muda a ordem de quem vem depois.
+
+## Seu calendário
+
+No seu perfil, gere um link de calendário e assine no Google Agenda, Outlook ou outro app que leia iCal. Quem tiver o link lê seus plantões; gere outro ou revogue quando quiser.
