@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -28,7 +29,7 @@ func server(t *testing.T, h http.HandlerFunc) string {
 
 func TestSlack(t *testing.T) {
 	var auth string
-	var body map[string]string
+	var body map[string]any
 	slackURL = server(t, func(w http.ResponseWriter, r *http.Request) {
 		auth = r.Header.Get("Authorization")
 		_ = json.NewDecoder(r.Body).Decode(&body)
@@ -37,7 +38,7 @@ func TestSlack(t *testing.T) {
 	if err := Send(ctx, "slack", Config{}, "xoxb-1", msg); err != nil {
 		t.Fatal(err)
 	}
-	if auth != "Bearer xoxb-1" || body["channel"] != "C123" || !strings.Contains(body["text"], "hello") {
+	if auth != "Bearer xoxb-1" || body["channel"] != "C123" || !strings.Contains(fmt.Sprint(body["text"]), "hello") {
 		t.Fatalf("auth=%q body=%v", auth, body)
 	}
 	slackURL = server(t, func(w http.ResponseWriter, _ *http.Request) {

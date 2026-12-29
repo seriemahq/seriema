@@ -43,9 +43,14 @@ type Config struct {
 	User string `json:"user,omitempty"`
 	From string `json:"from,omitempty"`
 	URL  string `json:"url,omitempty"`
+	// Buttons turns on acknowledge and close inside Slack and Telegram.
+	Buttons bool `json:"buttons,omitempty"`
 }
 
-type Message struct{ To, Subject, Text string }
+type Message struct {
+	To, Subject, Text string
+	Buttons           []Button
+}
 
 const timeout = 10 * time.Second
 
@@ -105,21 +110,37 @@ func ValidateSecret(kind, secret string) error {
 	return nil
 }
 
-// Send delivers m. The secret never appears in the returned error.
 func Send(ctx context.Context, kind string, c Config, secret string, m Message) error {
+	_, err := Post(ctx, kind, c, secret, m)
+	return err
+}
+
+// Post is Send that also returns a reference to the chat message, so that it
+// can be edited later. The secret never appears in the returned error.
+func Post(ctx context.Context, kind string, c Config, secret string, m Message) (string, error) {
 	if err := Validate(kind, c); err != nil {
-		return err
+		return "", err
 	}
 	if err := ValidateSecret(kind, secret); err != nil {
-		return err
+		return "", err
 	}
 	var err error
+	var ref string
 	switch kind {
 	case "slack":
-		err = sendSlack(ctx, secret, m)
+		var channel, ts string
+		if channel, ts, err = slackCall(ctx, slackURL, secret, slackPayload(m.To, m)); ts != "" {
+			ref = channel + "/" + ts
+		}
 	case "telegram":
-		_, err = post(ctx, telegramURL+"/bot"+secret+"/sendMessage",
-			map[string]string{"chat_id": m.To, "text": m.Subject + "\n" + m.Text}, nil)
+		p := map[string]any{"chat_id": m.To, "text": m.Subject + "\n" + m.Text}
+		if len(m.Buttons) > 0 {
+			p["reply_markup"] = telegramMarkup(m.Buttons)
+		}
+		var res telegramResult
+		if res, err = telegramCall(ctx, secret, "sendMessage", p); res.Result.MessageID != 0 {
+			ref = fmt.Sprintf("%d/%d", res.Result.Chat.ID, res.Result.MessageID)
+		}
 	case "webhook":
 		_, err = post(ctx, c.URL, map[string]string{"subject": m.Subject, "text": m.Text},
 			func(h http.Header, body []byte) {
@@ -136,9 +157,9 @@ func Send(ctx context.Context, kind string, c Config, secret string, m Message) 
 	}
 	// Short strings are not masked: replacing them would garble the message.
 	if err != nil && len(secret) >= 8 {
-		return errors.New(strings.ReplaceAll(err.Error(), secret, "***"))
+		return "", errors.New(strings.ReplaceAll(err.Error(), secret, "***"))
 	}
-	return err
+	return ref, err
 }
 
 func post(ctx context.Context, target string, payload any, sign func(http.Header, []byte)) ([]byte, error) {
@@ -164,22 +185,6 @@ func post(ctx context.Context, target string, payload any, sign func(http.Header
 		return out, fmt.Errorf("unexpected status %d", res.StatusCode)
 	}
 	return out, nil
-}
-
-func sendSlack(ctx context.Context, token string, m Message) error {
-	out, err := post(ctx, slackURL, map[string]string{"channel": m.To, "text": "*" + m.Subject + "*\n" + m.Text},
-		func(h http.Header, _ []byte) { h.Set("Authorization", "Bearer "+token) })
-	if err != nil {
-		return err
-	}
-	var res struct {
-		OK    bool   `json:"ok"`
-		Error string `json:"error"`
-	}
-	if err := json.Unmarshal(out, &res); err != nil || !res.OK {
-		return fmt.Errorf("slack: %s", res.Error)
-	}
-	return nil
 }
 
 // Discord rejects longer messages.

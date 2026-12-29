@@ -18,23 +18,24 @@ import (
 var ErrSecretRequired = errors.New("secret required")
 
 type Provider struct {
-	Kind      string        `json:"kind"`
-	Enabled   bool          `json:"enabled"`
-	Config    notify.Config `json:"config"`
-	HasSecret bool          `json:"hasSecret"`
-	TestedAt  *time.Time    `json:"testedAt"`
-	LastError string        `json:"lastError"`
+	Kind        string        `json:"kind"`
+	Enabled     bool          `json:"enabled"`
+	Config      notify.Config `json:"config"`
+	HasSecret   bool          `json:"hasSecret"`
+	HasAppToken bool          `json:"hasAppToken"`
+	TestedAt    *time.Time    `json:"testedAt"`
+	LastError   string        `json:"lastError"`
 }
 
 // Providers lists every supported kind, configured or not.
 func (s *Store) Providers(ctx context.Context) ([]Provider, error) {
-	rows, err := s.pool.Query(ctx, "SELECT kind, enabled, config, secret IS NOT NULL, tested_at, last_error FROM providers")
+	rows, err := s.pool.Query(ctx, "SELECT kind, enabled, config, secret IS NOT NULL, app_secret IS NOT NULL, tested_at, last_error FROM providers")
 	if err != nil {
 		return nil, err
 	}
 	saved, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Provider, error) {
 		var p Provider
-		return p, row.Scan(&p.Kind, &p.Enabled, &p.Config, &p.HasSecret, &p.TestedAt, &p.LastError)
+		return p, row.Scan(&p.Kind, &p.Enabled, &p.Config, &p.HasSecret, &p.HasAppToken, &p.TestedAt, &p.LastError)
 	})
 	if err != nil {
 		return nil, err
@@ -80,6 +81,15 @@ func (s *Store) SaveProvider(ctx context.Context, actorID, kind string, enabled 
 			sealed = nil
 		case sealed == nil || destination(old) != destination(c):
 			return ErrSecretRequired
+		}
+		if kind == "slack" && c.Buttons {
+			var has bool
+			if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM providers WHERE kind = 'slack' AND app_secret IS NOT NULL)").Scan(&has); err != nil {
+				return err
+			}
+			if !has {
+				return ErrSecretRequired
+			}
 		}
 		var id string
 		if err := tx.QueryRow(ctx, `INSERT INTO providers (kind, enabled, config, secret) VALUES ($1,$2,$3,$4)
@@ -130,19 +140,43 @@ func (s *Store) Test(ctx context.Context, kind, to string, m notify.Message) (er
 	return sendErr, err
 }
 
-// Deliver sends m through an enabled provider. "email" picks SMTP or Resend.
-func (s *Store) Deliver(ctx context.Context, kind string, m notify.Message) error {
+// Deliver sends m through an enabled provider and returns the reference of the
+// chat message, if any. "email" picks SMTP or Resend.
+func (s *Store) Deliver(ctx context.Context, kind string, m notify.Message) (string, error) {
 	if kind == "email" {
 		var err error
 		if kind, err = s.EmailProvider(ctx); err != nil {
-			return err
+			return "", err
 		}
 	}
+	c, secret, err := s.available(ctx, kind)
+	if err != nil {
+		return "", err
+	}
+	if !c.Buttons {
+		m.Buttons = nil
+	}
+	return notify.Post(ctx, kind, c, secret, m)
+}
+
+// EditMessage rewrites a chat message already posted.
+func (s *Store) EditMessage(ctx context.Context, kind, ref string, m notify.Message) error {
+	c, secret, err := s.available(ctx, kind)
+	if err != nil {
+		return err
+	}
+	if !c.Buttons {
+		m.Buttons = nil
+	}
+	return notify.Edit(ctx, kind, secret, ref, m)
+}
+
+func (s *Store) available(ctx context.Context, kind string) (notify.Config, string, error) {
 	enabled, c, secret, err := s.load(ctx, kind)
 	if err != nil || !enabled {
-		return fmt.Errorf("%w: provider %s is not available", outbox.ErrPermanent, kind)
+		return c, "", fmt.Errorf("%w: provider %s is not available", outbox.ErrPermanent, kind)
 	}
-	return notify.Send(ctx, kind, c, secret, m)
+	return c, secret, nil
 }
 
 // EmailProvider is the chosen e-mail provider, or the first enabled one.
