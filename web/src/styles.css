@@ -594,3 +594,6 @@ a.button.sso:hover { background: var(--hover); }
 .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 ul.contacts + form { margin-top: 1rem; }
 @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.providers header { flex-wrap: wrap; }
+.providers header .tag { white-space: nowrap; }
+.providers { grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); }

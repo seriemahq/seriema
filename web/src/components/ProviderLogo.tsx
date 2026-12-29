@@ -9,14 +9,13 @@ const brands: Partial<Record<ProviderKind, { path: string; hex: string }>> = {
 
 // SMTP and webhook are protocols, not brands.
 const generic: Partial<Record<ProviderKind, string>> = {
-  twilio: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
   smtp: 'M3 6h18v12H3zM3 7l9 7 9-7',
   webhook: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
 }
 
-// simple-icons does not carry these two; the files are in public/providers.
+// simple-icons does not carry these; the files are in public/providers.
 const images: Partial<Record<ProviderKind, string>> = {
-  slack: '/providers/slack.png', teams: '/providers/teams.webp',
+  slack: '/providers/slack.png', teams: '/providers/teams.webp', twilio: '/providers/twillio.svg',
 }
 
 export function ProviderLogo({ kind }: { kind: ProviderKind }) {
