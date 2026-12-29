@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useAsync, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { Notifications } from '../components/Notifications'
 import { Select } from '../components/Select'
 import { languages } from '../i18n'
 import { applyTheme, savedTheme, themes } from '../theme'
@@ -58,6 +59,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
           </div>
         </div>
       </section>
+      <Notifications />
       <section className="section">
         <h2>{t('profile.changePassword')}</h2>
         <form onSubmit={(e) => void password(e)}>

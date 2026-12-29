@@ -112,6 +112,7 @@ export function OnCall() {
                       {e.users.map((u) => (
                         <span key={u.id} className="person">
                           <span className="dot" style={{ background: color(u.id) }} />{u.name}
+                          {e.unreachable.includes(u.id) && <span className="tag warn">{t('oncall.noRules')}</span>}
                         </span>
                       ))}
                       {e.until && <small>{t('oncall.until', { time: when.format(new Date(e.until)) })}</small>}

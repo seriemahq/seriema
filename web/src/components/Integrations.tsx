@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, useAsync, type ApiKey, type General, type Service, type Team } from '../api'
+import { api, useAsync, type ApiKey, type General, type Policy, type Service, type Team } from '../api'
 import { snippet, type KeyKind } from '../snippet'
 import { ErrorText, Field } from './Field'
 import { Icon } from './Icon'
@@ -16,11 +16,14 @@ export function Integrations() {
   const [services, setServices] = useState<Service[]>()
   const [teams, setTeams] = useState<Team[]>([])
   const [base, setBase] = useState(location.origin)
+  const [policies, setPolicies] = useState<Policy[]>([])
   const [open, setOpen] = useState<Open>()
   const [created, setCreated] = useState<{ key: string; kind: KeyKind }>()
   const load = () => run(async () => {
     setServices(await api<Service[]>('GET', '/services'))
-    setTeams(await api<Team[]>('GET', '/teams'))
+    const list = await api<Team[]>('GET', '/teams')
+    setTeams(list)
+    setPolicies((await Promise.all(list.map((x) => api<Policy[]>('GET', `/teams/${x.id}/policies`)))).flat())
     setBase((await api<General>('GET', '/settings')).publicUrl || location.origin)
   })
   useEffect(() => { void load() }, [])
@@ -77,6 +80,13 @@ export function Integrations() {
                 <button className="quiet" onClick={() => remove(s)}>{t('services.delete')}</button>
               </div>
             </header>
+            <div className="service-policy">
+              <Select label={t('policy.of')} value={s.policyId ?? ''}
+                onChange={(v) => void run(() => api('PUT', `/services/${s.id}/policy`, { policyId: v })).then(load)}
+                options={[{ value: '', label: t('policy.noneOption') },
+                  ...policies.filter((p) => p.teamId === s.teamId).map((p) => ({ value: p.id, label: p.name }))]} />
+              {!s.policyId && <p className="warning">{t('policy.silent')}</p>}
+            </div>
             <ul>
               {s.keys.map((k) => (
                 <li key={k.id}>

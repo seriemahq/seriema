@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { api, type User } from './api'
 import { Layout } from './components/Layout'
 import i18n from './i18n'
+import { Ack } from './pages/Ack'
 import { AlertDetail } from './pages/AlertDetail'
 import { Alerts } from './pages/Alerts'
 import { Login } from './pages/Login'
@@ -25,13 +26,17 @@ export function App() {
     setState({ kind: 'in', user })
   }
 
+  const linked = window.location.pathname.match(/^\/a\/([\w.-]+)$/)
+
   useEffect(() => {
+    if (linked) return // the link works without signing in
     api<User>('GET', '/me').then(enter).catch(async () => {
       const s = await api<{ needsSetup: boolean }>('GET', '/status')
       setState({ kind: s.needsSetup ? 'setup' : 'login' })
     })
   }, [])
 
+  if (linked) return <Ack token={linked[1]} />
   if (state.kind === 'loading') return null
   if (state.kind === 'setup') return <Setup onUser={enter} />
   if (state.kind === 'login') return <Login onUser={enter} />

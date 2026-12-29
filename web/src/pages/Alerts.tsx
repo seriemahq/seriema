@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, useAsync, type Alert } from '../api'
 import { ErrorText } from '../components/Field'
+import { Icon } from '../components/Icon'
+import { NewAlert } from '../components/NewAlert'
 import { Select } from '../components/Select'
 
 export function Alerts() {
@@ -11,6 +13,7 @@ export function Alerts() {
   const [status, setStatus] = useState('')
   const [service, setService] = useState('')
   const [alerts, setAlerts] = useState<Alert[]>()
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     let current = true
@@ -37,7 +40,9 @@ export function Alerts() {
             ...(['open', 'acked', 'closed'] as const).map((value) => ({ value, label: t(`alerts.${value}`) }))]} />
         <Select label={t('alerts.service')} hideLabel value={service} onChange={setService}
           options={[{ value: '', label: t('alerts.allServices') }, ...services.map(([value, label]) => ({ value, label }))]} />
+        <button className="end" onClick={() => setCreating(true)}><Icon name="plus" />{t('alerts.new')}</button>
       </div>
+      {creating && <NewAlert onClose={() => setCreating(false)} />}
       <ErrorText code={error} />
       {alerts && shown.length === 0 && <p className="empty">{t('alerts.empty')}</p>}
       <ul className="alerts">

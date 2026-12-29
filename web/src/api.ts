@@ -48,16 +48,25 @@ export type Schedule = { id: string; teamId: string; teamName: string; name: str
 export type PersonRef = { id: string; name: string }
 export type Override = { id: string; kind: 'add' | 'remove' | 'replace'; userId: string; replacedUserId: string | null; startsAt: string; endsAt: string; createdBy: string | null }
 export type Shift = { start: string; end: string; users: PersonRef[] }
-export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null }
+export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null; unreachable: string[] }
 
-export type General = { organization: string; publicUrl: string; language: string; timezone: string }
+export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string }
 export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string }
 export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; testedAt: string | null; lastError: string }
 
+export type ContactKind = 'email' | 'telegram' | 'slack'
+export type Contact = { id: string; kind: ContactKind; address: string; verified: boolean }
+export type NotifyRule = { contactId: string; delayMinutes: number }
+export type NotifySettings = { methods: Contact[]; rules: NotifyRule[]; notifyChanges: boolean }
+export type Target = { kind: 'schedule' | 'user' | 'channel'; id?: string; provider?: string; address?: string }
+export type Step = { targets: Target[]; waitMinutes: number }
+export type Policy = { id: string; teamId: string; name: string; repeat: number; steps: Step[] }
+export type SentNotice = { userName: string; kind: 'alert' | 'change'; provider: string; status: 'pending' | 'sent' | 'failed' | 'canceled'; error: string; runAt: string; sentAt: string | null }
+
 export type ApiKey = { id: string; name: string; kind: 'alertmanager' | 'grafana' | 'generic'; last4: string; createdAt: string; lastUsedAt: string | null }
-export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[] }
+export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[]; policyId: string | null }
 
 export type AlertStatus = 'open' | 'acked' | 'closed'
-export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string }
-export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved'; actorName: string; at: string }
+export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string; stepsRun: number; nextStepAt: string | null; exhausted: boolean; hasPolicy: boolean }
+export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved' | 'escalated' | 'skipped' | 'exhausted'; actorName: string; at: string }

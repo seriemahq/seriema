@@ -434,3 +434,17 @@ label.switch { display: flex; justify-content: space-between; align-items: cente
 .tag.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 14%, transparent); font-weight: 600; }
 .tag.warn::before { content: '!'; margin-right: .35rem; font-weight: 800; }
 .providers article.warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); box-shadow: inset 0 0 0 1px var(--warn); }
+
+.contacts { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.contacts li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 8px; }
+.contacts li > span:first-child { margin-right: auto; overflow-wrap: anywhere; }
+.contacts form, form.inline { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.steps > li { display: grid; gap: .6rem; padding: .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips li { display: flex; align-items: center; gap: .3rem; padding: .2rem .3rem .2rem .6rem; border: 1px solid var(--line); border-radius: 99px; }
+.warning { color: var(--warn); }
+dialog:has(.steps) { width: min(36rem, calc(100vw - 2rem)); }
+dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
+.service-policy { display: grid; gap: .3rem; max-width: 22rem; }
+.contact-settings .contacts form { flex-basis: 100%; }

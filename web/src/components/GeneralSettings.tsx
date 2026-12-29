@@ -31,6 +31,8 @@ export function GeneralSettings() {
           options={languages.map((l) => ({ value: l.code, label: l.name }))} />
         <Select label={t('field.timezone')} name="timezone" defaultValue={general.timezone}
           options={[...new Set(['UTC', general.timezone, ...zones])].map((z) => ({ value: z, label: z }))} />
+        <Select label={t('settings.emailProvider')} name="emailProvider" defaultValue={general.emailProvider}
+          options={[{ value: '', label: t('settings.automatic') }, { value: 'smtp', label: 'SMTP' }, { value: 'resend', label: 'Resend' }]} />
         <ErrorText code={error} />
         {saved && <p role="status">{t('profile.saved')}</p>}
         <button>{t('action.save')}</button>
