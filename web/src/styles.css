@@ -455,3 +455,7 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .contact-settings > * { max-width: 46rem; }
 .contact-settings .contacts:empty { display: none; }
 .contact-settings form.inline { max-width: none; }
+.contact-warning { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0; padding: .8rem 1.5rem; border-bottom: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
+.contact-warning svg { flex: none; width: 1.2rem; height: 1.2rem; color: var(--warn); }
+.contact-warning p { flex: 1 1 16rem; margin: 0; color: inherit; }
+.contact-warning a { font-weight: 600; white-space: nowrap; }

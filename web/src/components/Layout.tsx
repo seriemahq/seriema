@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import type { User } from '../api'
+import { ContactWarning } from './ContactWarning'
 import { Icon } from './Icon'
 import { Person } from './Person'
 
@@ -31,7 +32,7 @@ export function Layout({ me, children, onLogout }: { me: User; children: ReactNo
           </button>
         </div>
       </header>
-      <main className="page">{children}</main>
+      <main className="page"><ContactWarning />{children}</main>
     </div>
   )
 }

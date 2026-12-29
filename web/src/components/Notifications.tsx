@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useAsync, type ContactKind, type NotifySettings } from '../api'
+import { contactsChanged } from './ContactWarning'
 import { ErrorText, Field } from './Field'
 import { Select } from './Select'
 
@@ -11,6 +12,7 @@ export function Notifications() {
   const [kind, setKind] = useState<ContactKind>('email')
   const load = () => run(async () => setData(await api<NotifySettings>('GET', '/me/notifications')))
   useEffect(() => { void load() }, [])
+  useEffect(() => { if (data) window.dispatchEvent(new Event(contactsChanged)) }, [data])
   if (!data) return <ErrorText code={error} />
 
   const verified = data.methods.filter((m) => m.verified)

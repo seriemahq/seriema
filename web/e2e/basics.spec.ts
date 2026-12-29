@@ -8,6 +8,12 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await page.getByLabel('E-mail').fill('ana@seriema.test')
   await page.getByLabel('Senha').fill('test-password-1')
   await page.getByRole('button', { name: 'Criar conta' }).click()
+  // Without a contact of their own, the person is told on every screen.
+  const warning = page.getByRole('complementary', { name: 'Aviso de contato' })
+  await expect(warning).toContainText('Você ainda não configurou como ser avisado')
+  await warning.getByRole('link', { name: 'Configurar agora' }).click()
+  await expect(page.getByRole('heading', { name: 'Perfil', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Plantão' }).click()
 
   await page.getByRole('link', { name: 'Pessoas' }).click()
   await expect(page.getByRole('heading', { name: 'Pessoas', level: 1 })).toBeVisible()

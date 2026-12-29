@@ -336,5 +336,10 @@
   "alerts.unavailable": "Provider desligado ou não configurado.",
   "provider.buttons": "Botões de reconhecer e fechar",
   "provider.appToken": "Token de app",
-  "provider.appTokenHint": "Ligue Socket Mode e Interactivity e crie um token com connections:write."
+  "provider.appTokenHint": "Ligue Socket Mode e Interactivity e crie um token com connections:write.",
+  "warning.label": "Aviso de contato",
+  "warning.contact": "Você ainda não configurou como ser avisado.",
+  "warning.rule": "Você tem um contato, mas nenhuma regra de aviso.",
+  "warning.fallback": "Até lá, os alertas vão só para o e-mail da sua conta, e dependem de um provider de e-mail ligado.",
+  "warning.action": "Configurar agora"
 }

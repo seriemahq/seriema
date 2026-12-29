@@ -336,5 +336,10 @@
   "alerts.unavailable": "The provider is off or not configured.",
   "provider.buttons": "Acknowledge and close buttons",
   "provider.appToken": "App-level token",
-  "provider.appTokenHint": "Turn on Socket Mode and Interactivity, then create a token with connections:write."
+  "provider.appTokenHint": "Turn on Socket Mode and Interactivity, then create a token with connections:write.",
+  "warning.label": "Contact warning",
+  "warning.contact": "You have not set up how to be notified.",
+  "warning.rule": "You have a contact, but no notification rule.",
+  "warning.fallback": "Until then, alerts only go to your account e-mail, and need an e-mail provider turned on.",
+  "warning.action": "Set it up"
 }
