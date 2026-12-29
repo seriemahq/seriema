@@ -63,3 +63,9 @@ Envíe `"status":"resolved"` con el mismo `dedupKey` para cerrar la alerta.
 ## Prioridad
 
 La etiqueta `severity` la define: `critical` P1, `error` P2, `warning` P3, `info` P4. Sin la etiqueta, P3.
+
+## Playbooks y gráficos
+
+La pantalla de la alerta muestra el playbook y los gráficos en primer plano. Envíelos como anotaciones de la
+regla: `runbook_url` para el playbook y `dashboard_url` para el gráfico. Los enlaces de panel y dashboard de
+Grafana se leen solos. En el webhook genérico, envíelos dentro de `annotations`.

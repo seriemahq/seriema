@@ -70,6 +70,7 @@ func (s *server) createAlert(w http.ResponseWriter, r *http.Request, me director
 	var in struct {
 		ServiceID, Title, Details string
 		Priority                  int
+		PlaybookURL, GraphURL     string
 	}
 	if err := decode(w, r, &in); err != nil {
 		return err
@@ -77,11 +78,31 @@ func (s *server) createAlert(w http.ResponseWriter, r *http.Request, me director
 	if !uuidPattern.MatchString(in.ServiceID) {
 		return errInvalid
 	}
-	id, err := s.Alerts.Create(r.Context(), me.ID, in.ServiceID, in.Title, in.Details, in.Priority)
+	id, err := s.Alerts.Create(r.Context(), me.ID, in.ServiceID, in.Title, in.Details, in.Priority,
+		map[string]string{"runbook_url": in.PlaybookURL, "dashboard_url": in.GraphURL})
 	if err != nil {
 		return err
 	}
 	writeJSON(w, 201, map[string]string{"id": id})
+	return nil
+}
+
+func (s *server) commentAlert(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	a, _, canAct, err := s.alertInPath(r, me)
+	if err != nil {
+		return err
+	}
+	if !canAct {
+		return errForbidden
+	}
+	var in struct{ Text string }
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if err := s.Alerts.Comment(r.Context(), me.ID, a.ID, in.Text); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
 	return nil
 }
 

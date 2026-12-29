@@ -37,6 +37,7 @@ func prometheus(body []byte) ([]Alert, error) {
 	var in struct {
 		Alerts []struct {
 			Status, Fingerprint, GeneratorURL string
+			DashboardURL, PanelURL            string // sent by Grafana
 			Labels, Annotations               map[string]string
 		}
 	}
@@ -49,6 +50,14 @@ func prometheus(body []byte) ([]Alert, error) {
 		if a.Fingerprint == "" || title == "" || (a.Status != "firing" && a.Status != "resolved") {
 			return nil, ErrInvalid
 		}
+		for key, link := range map[string]string{"dashboard_url": a.DashboardURL, "panel_url": a.PanelURL} {
+			if link = safeURL(link); link != "" {
+				if a.Annotations == nil {
+					a.Annotations = map[string]string{}
+				}
+				a.Annotations[key] = link
+			}
+		}
 		out[i] = Alert{DedupKey: a.Fingerprint, Title: title, Details: a.Annotations["description"],
 			SourceURL: safeURL(a.GeneratorURL), Priority: cmp.Or(severities[strings.ToLower(a.Labels["severity"])], 3),
 			Resolved: a.Status == "resolved", Labels: a.Labels, Annotations: a.Annotations}
@@ -60,7 +69,7 @@ func generic(body []byte) ([]Alert, error) {
 	var in struct {
 		Status, DedupKey, Title, Details, URL string
 		Priority                              int
-		Labels                                map[string]string
+		Labels, Annotations                   map[string]string
 	}
 	if json.Unmarshal(body, &in) != nil || in.DedupKey == "" || in.Priority < 0 || in.Priority > 5 ||
 		!slices.Contains([]string{"firing", "resolved"}, in.Status) ||
@@ -68,7 +77,7 @@ func generic(body []byte) ([]Alert, error) {
 		return nil, ErrInvalid
 	}
 	return []Alert{{DedupKey: in.DedupKey, Title: in.Title, Details: in.Details, SourceURL: safeURL(in.URL),
-		Priority: cmp.Or(in.Priority, 3), Resolved: in.Status == "resolved", Labels: in.Labels}}, nil
+		Priority: cmp.Or(in.Priority, 3), Resolved: in.Status == "resolved", Labels: in.Labels, Annotations: in.Annotations}}, nil
 }
 
 // The URL becomes a link in the page, so only web addresses are kept.

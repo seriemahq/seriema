@@ -412,5 +412,15 @@
   "alerts.opened": "Abierta",
   "alerts.answeredIn": "Tiempo hasta reconocer",
   "alerts.origin": "Origen",
-  "alerts.noNotices": "No se ha avisado a nadie."
+  "alerts.noNotices": "No se ha avisado a nadie.",
+  "alerts.playbook": "Playbook de corrección",
+  "alerts.graphs": "Gráficos",
+  "alerts.noPlaybook": "Esta alerta llegó sin playbook. Añada la anotación runbook_url en la regla de la alerta.",
+  "alerts.noGraphs": "Sin enlace de gráfico. Añada la anotación dashboard_url en la regla de la alerta.",
+  "alerts.playbookUrl": "Enlace del playbook",
+  "alerts.graphUrl": "Enlace del gráfico",
+  "alerts.comment": "Comentario",
+  "alerts.commentHint": "¿Qué vio o hizo? Los enlaces se pueden abrir.",
+  "alerts.addComment": "Comentar",
+  "alerts.event_comment": "{{name}} comentó"
 }

@@ -36,6 +36,23 @@ test('a manual alert reaches the webhook and can be acknowledged', async ({ page
   hook.close()
 })
 
+test('an alert shows how to fix it and takes comments', async ({ page }) => {
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+  const services = await (await page.request.get('/api/services')).json()
+  const { id } = await (await page.request.post('/api/alerts', { headers: H, data: {
+    serviceId: services[0].id, title: 'ComPlaybook', priority: 2, playbookUrl: 'https://wiki.example/disco',
+  } })).json()
+  await page.goto(`/alerts/${id}`)
+  await expect(page.getByRole('region', { name: 'Playbook de correção' }).getByRole('link')).toHaveAttribute('href', 'https://wiki.example/disco')
+  await expect(page.getByRole('region', { name: 'Gráficos' })).toContainText('dashboard_url')
+  await page.getByRole('textbox', { name: 'Comentário' }).fill('Limpei o disco, ver https://grafana.example/d/1')
+  await page.getByRole('button', { name: 'Comentar' }).click()
+  await expect(page.getByText('Ana comentou')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'https://grafana.example/d/1' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Comentário' })).toHaveValue('')
+})
+
 test('the link in a message acknowledges without signing in', async ({ page, browser }) => {
   test.skip(!process.env.SERIEMA_E2E_KEY, 'needs the key of the test install')
   const H = { 'X-Requested-With': 'seriema' }

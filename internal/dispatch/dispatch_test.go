@@ -46,7 +46,7 @@ func TestSendsWithALinkAndNoDetails(t *testing.T) {
 		t.Fatal(err)
 	}
 	alerts, queue := alert.NewStore(pool), outbox.NewStore(pool)
-	id, _ := alerts.Create(ctx, ana, service, "Disk full", "password=hunter2", 1)
+	id, _ := alerts.Create(ctx, ana, service, "Disk full", "password=hunter2", 1, nil)
 	cat, _ := i18n.New()
 	d := &Dispatcher{Queue: queue, Settings: cfg, Alerts: alerts, Links: ack.New(bytes.Repeat([]byte{7}, 32)), Catalog: cat, DefaultLanguage: "en"}
 	now := time.Now()

@@ -74,4 +74,4 @@ export type Service = { id: string; teamId: string; teamName: string; name: stri
 
 export type AlertStatus = 'open' | 'acked' | 'closed'
 export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string; stepsRun: number; nextStepAt: string | null; exhausted: boolean; notifies: boolean }
-export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved' | 'escalated' | 'skipped' | 'exhausted'; actorName: string; at: string }
+export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved' | 'escalated' | 'skipped' | 'exhausted' | 'comment'; actorName: string; at: string; note?: string }

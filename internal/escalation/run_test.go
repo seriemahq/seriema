@@ -34,7 +34,7 @@ func TestEscalatesUntilAcknowledged(t *testing.T) {
 		t.Fatal(err)
 	}
 	alerts := alert.NewStore(pool)
-	alertID, err := alerts.Create(ctx, ana, service, "Disk full", "", 1)
+	alertID, err := alerts.Create(ctx, ana, service, "Disk full", "", 1, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestOneBrokenAlertDoesNotBlockTheQueue(t *testing.T) {
 	if err := catalog.NewStore(pool).SetPolicy(ctx, ana, service, id); err != nil {
 		t.Fatal(err)
 	}
-	must(alert.NewStore(pool).Create(ctx, ana, service, "Stuck", "", 1))
+	must(alert.NewStore(pool).Create(ctx, ana, service, "Stuck", "", 1, nil))
 	now := time.Now().Add(time.Second)
 	if _, err := s.Tick(ctx, now, "en"); err == nil {
 		t.Fatal("expected the schedule error")
@@ -122,7 +122,7 @@ func TestOthersAreToldAboutAChangeOnlyIfTheyAsked(t *testing.T) {
 		}
 	}
 	alerts := alert.NewStore(pool)
-	id := must(alerts.Create(ctx, ana, service, "Disk", "", 1))
+	id := must(alerts.Create(ctx, ana, service, "Disk", "", 1, nil))
 	for _, u := range []string{ana, bob, carla} {
 		if _, err := pool.Exec(ctx, `INSERT INTO notifications (alert_id, user_id, kind, provider, address, lang, run_at, status)
 			VALUES ($1, $2, 'alert', 'email', 'a@x.test', 'en', now(), 'sent')`, id, u); err != nil {
@@ -154,7 +154,7 @@ func TestWithoutAPolicyTheOnCallPersonIsNotified(t *testing.T) {
 	s := NewStore(pool, contact.NewStore(pool), queue, always{ana})
 
 	// A team with no schedule has nobody to call.
-	id, err := alerts.Create(ctx, ana, service, "quiet", "", 1)
+	id, err := alerts.Create(ctx, ana, service, "quiet", "", 1, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestWithoutAPolicyTheOnCallPersonIsNotified(t *testing.T) {
 	if _, err := pool.Exec(ctx, "INSERT INTO schedules (team_id, name, timezone, layers) VALUES ($1,'s','UTC','[]')", team); err != nil {
 		t.Fatal(err)
 	}
-	if id, err = alerts.Create(ctx, ana, service, "Disk full", "", 1); err != nil {
+	if id, err = alerts.Create(ctx, ana, service, "Disk full", "", 1, nil); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Now().Add(time.Second)

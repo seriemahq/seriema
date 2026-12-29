@@ -4,9 +4,11 @@ package alert
 import (
 	"context"
 	"errors"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -44,6 +46,7 @@ type Event struct {
 	Kind      string    `json:"kind"`
 	ActorName string    `json:"actorName"`
 	At        time.Time `json:"at"`
+	Note      string    `json:"note,omitempty"` // only for comments
 }
 
 var ErrInvalid = errors.New("invalid alert")
@@ -149,14 +152,14 @@ func (s *Store) Get(ctx context.Context, id string) (Alert, []Event, error) {
 	if err != nil {
 		return Alert{}, nil, directory.Translate(err)
 	}
-	rows, err = s.pool.Query(ctx, `SELECT e.kind, coalesce(u.name, ''), e.created_at
+	rows, err = s.pool.Query(ctx, `SELECT e.kind, coalesce(u.name, ''), e.created_at, e.note
 		FROM alert_events e LEFT JOIN users u ON u.id = e.actor_id WHERE e.alert_id = $1 ORDER BY e.id`, id)
 	if err != nil {
 		return Alert{}, nil, err
 	}
 	events, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Event, error) {
 		var e Event
-		return e, row.Scan(&e.Kind, &e.ActorName, &e.At)
+		return e, row.Scan(&e.Kind, &e.ActorName, &e.At, &e.Note)
 	})
 	return a, events, err
 }
@@ -190,17 +193,29 @@ func (s *Store) Move(ctx context.Context, actorID, id, to string) error {
 }
 
 // Create opens an alert by hand.
-func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details string, priority int) (string, error) {
+// The links are the playbook and graphs of the alert, kept as annotations.
+func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details string, priority int, links map[string]string) (string, error) {
 	title = strings.TrimSpace(title)
 	if title == "" || len(title) > 200 || len(details) > 4000 || priority < 1 || priority > 5 {
 		return "", ErrInvalid
 	}
+	annotations := map[string]string{}
+	for key, link := range links {
+		if link == "" {
+			continue
+		}
+		u, err := url.Parse(link)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || len(link) > 2000 {
+			return "", ErrInvalid
+		}
+		annotations[key] = link
+	}
 	var id string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `INSERT INTO alerts (service_id, dedup_key, title, details, labels, annotations, priority, next_step_at)
-			SELECT v.id, 'manual:' || uuidv7(), $2, $3, '{}', '{}', $4,
+			SELECT v.id, 'manual:' || uuidv7(), $2, $3, '{}', $5, $4,
 			CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = v.team_id) THEN now() END
-			FROM services v WHERE v.id = $1 RETURNING id`, serviceID, title, details, priority).Scan(&id); err != nil {
+			FROM services v WHERE v.id = $1 RETURNING id`, serviceID, title, details, priority, annotations).Scan(&id); err != nil {
 			return err
 		}
 		if err := event(ctx, tx, id, "opened", actorID); err != nil {
@@ -209,6 +224,16 @@ func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details s
 		return directory.Audit(ctx, tx, actorID, "create", "alert", id)
 	})
 	return id, directory.Translate(err)
+}
+
+// Comment adds what someone wrote to the timeline of an alert.
+func (s *Store) Comment(ctx context.Context, actorID, id, text string) error {
+	text = strings.TrimSpace(text)
+	if text == "" || utf8.RuneCountInString(text) > 2000 {
+		return ErrInvalid
+	}
+	_, err := s.pool.Exec(ctx, "INSERT INTO alert_events (alert_id, kind, actor_id, note) VALUES ($1, 'comment', $2, $3)", id, actorID, text)
+	return directory.Translate(err)
 }
 
 // notifyChange tells, once per destination, the people who were warned and asked for updates.

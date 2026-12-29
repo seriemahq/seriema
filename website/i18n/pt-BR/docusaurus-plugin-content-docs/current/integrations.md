@@ -63,3 +63,9 @@ Envie `"status":"resolved"` com o mesmo `dedupKey` para fechar o alerta.
 ## Prioridade
 
 O rótulo `severity` define: `critical` P1, `error` P2, `warning` P3, `info` P4. Sem o rótulo, P3.
+
+## Playbooks e gráficos
+
+A tela do alerta mostra o playbook e os gráficos em destaque. Envie como anotações da regra de alerta:
+`runbook_url` para o playbook e `dashboard_url` para o gráfico. Os links de painel e dashboard do Grafana são
+lidos automaticamente. No webhook genérico, envie dentro de `annotations`.

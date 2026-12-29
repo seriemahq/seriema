@@ -139,6 +139,7 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/me/contacts/{id}/verify", s.verifyContact)
 	signedIn("DELETE /api/me/contacts/{id}", s.deleteContact)
 	signedIn("POST /api/alerts", s.createAlert)
+	signedIn("POST /api/alerts/{id}/comments", s.commentAlert)
 	signedIn("POST /api/alerts/{id}/escalate", s.escalateAlert)
 	public("GET /api/ack/{token}", s.showLinked)
 	public("POST /api/ack/{token}/{action}", s.actLinked)

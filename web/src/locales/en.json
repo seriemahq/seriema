@@ -412,5 +412,15 @@
   "alerts.opened": "Opened",
   "alerts.answeredIn": "Time to acknowledge",
   "alerts.origin": "Source",
-  "alerts.noNotices": "Nobody has been notified."
+  "alerts.noNotices": "Nobody has been notified.",
+  "alerts.playbook": "Playbook",
+  "alerts.graphs": "Graphs",
+  "alerts.noPlaybook": "No playbook came with this alert. Add the runbook_url annotation to the alert rule.",
+  "alerts.noGraphs": "No graph link. Add the dashboard_url annotation to the alert rule.",
+  "alerts.playbookUrl": "Playbook link",
+  "alerts.graphUrl": "Graph link",
+  "alerts.comment": "Comment",
+  "alerts.commentHint": "What did you see or do? Links are clickable.",
+  "alerts.addComment": "Comment",
+  "alerts.event_comment": "{{name}} commented"
 }

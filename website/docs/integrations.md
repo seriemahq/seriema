@@ -63,3 +63,9 @@ Send `"status":"resolved"` with the same `dedupKey` to close the alert.
 ## Priority
 
 The `severity` label sets it: `critical` P1, `error` P2, `warning` P3, `info` P4. Without the label, P3.
+
+## Playbooks and graphs
+
+The alert screen shows the playbook and the graphs in front. Send them as annotations of the alert rule:
+`runbook_url` for the playbook and `dashboard_url` for the graph. Grafana panel and dashboard links are read on
+their own. In the generic webhook, send them inside `annotations`.

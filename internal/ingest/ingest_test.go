@@ -54,3 +54,11 @@ func TestInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestGrafanaGraphLinksAreKept(t *testing.T) {
+	got, err := Parse("grafana", []byte(`{"alerts":[{"status":"firing","fingerprint":"f","labels":{"alertname":"x"},
+		"dashboardURL":"https://g.test/d/1","panelURL":"javascript:1"}]}`))
+	if err != nil || got[0].Annotations["dashboard_url"] != "https://g.test/d/1" || got[0].Annotations["panel_url"] != "" {
+		t.Fatalf("%v %v", got, err)
+	}
+}

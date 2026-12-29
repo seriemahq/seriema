@@ -539,3 +539,17 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .notices small { color: var(--muted); overflow-wrap: anywhere; }
 .notices small.error { color: var(--danger); }
 .none { margin: 0; color: var(--muted); }
+.response { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.2rem; }
+.response h2 { display: flex; align-items: center; gap: .5rem; }
+.response .has { border-color: color-mix(in srgb, var(--accent-text) 45%, var(--line)); }
+.response .has h2 .icon { color: var(--accent-text); }
+.response .missing { border-style: dashed; }
+.response a { display: grid; padding: .55rem .7rem; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); text-decoration: none; font-weight: 600; min-width: 0; }
+.response a + a { margin-top: .4rem; }
+.response a:hover span { text-decoration: underline; }
+.response a small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; }
+.history li p { flex-basis: 100%; margin: .2rem 0 0; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history li.note { --tone: var(--fg); }
+.comment { display: grid; justify-items: end; gap: .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.comment textarea { width: 100%; padding: .55rem .7rem; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--field-line); border-radius: 8px; resize: vertical; }
+.comment textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }

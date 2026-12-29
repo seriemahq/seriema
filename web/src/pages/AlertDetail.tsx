@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { api, useAsync, type Alert, type AlertEvent, type ProviderKind, type SentNotice } from '../api'
 import { ErrorText } from '../components/Field'
 import { Icon } from '../components/Icon'
+import { Linked } from '../components/Linked'
 import { ProviderLogo, providerNames } from '../components/ProviderLogo'
+import { Response } from '../components/Response'
 import { duration } from '../duration'
+import { alertLinks, isWeb } from '../links'
 
 type Detail = { alert: Alert; events: AlertEvent[]; canAct: boolean; notifications: SentNotice[] }
 
 const tones: Record<AlertEvent['kind'], string> = {
-  opened: 'bad', acked: 'mid', closed: 'good', resolved: 'good', escalated: 'mid', skipped: 'mid', exhausted: 'bad',
+  opened: 'bad', comment: 'note', acked: 'mid', closed: 'good', resolved: 'good', escalated: 'mid', skipped: 'mid', exhausted: 'bad',
 }
 
 export function AlertDetail() {
@@ -18,6 +21,7 @@ export function AlertDetail() {
   const { id } = useParams()
   const { error, run } = useAsync()
   const [detail, setDetail] = useState<Detail>()
+  const [comment, setComment] = useState('')
   const load = () => run(async () => setDetail(await api<Detail>('GET', `/alerts/${id}`)))
   useEffect(() => {
     void load()
@@ -35,11 +39,21 @@ export function AlertDetail() {
     const ok = await run(() => api('POST', `/alerts/${id}/${action}`))
     if (ok) await load()
   }
+  async function send(e: FormEvent) {
+    e.preventDefault()
+    if (!comment.trim()) return
+    if (await run(() => api('POST', `/alerts/${id}/comments`, { text: comment }))) {
+      setComment('')
+      await load()
+    }
+  }
   const last = (...kinds: AlertEvent['kind'][]) => [...events].reverse().find((e) => kinds.includes(e.kind))
   const answered = events.find((e) => e.kind === 'acked')
   const state = alert.status === 'acked' ? last('acked') : alert.status === 'closed' ? last('closed', 'resolved') : undefined
   const labels = Object.entries(alert.labels)
-  const annotations = Object.entries(alert.annotations)
+  // What is already a button above is not repeated here.
+  const { used } = alertLinks(alert)
+  const annotations = Object.entries(alert.annotations).filter(([k]) => !used.has(k))
 
   return (
     <>
@@ -80,12 +94,13 @@ export function AlertDetail() {
               {alert.status === 'open' && !alert.notifies && <p>{t('policy.silent')}</p>}
             </div>
           </div>
+          <Response alert={alert} />
           {(alert.details || labels.length > 0 || annotations.length > 0) && (
             <section className="dash-card" aria-labelledby="about">
               <h2 id="about">{t('alerts.details')}</h2>
               {alert.details && <p className="details">{alert.details}</p>}
               {annotations.length > 0 && (
-                <dl className="facts">{annotations.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{/^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noreferrer noopener">{v}</a> : v}</dd></div>)}</dl>
+                <dl className="facts">{annotations.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{isWeb(v) ? <Linked text={v} /> : v}</dd></div>)}</dl>
               )}
               {labels.length > 0 && (
                 <ul className="label-chips">{labels.map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>
@@ -99,9 +114,18 @@ export function AlertDetail() {
                 <li key={i} className={tones[e.kind]}>
                   <span>{t(`alerts.event_${e.kind}`, { name: e.actorName })}</span>
                   {at(e.at)}
+                  {e.note && <p><Linked text={e.note} /></p>}
                 </li>
               ))}
             </ol>
+            {canAct && (
+              <form className="comment" onSubmit={(e) => void send(e)}>
+                <textarea aria-label={t('alerts.comment')} placeholder={t('alerts.commentHint')} rows={3} maxLength={2000}
+                  value={comment} onChange={(e) => setComment(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void send(e) }} />
+                <button disabled={!comment.trim()}>{t('alerts.addComment')}</button>
+              </form>
+            )}
           </section>
         </div>
         <div className="alert-side">
@@ -116,10 +140,6 @@ export function AlertDetail() {
                   <dd>{duration((Date.parse(answered.at) - Date.parse(alert.createdAt)) / 1000)}</dd></div>
               )}
               <div><dt>{t('alerts.times')}</dt><dd>{alert.count}</dd></div>
-              {alert.sourceUrl && (
-                <div><dt>{t('alerts.origin')}</dt>
-                  <dd><a href={alert.sourceUrl} target="_blank" rel="noreferrer noopener">{t('alerts.source')} ↗</a></dd></div>
-              )}
             </dl>
           </section>
           <section className="dash-card" aria-labelledby="notices">
