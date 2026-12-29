@@ -58,7 +58,7 @@ export function Providers() {
       {!list.canStoreSecrets && <p role="alert" className="error notice">{t('error.no_secret_key')}</p>}
       <div className="providers">
         {list.providers.map((p) => (
-          <article key={p.kind} aria-label={names[p.kind]}>
+          <article key={p.kind} aria-label={names[p.kind]} className={state(p)}>
             <header><ProviderLogo kind={p.kind} /><h2>{names[p.kind]}</h2><span className={`tag ${state(p)}`}>{t(`provider.${state(p)}`)}</span></header>
             <p className="hint">{t(`provider.about_${p.kind}`)}</p>
             {p.testedAt && <p className={p.lastError ? 'error' : 'hint'}>
