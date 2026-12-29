@@ -31,12 +31,13 @@ type Key struct {
 }
 
 type Service struct {
-	ID          string `json:"id"`
-	TeamID      string `json:"teamId"`
-	TeamName    string `json:"teamName"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Keys        []Key  `json:"keys"`
+	ID          string  `json:"id"`
+	TeamID      string  `json:"teamId"`
+	TeamName    string  `json:"teamName"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	PolicyID    *string `json:"policyId"`
+	Keys        []Key   `json:"keys"`
 }
 
 type Store struct{ pool *pgxpool.Pool }
@@ -48,14 +49,14 @@ func (s *Store) write(ctx context.Context, fn func(pgx.Tx) error) error {
 }
 
 func (s *Store) Services(ctx context.Context) ([]Service, error) {
-	rows, err := s.pool.Query(ctx, `SELECT s.id, s.team_id, t.name, s.name, s.description
+	rows, err := s.pool.Query(ctx, `SELECT s.id, s.team_id, t.name, s.name, s.description, s.policy_id
 		FROM services s JOIN teams t ON t.id = s.team_id ORDER BY lower(s.name), lower(t.name)`)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Service, error) {
 		v := Service{Keys: []Key{}}
-		return v, row.Scan(&v.ID, &v.TeamID, &v.TeamName, &v.Name, &v.Description)
+		return v, row.Scan(&v.ID, &v.TeamID, &v.TeamName, &v.Name, &v.Description, &v.PolicyID)
 	})
 	if err != nil {
 		return nil, err
@@ -170,4 +171,11 @@ func (s *Store) Authenticate(ctx context.Context, key string) (serviceID, kind s
 	err = s.pool.QueryRow(ctx, `UPDATE api_keys SET last_used_at = now()
 		WHERE hash = $1 AND revoked_at IS NULL RETURNING service_id, kind`, hash(key)).Scan(&serviceID, &kind)
 	return serviceID, kind, directory.Translate(err)
+}
+
+// SetPolicy links a service to a policy of its own team; "" unlinks it.
+func (s *Store) SetPolicy(ctx context.Context, actorID, id, policyID string) error {
+	return s.change(ctx, actorID, "update", "service", id, `UPDATE services s SET policy_id = nullif($2, '')::uuid
+		WHERE s.id = $1 AND ($2 = '' OR EXISTS (SELECT 1 FROM escalation_policies p
+		WHERE p.id::text = $2 AND p.team_id = s.team_id))`, id, policyID)
 }
