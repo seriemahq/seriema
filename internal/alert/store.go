@@ -241,7 +241,7 @@ func notifyChange(ctx context.Context, tx pgx.Tx, alertID, actorID string) error
 	_, err := tx.Exec(ctx, `INSERT INTO notifications (alert_id, user_id, kind, provider, address, lang, run_at)
 		SELECT DISTINCT n.alert_id, n.user_id, 'change', n.provider, n.address, n.lang, now()
 		FROM notifications n JOIN users u ON u.id = n.user_id
-		WHERE n.alert_id = $1 AND n.kind = 'alert' AND n.status = 'sent' AND u.notify_changes
+		WHERE n.provider <> 'voice' AND n.alert_id = $1 AND n.kind = 'alert' AND n.status = 'sent' AND u.notify_changes
 		AND u.id::text <> $2`, alertID, actorID)
 	return err
 }

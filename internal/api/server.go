@@ -14,6 +14,7 @@ import (
 	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/catalog"
+	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
 	"github.com/seriemahq/seriema/internal/settings"
@@ -38,6 +39,7 @@ type Deps struct {
 	Queue           *outbox.Store
 	Links           *ack.Signer
 	Dispatch        *dispatch.Dispatcher
+	Actions         *chat.Actions
 }
 
 type server struct{ Deps }
@@ -77,6 +79,8 @@ func New(d Deps) http.Handler {
 		w.WriteHeader(204)
 		return nil
 	})
+	public("POST /api/twilio/sms", s.smsReceived)
+	public("POST /api/twilio/voice", s.keyPressed)
 	public("GET /api/status", s.status)
 	public("POST /api/setup", s.setup)
 	public("POST /api/login", s.login)
@@ -153,7 +157,8 @@ func New(d Deps) http.Handler {
 func csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		safe := r.Method == http.MethodGet || r.Method == http.MethodHead ||
-			strings.HasPrefix(r.URL.Path, "/api/ingest/")
+			strings.HasPrefix(r.URL.Path, "/api/ingest/") ||
+			strings.HasPrefix(r.URL.Path, "/api/twilio/") // signed by Twilio
 		if !safe && r.Header.Get("X-Requested-With") != "seriema" {
 			writeError(w, errForbidden)
 			return

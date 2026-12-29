@@ -14,9 +14,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/catalog"
+	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/dbtest"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
@@ -27,6 +29,7 @@ type client struct {
 	t    *testing.T
 	http *http.Client
 	url  string
+	pool *pgxpool.Pool
 }
 
 func newClient(t *testing.T) *client {
@@ -47,18 +50,19 @@ func newClient(t *testing.T) *client {
 		Policies: escalation.NewStore(pool, contacts, queue, directory.NewStore(pool)),
 		Dispatch: &dispatch.Dispatcher{Queue: queue, Settings: cfgStore, Alerts: alert.NewStore(pool), Links: links, Catalog: cat},
 		Settings: cfgStore, Services: catalog.NewStore(pool),
-		Alerts: alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
+		Actions: &chat.Actions{Pool: pool, Alerts: alert.NewStore(pool), Catalog: cat},
+		Alerts:  alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
 		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
 		Limiter: auth.NewLimiter(5, time.Minute), Catalog: cat, DefaultLanguage: "en",
 	}))
 	t.Cleanup(srv.Close)
-	return (&client{t: t, url: srv.URL}).fresh()
+	return (&client{t: t, url: srv.URL, pool: pool}).fresh()
 }
 
 // fresh returns a client of the same server with no cookies.
 func (c *client) fresh() *client {
 	jar, _ := cookiejar.New(nil)
-	return &client{t: c.t, url: c.url, http: &http.Client{Jar: jar}}
+	return &client{t: c.t, url: c.url, pool: c.pool, http: &http.Client{Jar: jar}}
 }
 
 func (c *client) do(method, path string, body any) (int, map[string]any) {

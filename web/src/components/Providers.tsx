@@ -36,6 +36,7 @@ export function Providers() {
     const config = p.kind === 'smtp'
       ? { host: text('host'), port: Number(text('port')), tls: text('tls'), user: text('user'), from: text('from') }
       : p.kind === 'resend' ? { from: text('from') }
+      : p.kind === 'twilio' ? { user: text('user').trim(), from: text('from').trim() }
       : p.kind === 'webhook' ? { url: text('url') }
       : p.kind === 'slack' || p.kind === 'telegram' ? { buttons } : {}
     const body = { enabled: form.has('enabled'), config, secret: text('secret'), appToken: text('appToken') }
@@ -96,6 +97,12 @@ export function Providers() {
             {open.provider.kind === 'resend' && (
               <Field label={t('provider.from')} name="from" placeholder="Seriema <oncall@example.com>" defaultValue={open.provider.config.from}
                 hint={t('provider.fromHint')} />
+            )}
+            {open.provider.kind === 'twilio' && (
+              <>
+                <Field label={t('provider.accountSid')} name="user" placeholder="AC…" autoComplete="off" defaultValue={open.provider.config.user} />
+                <Field label={t('provider.fromNumber')} name="from" type="tel" placeholder="+15550001111" defaultValue={open.provider.config.from} />
+              </>
             )}
             {open.provider.kind === 'webhook' && (
               <Field label="URL" name="url" type="url" placeholder="https://example.com/alerts" defaultValue={open.provider.config.url} />

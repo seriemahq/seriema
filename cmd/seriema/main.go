@@ -75,8 +75,8 @@ func run() error {
 	go work(ctx, policies, sender, cfgStore, cfg.DefaultLanguage)
 	handler := api.New(api.Deps{
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
-		CodeLimiter: auth.NewLimiter(5, 10*time.Minute),
-		Settings:    cfgStore, Services: catalog.NewStore(pool),
+		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
+		Settings: cfgStore, Services: catalog.NewStore(pool),
 		Alerts: alerts, IngestLimiter: auth.NewLimiter(600, time.Minute),
 		Store: dir, Sessions: auth.NewSessions(pool, 7*24*time.Hour),
 		Limiter: auth.NewLimiter(10, time.Minute), Catalog: cat,

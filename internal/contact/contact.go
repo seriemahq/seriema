@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/notify"
 )
 
 var (
@@ -25,13 +26,15 @@ var (
 	ErrBadCode = errors.New("wrong or expired code")
 )
 
-var kinds = []string{"email", "telegram", "slack"}
+var kinds = []string{"email", "telegram", "slack", "sms", "voice"}
 
 type Method struct {
 	ID       string `json:"id"`
 	Kind     string `json:"kind"`
 	Address  string `json:"address"`
 	Verified bool   `json:"verified"`
+	// Stopped means the person asked, by SMS or on a call, for silence.
+	Stopped bool `json:"stopped"`
 }
 
 type Rule struct {
@@ -80,6 +83,9 @@ func (s *Store) Add(ctx context.Context, userID, kind, address string) (string, 
 			return "", "", ErrInvalid
 		}
 	}
+	if (kind == "sms" || kind == "voice") && !notify.Phone(address) {
+		return "", "", ErrInvalid
+	}
 	var id string
 	err := s.pool.QueryRow(ctx, "INSERT INTO contact_methods (user_id, kind, address) VALUES ($1,$2,$3) RETURNING id",
 		userID, kind, address).Scan(&id)
@@ -99,8 +105,8 @@ func (s *Store) NewCode(ctx context.Context, userID, id string) (Method, string,
 	m := Method{ID: id}
 	err = s.pool.QueryRow(ctx, `UPDATE contact_methods SET code_hash = $3, attempts = 0,
 		code_expires_at = now() + interval '10 minutes' WHERE id = $1 AND user_id = $2
-		RETURNING kind, address, verified_at IS NOT NULL`, id, userID, digest(id, code)).
-		Scan(&m.Kind, &m.Address, &m.Verified)
+		RETURNING kind, address, verified_at IS NOT NULL, stopped_at IS NOT NULL`, id, userID, digest(id, code)).
+		Scan(&m.Kind, &m.Address, &m.Verified, &m.Stopped)
 	return m, code, directory.Translate(err)
 }
 
@@ -119,7 +125,7 @@ func (s *Store) Verify(ctx context.Context, userID, id, code string, now time.Ti
 	if subtle.ConstantTimeCompare(want, digest(id, code)) != 1 {
 		return ErrBadCode
 	}
-	_, err = s.pool.Exec(ctx, "UPDATE contact_methods SET verified_at = now(), code_hash = NULL, code_expires_at = NULL WHERE id = $1", id)
+	_, err = s.pool.Exec(ctx, "UPDATE contact_methods SET verified_at = now(), stopped_at = NULL, code_hash = NULL, code_expires_at = NULL WHERE id = $1", id)
 	return err
 }
 
@@ -136,7 +142,7 @@ func (s *Store) Get(ctx context.Context, userID string) (Settings, error) {
 	if err := s.pool.QueryRow(ctx, "SELECT notify_changes FROM users WHERE id = $1", userID).Scan(&out.NotifyChanges); err != nil {
 		return out, directory.Translate(err)
 	}
-	rows, err := s.pool.Query(ctx, `SELECT id, kind, address, verified_at IS NOT NULL FROM contact_methods
+	rows, err := s.pool.Query(ctx, `SELECT id, kind, address, verified_at IS NOT NULL, stopped_at IS NOT NULL FROM contact_methods
 		WHERE user_id = $1 ORDER BY id`, userID)
 	if err != nil {
 		return out, err
@@ -180,6 +186,21 @@ func (s *Store) SaveRules(ctx context.Context, userID string, rules []Rule, noti
 	}))
 }
 
+// Stop silences, or restores, one channel of a phone number.
+func (s *Store) Stop(ctx context.Context, kind, address string, stop bool) error {
+	_, err := s.pool.Exec(ctx, `UPDATE contact_methods SET stopped_at = CASE WHEN $3 THEN now() END
+		WHERE kind = $1 AND address = $2`, kind, address, stop)
+	return err
+}
+
+// Language is that of the person who owns a verified number.
+func (s *Store) Language(ctx context.Context, number string) (string, error) {
+	var lang string
+	err := s.pool.QueryRow(ctx, `SELECT u.language FROM contact_methods c JOIN users u ON u.id = c.user_id
+		WHERE c.address = $1 AND c.kind IN ('sms', 'voice') AND c.verified_at IS NOT NULL LIMIT 1`, number).Scan(&lang)
+	return lang, directory.Translate(err)
+}
+
 // Plan says where and when to notify a person. An inactive person gets nothing.
 func (s *Store) Plan(ctx context.Context, q Querier, userID string) (string, []Delivery, error) {
 	var lang, email string
@@ -191,7 +212,7 @@ func (s *Store) Plan(ctx context.Context, q Querier, userID string) (string, []D
 		return "", nil, err
 	}
 	rows, err := q.Query(ctx, `SELECT c.kind, c.address, r.delay_minutes FROM notification_rules r
-		JOIN contact_methods c ON c.id = r.contact_id WHERE r.user_id = $1 ORDER BY r.delay_minutes, r.id`, userID)
+		JOIN contact_methods c ON c.id = r.contact_id WHERE r.user_id = $1 AND c.stopped_at IS NULL ORDER BY r.delay_minutes, r.id`, userID)
 	if err != nil {
 		return "", nil, err
 	}

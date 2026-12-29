@@ -27,7 +27,7 @@ import (
 
 var ErrInvalid = errors.New("invalid provider configuration")
 
-var Kinds = []string{"slack", "telegram", "smtp", "resend", "discord", "rocketchat", "teams", "webhook"}
+var Kinds = []string{"slack", "telegram", "smtp", "resend", "discord", "rocketchat", "teams", "webhook", "twilio"}
 
 // Variables so tests can point them at fake servers.
 var (
@@ -50,6 +50,8 @@ type Config struct {
 type Message struct {
 	To, Subject, Text string
 	Buttons           []Button
+	// Lang and Callback are for calls: the voice used and where a key goes.
+	Lang, Callback string
 }
 
 const timeout = 10 * time.Second
@@ -77,6 +79,8 @@ var client = &http.Client{
 func Validate(kind string, c Config) error {
 	ok := slices.Contains(Kinds, kind)
 	switch kind {
+	case "twilio":
+		ok = accountSID.MatchString(c.User) && phone.MatchString(c.From)
 	case "resend":
 		_, err := mail.ParseAddress(c.From)
 		ok = err == nil
@@ -118,6 +122,13 @@ func Send(ctx context.Context, kind string, c Config, secret string, m Message) 
 // Post is Send that also returns a reference to the chat message, so that it
 // can be edited later. The secret never appears in the returned error.
 func Post(ctx context.Context, kind string, c Config, secret string, m Message) (string, error) {
+	// One Twilio account serves both texts and calls; a test sends a text.
+	if kind == "sms" || kind == "voice" || kind == "twilio" {
+		if err := Validate("twilio", c); err != nil {
+			return "", err
+		}
+		return twilioSend(ctx, kind, c, secret, m)
+	}
 	if err := Validate(kind, c); err != nil {
 		return "", err
 	}

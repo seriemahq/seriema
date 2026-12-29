@@ -56,3 +56,17 @@ equipo del servicio o recibió el aviso. En Telegram, el ID de su chat privado c
 
 Se reintenta a los 30 segundos, 2, 10 y 30 minutos. La página de la alerta muestra a quién se avisó y qué
 falló. `/healthz` falla cuando un mensaje lleva más de 5 minutos esperando.
+
+## SMS y llamadas
+
+Active **Twilio** en Configuración, Providers, con el Account SID, el Auth Token y un número. Después, cada persona
+registra su móvil en el Perfil, lo verifica y crea una regla, por ejemplo un SMS al momento y una llamada cinco minutos después.
+
+Con la URL pública indicada en General, se puede responder:
+
+- **SMS:** responda con el número del mensaje seguido de `a` para reconocer o `c` para cerrar. En la consola de
+  Twilio, apunte el webhook de mensaje entrante del número a `https://su-direccion/api/twilio/sms`.
+- **Llamada:** marque `4` para reconocer, `6` para cerrar o `9` para no recibir más llamadas en ese número.
+- `STOP` detiene los SMS y `START` los reactiva.
+
+Sin la URL pública, los mensajes y llamadas salen, pero no se pueden responder. Twilio cobra por ambos.

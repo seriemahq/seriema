@@ -18,5 +18,12 @@
   "msg.reply.unknown": "Registre y verifique esta cuenta en su Perfil de Seriema para usar los botones.",
   "msg.reply.forbidden": "No puede actuar sobre esta alerta.",
   "msg.reply.conflict": "Otra persona se adelantó.",
-  "msg.reply.failed": "Algo salió mal. Use la web."
+  "msg.reply.failed": "Algo salió mal. Use la web.",
+  "msg.voice.alert": "Alerta de Seriema, prioridad {priority}. {title}. Servicio {service}.",
+  "msg.voice.prompt": "Marque 4 para reconocer, 6 para cerrar o 9 para no recibir más llamadas en este número.",
+  "msg.sms.reply": "Responda {code}a para reconocer o {code}c para cerrar.",
+  "msg.reply.stopped": "Detenido. Envíe START para volver a recibir alertas.",
+  "msg.reply.started": "Volverá a recibir alertas.",
+  "msg.reply.stopped_voice": "No recibirá más llamadas. Verifique el número en su perfil para activarlas de nuevo.",
+  "msg.reply.sms_help": "Responda con el número de la alerta seguido de a para reconocer o c para cerrar. STOP detiene los mensajes."
 }

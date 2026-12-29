@@ -57,3 +57,17 @@ private chat with the bot is your own ID.
 
 It is retried after 30 seconds, 2, 10 and 30 minutes. The alert page shows who was notified and what
 failed. `/healthz` fails when a message has been waiting for more than 5 minutes.
+
+## SMS and phone calls
+
+Turn on **Twilio** under Settings, Providers, with the Account SID, the Auth Token and a number. Each person then adds
+a mobile number under Profile, verifies it and creates a rule, for example an SMS right away and a call five minutes later.
+
+With the public URL set under General, people can answer:
+
+- **SMS:** reply with the number in the message followed by `a` to acknowledge or `c` to close. In the Twilio
+  console, point the number's incoming message webhook to `https://your-address/api/twilio/sms`.
+- **Call:** press `4` to acknowledge, `6` to close or `9` to stop calls to that number.
+- `STOP` ends the text messages and `START` brings them back.
+
+Without the public URL, messages and calls still go out, but cannot be answered. Twilio charges for both.

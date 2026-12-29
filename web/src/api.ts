@@ -56,12 +56,12 @@ export type Report = {
 }
 
 export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string }
-export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook'
+export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook' | 'twilio'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string; buttons?: boolean }
 export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; hasAppToken: boolean; testedAt: string | null; lastError: string }
 
-export type ContactKind = 'email' | 'telegram' | 'slack'
-export type Contact = { id: string; kind: ContactKind; address: string; verified: boolean }
+export type ContactKind = 'email' | 'telegram' | 'slack' | 'sms' | 'voice'
+export type Contact = { id: string; kind: ContactKind; address: string; verified: boolean; stopped: boolean }
 export type NotifyRule = { contactId: string; delayMinutes: number }
 export type NotifySettings = { methods: Contact[]; rules: NotifyRule[]; notifyChanges: boolean }
 export type Target = { kind: 'schedule' | 'user' | 'channel'; id?: string; provider?: string; address?: string }

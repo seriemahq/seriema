@@ -18,5 +18,12 @@
   "msg.reply.unknown": "Add this account in your Seriema profile and verify it to use the buttons.",
   "msg.reply.forbidden": "You cannot act on this alert.",
   "msg.reply.conflict": "Someone else got there first.",
-  "msg.reply.failed": "Something went wrong. Use the web page."
+  "msg.reply.failed": "Something went wrong. Use the web page.",
+  "msg.voice.alert": "Seriema alert, priority {priority}. {title}. Service {service}.",
+  "msg.voice.prompt": "Press 4 to acknowledge, 6 to close, or 9 to stop calls to this number.",
+  "msg.sms.reply": "Reply {code}a to acknowledge or {code}c to close.",
+  "msg.reply.stopped": "Stopped. Send START to receive alerts again.",
+  "msg.reply.started": "You will receive alerts again.",
+  "msg.reply.stopped_voice": "You will not be called again. Verify the number in your profile to turn calls back on.",
+  "msg.reply.sms_help": "Reply with the number from the alert followed by a to acknowledge or c to close. STOP ends the messages."
 }

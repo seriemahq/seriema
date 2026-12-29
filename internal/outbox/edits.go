@@ -20,7 +20,7 @@ func (s *Store) ClaimEdit(ctx context.Context, now time.Time) (Edit, bool, error
 	var e Edit
 	err := s.pool.QueryRow(ctx, `UPDATE notifications SET edit_after = $1::timestamptz + interval '1 minute'
 		WHERE id = (SELECT n.id FROM notifications n JOIN alerts a ON a.id = n.alert_id
-			WHERE n.external_ref <> '' AND n.kind = 'alert' AND n.status = 'sent' AND a.status <> n.shown_status
+			WHERE n.external_ref <> '' AND n.provider IN ('slack', 'telegram') AND n.kind = 'alert' AND n.status = 'sent' AND a.status <> n.shown_status
 			AND n.edit_attempts < 5 AND (n.edit_after IS NULL OR n.edit_after <= $1)
 			ORDER BY n.id FOR UPDATE OF n SKIP LOCKED LIMIT 1)
 		RETURNING id, alert_id, provider, lang, external_ref`, now).Scan(&e.ID, &e.AlertID, &e.Provider, &e.Lang, &e.Ref)

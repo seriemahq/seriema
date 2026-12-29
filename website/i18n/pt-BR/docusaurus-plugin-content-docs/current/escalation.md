@@ -56,3 +56,17 @@ do serviço ou foi avisado do alerta. No Telegram, o ID do seu chat privado com 
 
 Há nova tentativa após 30 segundos, 2, 10 e 30 minutos. A tela do alerta mostra quem foi avisado e o que
 falhou. O `/healthz` falha quando há mensagem esperando há mais de 5 minutos.
+
+## SMS e ligação
+
+Ligue o **Twilio** em Configurações, Providers, com o Account SID, o Auth Token e um número. Depois, cada pessoa
+cadastra o celular no Perfil, verifica e cria uma regra, por exemplo um SMS na hora e uma ligação cinco minutos depois.
+
+Com a URL pública preenchida em Geral, dá para responder:
+
+- **SMS:** responda com o número que vem na mensagem seguido de `a` para reconhecer ou `c` para fechar. No console
+  do Twilio, aponte o webhook de mensagem recebida do número para `https://seu-endereco/api/twilio/sms`.
+- **Ligação:** digite `4` para reconhecer, `6` para fechar ou `9` para não receber mais ligações naquele número.
+- `STOP` encerra os SMS e `START` volta a enviar.
+
+Sem a URL pública, as mensagens e ligações saem, mas não podem ser respondidas. O Twilio cobra pelas duas.

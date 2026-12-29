@@ -66,10 +66,14 @@ func (d *Dispatcher) message(ctx context.Context, j outbox.Job, now time.Time) (
 		}
 		return "\n" + base + path
 	}
-	m := notify.Message{To: j.Address}
+	m := notify.Message{To: j.Address, Lang: j.Lang}
+	voice := j.Provider == "voice"
 	if n := len(j.Also) + 1; n > 1 {
 		m.Subject = d.text(j.Lang, "msg.summary", "{count}", strconv.Itoa(n))
-		m.Text = m.Subject + link("/alerts")
+		m.Text = m.Subject
+		if !voice {
+			m.Text += link("/alerts")
+		}
 		return m, nil
 	}
 	a, _, err := d.Alerts.Get(ctx, j.AlertID)
@@ -88,13 +92,27 @@ func (d *Dispatcher) message(ctx context.Context, j outbox.Job, now time.Time) (
 		path = "/a/" + d.Links.Sign(a.ID, j.UserID, now.Add(24*time.Hour))
 	}
 	m.Text = d.text(j.Lang, "msg.alert.text", pairs...) + link(path)
+	switch {
+	case voice:
+		// A call reads words, not addresses.
+		m.Text = d.text(j.Lang, "msg.voice.alert", pairs...)
+		if base != "" && a.Status != "closed" {
+			m.Callback = base + "/api/twilio/voice?n=" + j.ID
+			m.Text += " " + d.text(j.Lang, "msg.voice.prompt")
+		}
+	case j.Provider == "sms" && base != "" && a.Status != "closed":
+		m.Text += "\n" + d.text(j.Lang, "msg.sms.reply", "{code}", strconv.Itoa(j.Code))
+	}
 	m.Buttons = d.buttons(j.Lang, j.ID, a.Status)
 	return m, nil
 }
 
 // SendCode delivers a verification code right away.
 func (d *Dispatcher) SendCode(ctx context.Context, kind, address, code, lang string) error {
-	_, err := d.Settings.Deliver(ctx, kind, notify.Message{To: address,
+	if kind == "voice" {
+		code = strings.Join(strings.Split(code, ""), ". ") + "." // read digit by digit
+	}
+	_, err := d.Settings.Deliver(ctx, kind, notify.Message{To: address, Lang: lang,
 		Subject: d.text(lang, "msg.code.subject"), Text: d.text(lang, "msg.code.text", "{code}", code)})
 	return err
 }

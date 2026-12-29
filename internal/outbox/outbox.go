@@ -18,6 +18,7 @@ type Item struct {
 	ID, AlertID, UserID, Kind, Provider, Address, Lang string
 	RunAt                                              time.Time
 	Attempts                                           int
+	Code                                               int // quoted back in an SMS reply
 }
 
 // Job is one message to send; Also are others it stands for.
@@ -57,8 +58,8 @@ func (s *Store) Claim(ctx context.Context, now time.Time) (Job, bool, error) {
 	err := s.pool.QueryRow(ctx, `UPDATE notifications SET run_at = $1::timestamptz + interval '1 minute'
 		WHERE id = (SELECT id FROM notifications WHERE status = 'pending' AND run_at <= $1
 			ORDER BY run_at, id FOR UPDATE SKIP LOCKED LIMIT 1)
-		RETURNING id, coalesce(alert_id::text,''), coalesce(user_id::text,''), kind, provider, address, lang, attempts`, now).
-		Scan(&j.ID, &j.AlertID, &j.UserID, &j.Kind, &j.Provider, &j.Address, &j.Lang, &j.Attempts)
+		RETURNING id, coalesce(alert_id::text,''), coalesce(user_id::text,''), kind, provider, address, lang, attempts, code`, now).
+		Scan(&j.ID, &j.AlertID, &j.UserID, &j.Kind, &j.Provider, &j.Address, &j.Lang, &j.Attempts, &j.Code)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return j, false, nil
 	}

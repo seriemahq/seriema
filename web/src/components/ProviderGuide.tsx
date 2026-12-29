@@ -11,6 +11,7 @@ export const looks: Record<ProviderKind, { color: string; secret: string; to?: s
   rocketchat: { color: '#F5455C', secret: 'https://chat.example.com/hooks/…' },
   teams: { color: '#4B53BC', secret: 'https://….logic.azure.com/…' },
   webhook: { color: '#0F766E', secret: '••••••••' },
+  twilio: { color: '#F22F46', secret: '••••••••', to: '+5511999998888', link: 'https://console.twilio.com' },
 }
 
 const example = `POST https://example.com/alerts
@@ -37,6 +38,7 @@ export function ProviderGuide({ kind }: { kind: ProviderKind }) {
         {[1, 2, 3].map((n) => <li key={n}>{t(`provider.step_${kind}_${n}`)}</li>)}
       </ol>
       {link && <a href={link} target="_blank" rel="noreferrer noopener">{link.replace('https://', '')} ↗</a>}
+      {kind === 'twilio' && <p className="hint">{t('provider.twilioUrl', { url: `${location.origin}/api/twilio/sms` })}</p>}
     </div>
   )
 }

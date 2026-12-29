@@ -28,7 +28,7 @@ func TestSecretIsKeptUntilTheDestinationChanges(t *testing.T) {
 		t.Fatalf("new destination kept the secret: %v", err)
 	}
 	list, err := s.Providers(ctx)
-	if err != nil || len(list) != 8 {
+	if err != nil || len(list) != 9 {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
 	for _, p := range list {

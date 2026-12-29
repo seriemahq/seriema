@@ -10,6 +10,8 @@ const sources: Record<ContactKind, { example: string; steps: number; link?: stri
   email: { example: 'ana@example.com', steps: 2 },
   telegram: { example: '123456789', steps: 3, link: 'https://t.me/userinfobot' },
   slack: { example: 'U01ABC2DEF3', steps: 3 },
+  sms: { example: '+5511999998888', steps: 2 },
+  voice: { example: '+5511999998888', steps: 2 },
 }
 
 export function Notifications() {
@@ -53,8 +55,8 @@ export function Notifications() {
         {data.methods.map((m) => (
           <li key={m.id}>
             <span><strong>{t(`notify.kind_${m.kind}`)}</strong> {m.address}</span>
-            <span className={`tag ${m.verified ? 'on' : 'warn'}`}>{t(m.verified ? 'notify.verified' : 'notify.pending')}</span>
-            {!m.verified && (
+            <span className={`tag ${m.verified && !m.stopped ? 'on' : 'warn'}`}>{t(m.stopped ? 'notify.stopped' : m.verified ? 'notify.verified' : 'notify.pending')}</span>
+            {(!m.verified || m.stopped) && (
               <form onSubmit={(e) => void verify(e, m.id)}>
                 <Field label={t('notify.code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
                 <button>{t('notify.verify')}</button>
@@ -76,8 +78,8 @@ export function Notifications() {
           )}
         </div>
         <Select label={t('notify.channel')} value={kind} onChange={(v) => setKind(v as ContactKind)}
-          options={(['email', 'telegram', 'slack'] as const).map((value) => ({ value, label: t(`notify.kind_${value}`) }))} />
-        <Field label={t(`notify.address_${kind}`)} name="address" type={kind === 'email' ? 'email' : 'text'}
+          options={(['email', 'telegram', 'slack', 'sms', 'voice'] as const).map((value) => ({ value, label: t(`notify.kind_${value}`) }))} />
+        <Field label={t(`notify.address_${kind}`)} name="address" type={kind === 'email' ? 'email' : kind === 'sms' || kind === 'voice' ? 'tel' : 'text'}
           placeholder={sources[kind].example} />
         <button>{t('notify.add')}</button>
       </form>

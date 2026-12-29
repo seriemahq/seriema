@@ -149,7 +149,11 @@ func (s *Store) Deliver(ctx context.Context, kind string, m notify.Message) (str
 			return "", err
 		}
 	}
-	c, secret, err := s.available(ctx, kind)
+	provider := kind
+	if kind == "sms" || kind == "voice" {
+		provider = "twilio"
+	}
+	c, secret, err := s.available(ctx, provider)
 	if err != nil {
 		return "", err
 	}
