@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#4f46e5"/><text x="32" y="45" font-family="system-ui,-apple-system,Segoe UI,Arial" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">S</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#4f46e5"/>
+<path d="M30 128 C32 104 40 94 44 84 C34 74 33 56 44 45 C56 33 78 36 86 50 C92 61 88 76 76 82 C72 94 74 110 78 128 Z" fill="#ffffff"/>
+<path d="M83 52 C97 52 108 60 110 76 C104 71 98 70 92 72 L84 72 Z" fill="#ff6b45"/>
+<path d="M78 46 C73 34 74 23 82 13 C85 25 85 36 83 49 Z M72 44 C62 38 57 29 57 19 C67 25 74 34 78 45 Z M82 49 C85 38 92 30 103 26 C100 38 94 47 85 54 Z" fill="#ffffff"/>
+<circle cx="70" cy="59" r="6.5" fill="#4f46e5"/><circle cx="72" cy="57" r="2" fill="#ffffff"/></svg>

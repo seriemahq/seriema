@@ -90,7 +90,7 @@ button.select-trigger:hover { background: var(--panel); }
   padding: 1rem .7rem; background: var(--rail); border-right: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: .65rem; padding: 0 .5rem; font-size: 1.07rem; font-weight: 700; }
-.brand img { width: 24px; height: 24px; }
+.brand img { width: 28px; height: 28px; }
 .rail nav { display: grid; gap: 2px; }
 .rail nav a, .account a { display: flex; align-items: center; gap: .65rem; border-radius: 6px; text-decoration: none; font-weight: 500; }
 .rail nav a { color: var(--muted); padding: .45rem .7rem; }

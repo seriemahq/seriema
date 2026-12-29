@@ -1,3 +1,5 @@
+<img src="website/src/assets/logo.svg" width="96" alt="">
+
 # Seriema
 
 [English](README.md) · [Español](README.es.md)
