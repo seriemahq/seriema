@@ -17,3 +17,8 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
+
+ignore (
+	./web/node_modules
+	./website/node_modules
+)
