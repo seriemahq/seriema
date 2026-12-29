@@ -12,6 +12,6 @@ First release.
   bulk actions, maintenance windows and automatic cleanup.
 - Notifications by e-mail (SMTP, Resend), Slack, Telegram, Discord, Rocket.Chat, Teams, webhook, SMS and phone call
   (Twilio).
-- Labels, favorites, search, system limits and configuration notices.
+- Labels, favorites, search and configuration notices.
 - Sign-in with a password, OpenID Connect or GitHub; active sessions; command line for accounts.
 - Message log, alert metrics, CSV export and Prometheus metrics for the server.

@@ -15,7 +15,6 @@ import (
 
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/ingest"
-	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/outbox"
 )
 
@@ -103,16 +102,6 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 	}
 	if a.Annotations == nil {
 		a.Annotations = map[string]string{}
-	}
-	var full bool
-	if err := tx.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM alerts WHERE service_id = $1 AND dedup_key = $2 AND status <> 'closed')
-		AND (SELECT count(*) FROM alerts WHERE service_id = $1 AND status <> 'closed') >=
-		(SELECT coalesce((limits->>'openAlertsPerService')::int, $3) FROM settings)`,
-		serviceID, a.DedupKey, limits.Defaults["openAlertsPerService"]).Scan(&full); err != nil {
-		return err
-	}
-	if full {
-		return limits.ErrReached
 	}
 	var created bool
 	// xmax is zero only on a row this statement inserted.

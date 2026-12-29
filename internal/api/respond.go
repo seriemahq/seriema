@@ -6,7 +6,6 @@ import (
 	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/contact"
 	"github.com/seriemahq/seriema/internal/escalation"
-	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/organize"
 	"log"
 	"net/http"
@@ -67,8 +66,6 @@ func writeError(w http.ResponseWriter, err error) {
 		e = errInvalid
 	case errors.Is(err, organize.ErrMissing):
 		e = apiError{400, "label_required"}
-	case errors.Is(err, limits.ErrReached):
-		e = apiError{409, "limit_reached"}
 	case errors.Is(err, contact.ErrBadCode):
 		e = errBadCode
 	case errors.Is(err, directory.ErrHasOpenAlerts):

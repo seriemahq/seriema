@@ -57,7 +57,7 @@ export type Report = {
   days: { date: string; count: number }[]; services: { name: string; team: string; count: number; open: number; ackSeconds: number | null; closeSeconds: number | null; escalated: number }[]
 }
 
-export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string; autoCloseDays: number; cleanupDays: number; requiredLabels: string; limits: Record<string, number> }
+export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string; autoCloseDays: number; cleanupDays: number; requiredLabels: string }
 export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'resend' | 'discord' | 'rocketchat' | 'teams' | 'webhook' | 'twilio'
 export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string; buttons?: boolean }
 export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; hasAppToken: boolean; testedAt: string | null; lastError: string }

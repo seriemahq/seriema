@@ -25,8 +25,7 @@ export function GeneralSettings() {
     e.preventDefault()
     setSaved(false)
     const form = Object.fromEntries(new FormData(e.currentTarget))
-    const limits = Object.fromEntries(Object.keys(general!.limits).map((k) => [k, Number(form[`limit.${k}`])]))
-    const body = { ...form, limits, autoCloseDays: Number(form.autoCloseDays), cleanupDays: Number(form.cleanupDays) }
+    const body = { ...form, autoCloseDays: Number(form.autoCloseDays), cleanupDays: Number(form.cleanupDays) }
     setSaved(await run(() => api('PUT', '/settings', body)))
   }
   return (
@@ -47,12 +46,6 @@ export function GeneralSettings() {
           min={0} max={3650} defaultValue={general.cleanupDays} />
         <Field label={t('settings.requiredLabels')} hint={t('settings.requiredLabelsHint')} name="requiredLabels"
           required={false} placeholder="env, tier" defaultValue={general.requiredLabels} />
-        <details>
-          <summary>{t('settings.limits')}</summary>
-          {Object.entries(general.limits).sort().map(([k, v]) => (
-            <Field key={k} label={t(`limits.${k}`)} name={`limit.${k}`} type="number" min={1} max={100000} defaultValue={v} />
-          ))}
-        </details>
         <p className="hint">{t('settings.version', { version })}</p>
         <ErrorText code={error} />
         {saved && <p role="status">{t('profile.saved')}</p>}

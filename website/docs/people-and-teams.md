@@ -22,4 +22,4 @@ Administrators create and delete teams under **Teams**. Open a team to edit it, 
 
 Services, schedules and policies take labels (`key=value`); teams and all of these can be marked as favorites, which
 come first. The search box matches names and labels. Under Settings, General, you can require label keys on new
-services and change the system limits.
+services.

@@ -101,7 +101,7 @@ func run() error {
 		}
 	}()
 	handler := api.New(api.Deps{
-		Version: version, Handover: over, Organize: organize.NewStore(pool), Pool: pool,
+		Version: version, Handover: over, Organize: organize.NewStore(pool),
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
 		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
 		Settings: cfgStore, Services: catalog.NewStore(pool),

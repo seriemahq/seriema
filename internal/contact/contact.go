@@ -18,7 +18,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/seriemahq/seriema/internal/directory"
-	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/notify"
 )
 
@@ -86,9 +85,6 @@ func (s *Store) Add(ctx context.Context, userID, kind, address string) (string, 
 	}
 	if (kind == "sms" || kind == "voice") && !notify.Phone(address) {
 		return "", "", ErrInvalid
-	}
-	if err := limits.Room(ctx, s.pool, "contactsPerUser", "SELECT count(*) FROM contact_methods WHERE user_id = $1", userID); err != nil {
-		return "", "", err
 	}
 	var id string
 	err := s.pool.QueryRow(ctx, "INSERT INTO contact_methods (user_id, kind, address) VALUES ($1,$2,$3) RETURNING id",
@@ -171,13 +167,6 @@ func (s *Store) SaveRules(ctx context.Context, userID string, rules []Rule, noti
 		}
 		if _, err := tx.Exec(ctx, "DELETE FROM notification_rules WHERE user_id = $1", userID); err != nil {
 			return err
-		}
-		max, err := limits.Of(ctx, tx, "rulesPerUser")
-		if err != nil {
-			return err
-		}
-		if len(rules) > max {
-			return limits.ErrReached
 		}
 		for _, r := range rules {
 			if r.DelayMinutes < 0 || r.DelayMinutes > 1440 {

@@ -15,7 +15,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/seriemahq/seriema/internal/directory"
-	"github.com/seriemahq/seriema/internal/limits"
 )
 
 var ErrInvalid = errors.New("invalid service or key")
@@ -167,9 +166,6 @@ func (s *Store) CreateKey(ctx context.Context, actorID, serviceID, name, kind st
 	}
 	key := "srm_" + base64.RawURLEncoding.EncodeToString(raw)
 	err := s.write(ctx, func(tx pgx.Tx) error {
-		if err := limits.Room(ctx, tx, "keysPerService", "SELECT count(*) FROM api_keys WHERE service_id = $1 AND revoked_at IS NULL", serviceID); err != nil {
-			return err
-		}
 		var id string
 		if err := tx.QueryRow(ctx, `INSERT INTO api_keys (service_id, name, kind, hash, last4)
 			VALUES ($1,$2,$3,$4,$5) RETURNING id`, serviceID, name, kind, hash(key), key[len(key)-4:]).Scan(&id); err != nil {

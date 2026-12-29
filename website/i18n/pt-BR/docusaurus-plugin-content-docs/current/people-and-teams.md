@@ -22,4 +22,4 @@ Administradores criam e excluem times em **Times**. Abra um time para editá-lo,
 
 Serviços, escalas e políticas recebem labels (`chave=valor`); times e todos esses podem ser favoritados, e aparecem
 primeiro. A busca procura por nome e por label. Em Configurações, Geral, dá para exigir chaves de label nos serviços
-novos e mudar os limites do sistema.
+novos.

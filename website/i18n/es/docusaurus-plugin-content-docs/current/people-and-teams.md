@@ -22,4 +22,4 @@ Los administradores crean y eliminan equipos en **Equipos**. Abre un equipo para
 
 Los servicios, turnos y políticas admiten etiquetas (`clave=valor`); los equipos y todos ellos se pueden marcar como
 favoritos, y aparecen primero. La búsqueda mira nombres y etiquetas. En Configuración, General, se pueden exigir claves
-de etiqueta en los servicios nuevos y cambiar los límites del sistema.
+de etiqueta en los servicios nuevos.

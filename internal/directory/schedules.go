@@ -7,7 +7,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/schedule"
 )
 
@@ -158,10 +157,6 @@ func (st *Store) Override(ctx context.Context, id string) (Override, error) {
 
 func (st *Store) CreateOverride(ctx context.Context, actorID string, o Override) (Override, error) {
 	err := st.write(ctx, func(tx pgx.Tx) error {
-		if err := limits.Room(ctx, tx, "overridesPerSchedule",
-			"SELECT count(*) FROM overrides WHERE schedule_id = $1 AND ends_at > now()", o.ScheduleID); err != nil {
-			return err
-		}
 		if err := tx.QueryRow(ctx, `INSERT INTO overrides
 			(schedule_id, kind, user_id, replaced_user_id, starts_at, ends_at, created_by)
 			VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,

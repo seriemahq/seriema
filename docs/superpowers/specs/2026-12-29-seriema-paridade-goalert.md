@@ -80,7 +80,7 @@ Situação: **Tem**, **Parcial** ou **Falta**.
 | Segredos cifrados e várias réplicas | igual | Tem | |
 | Favoritos | | Falta | 8 |
 | Busca em serviços, políticas, escalas | só em pessoas, plantão e alertas | Parcial | 8 |
-| Limites do sistema (por pessoa, serviço, política) | alguns, fixos | Parcial | 8 |
+| Limites do sistema (por pessoa, serviço, política) | alguns, fixos | Fora, por decisão do usuário: o Seriema não tem limites do sistema |
 | OIDC e GitHub | | Falta | 10 |
 | Desligar o login local | | Falta | 10 |
 | Ver e encerrar sessões | | Falta | 10 |
@@ -108,7 +108,7 @@ Cada entrega tem plano próprio e só fica pronta com testes e documentação no
 | 5 | SMS e ligação (Twilio) | É o que falta para acordar alguém de madrugada |
 | 6 | Heartbeat, manutenção, ações em massa, limpeza e métricas | Operação do dia a dia |
 | 7 | Escalas temporárias, rotação mensal e como alvo, iCal por escala, aviso de plantão e grupo do Slack | Completa as escalas |
-| 8 | Labels, favoritos, busca, limites e avisos de configuração | Organização quando há muitos serviços |
+| 8 | Labels, favoritos, busca e avisos de configuração | Organização quando há muitos serviços |
 | 9 | E-mail recebido, chaves universais com regras de roteamento, webhook como contato, Site24x7 e Sensu | Mais origens e destinos |
 | 10 | OIDC, GitHub, sessões, linha de comando, log de mensagens, relatórios e primeira release | Fecha a versão pública |
 

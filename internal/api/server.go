@@ -18,7 +18,6 @@ import (
 	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
-	"github.com/seriemahq/seriema/internal/limits"
 	"github.com/seriemahq/seriema/internal/organize"
 	"github.com/seriemahq/seriema/internal/settings"
 )
@@ -46,7 +45,6 @@ type Deps struct {
 	Handover        *handover.Store
 	Organize        *organize.Store
 	Version         string
-	Pool            limits.Querier // for limits checked at the edge
 }
 
 type server struct{ Deps }

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"reflect"
 	"testing"
 
 	"github.com/seriemahq/seriema/internal/dbtest"
@@ -56,11 +55,7 @@ func TestGeneral(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _ := s.General(ctx)
-	if len(got.Limits) == 0 {
-		t.Fatal("limits should come with their defaults")
-	}
-	got.Limits = nil
-	if !reflect.DeepEqual(got, want) {
+	if got != want {
 		t.Fatalf("got %+v", got)
 	}
 	for _, bad := range []General{
