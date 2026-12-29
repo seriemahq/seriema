@@ -12,5 +12,11 @@
   "msg.code.subject": "Código de verificação do Seriema",
   "msg.code.text": "Seu código é {code}. Vale por 10 minutos.",
   "msg.button.ack": "Reconhecer",
-  "msg.button.close": "Fechar"
+  "msg.button.close": "Fechar",
+  "msg.reply.acked": "Reconhecido.",
+  "msg.reply.closed": "Fechado.",
+  "msg.reply.unknown": "Cadastre e verifique esta conta no seu Perfil do Seriema para usar os botões.",
+  "msg.reply.forbidden": "Você não pode agir neste alerta.",
+  "msg.reply.conflict": "Outra pessoa agiu antes.",
+  "msg.reply.failed": "Algo deu errado. Use a tela."
 }

@@ -12,5 +12,11 @@
   "msg.code.subject": "Seriema verification code",
   "msg.code.text": "Your code is {code}. It expires in 10 minutes.",
   "msg.button.ack": "Acknowledge",
-  "msg.button.close": "Close"
+  "msg.button.close": "Close",
+  "msg.reply.acked": "Acknowledged.",
+  "msg.reply.closed": "Closed.",
+  "msg.reply.unknown": "Add this account in your Seriema profile and verify it to use the buttons.",
+  "msg.reply.forbidden": "You cannot act on this alert.",
+  "msg.reply.conflict": "Someone else got there first.",
+  "msg.reply.failed": "Something went wrong. Use the web page."
 }

@@ -45,3 +45,18 @@ func TestButtonsAndEdit(t *testing.T) {
 		t.Fatalf("body = %v", body)
 	}
 }
+
+func TestTelegramUpdates(t *testing.T) {
+	telegramURL = server(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"ok":true,"result":[{"update_id":5,"callback_query":{"id":"c","data":"ack:n1",
+			"from":{"id":111},"message":{"message_id":7,"chat":{"id":-42}}}}]}`)
+	})
+	got, err := TelegramUpdates(ctx, "123:token", 0)
+	if err != nil || len(got) != 1 || got[0] != (TelegramUpdate{ID: 5, CallbackID: "c", From: "111", Ref: "-42/7", Data: "ack:n1"}) {
+		t.Fatalf("%+v %v", got, err)
+	}
+	telegramURL = "http://127.0.0.1:1"
+	if _, err := TelegramUpdates(ctx, "123:token", 0); err == nil || strings.Contains(err.Error(), "token") {
+		t.Fatalf("err = %v", err)
+	}
+}

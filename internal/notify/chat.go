@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Button struct{ Label, Action, ID string }
@@ -105,4 +106,57 @@ func Edit(ctx context.Context, kind, secret, ref string, m Message) error {
 		return err
 	}
 	return ErrInvalid
+}
+
+// Long polling holds the request open, so it needs a longer deadline than a send.
+var polling = &http.Client{Timeout: 40 * time.Second, Transport: &http.Transport{DialContext: dialer.DialContext},
+	CheckRedirect: client.CheckRedirect}
+
+// TelegramUpdate is one button press.
+type TelegramUpdate struct {
+	ID                          int64
+	CallbackID, From, Ref, Data string
+}
+
+// TelegramUpdates waits up to 25 seconds for button presses after offset.
+func TelegramUpdates(ctx context.Context, token string, offset int64) ([]TelegramUpdate, error) {
+	out, err := postWith(ctx, polling, telegramURL+"/bot"+token+"/getUpdates",
+		map[string]any{"offset": offset, "timeout": 25, "allowed_updates": []string{"callback_query"}}, nil)
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return nil, urlErr.Err
+	}
+	if err != nil {
+		return nil, err
+	}
+	var res struct {
+		Result []struct {
+			UpdateID int64 `json:"update_id"`
+			Query    struct {
+				ID   string
+				Data string
+				From struct{ ID int64 }
+				Msg  struct {
+					ID   int64 `json:"message_id"`
+					Chat struct{ ID int64 }
+				} `json:"message"`
+			} `json:"callback_query"`
+		}
+	}
+	if err := json.Unmarshal(out, &res); err != nil {
+		return nil, errors.New("telegram: unreadable answer")
+	}
+	var list []TelegramUpdate
+	for _, r := range res.Result {
+		q := r.Query
+		list = append(list, TelegramUpdate{ID: r.UpdateID, CallbackID: q.ID, Data: q.Data,
+			From: strconv.FormatInt(q.From.ID, 10), Ref: fmt.Sprintf("%d/%d", q.Msg.Chat.ID, q.Msg.ID)})
+	}
+	return list, nil
+}
+
+// TelegramAnswer shows text to whoever pressed the button.
+func TelegramAnswer(ctx context.Context, token, callbackID, text string) error {
+	_, err := telegramCall(ctx, token, "answerCallbackQuery", map[string]any{"callback_query_id": callbackID, "text": text, "show_alert": true})
+	return err
 }

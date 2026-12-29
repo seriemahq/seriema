@@ -163,6 +163,10 @@ func Post(ctx context.Context, kind string, c Config, secret string, m Message) 
 }
 
 func post(ctx context.Context, target string, payload any, sign func(http.Header, []byte)) ([]byte, error) {
+	return postWith(ctx, client, target, payload, sign)
+}
+
+func postWith(ctx context.Context, hc *http.Client, target string, payload any, sign func(http.Header, []byte)) ([]byte, error) {
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -175,7 +179,7 @@ func post(ctx context.Context, target string, payload any, sign func(http.Header
 	if sign != nil {
 		sign(req.Header, body)
 	}
-	res, err := client.Do(req)
+	res, err := hc.Do(req)
 	if err != nil {
 		return nil, err
 	}
