@@ -1,7 +1,7 @@
 # Providers e alertas
 
 :::warning
-Esta versão recebe os alertas e os mostra. **Ela ainda não avisa ninguém automaticamente.**
+O Seriema recebe os alertas e os mostra. Para avisar alguém, ligue uma [política de escalonamento](./escalation.md) ao serviço.
 :::
 
 ## Chave de cifragem

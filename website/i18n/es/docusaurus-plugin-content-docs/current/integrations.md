@@ -1,7 +1,7 @@
 # Proveedores y alertas
 
 :::warning
-Esta versión recibe las alertas y las muestra. **Todavía no avisa a nadie automáticamente.**
+Seriema recibe las alertas y las muestra. Para avisar a alguien, vincule una [política de escalado](./escalation.md) al servicio.
 :::
 
 ## Clave de cifrado

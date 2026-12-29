@@ -1,7 +1,7 @@
 # Providers and alerts
 
 :::warning
-This version receives alerts and shows them. **It does not notify anyone automatically yet.**
+Seriema receives alerts and shows them. To notify people, link an [escalation policy](./escalation.md) to the service.
 :::
 
 ## Secret key
