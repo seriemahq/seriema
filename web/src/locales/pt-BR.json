@@ -422,5 +422,7 @@
   "alerts.comment": "Comentário",
   "alerts.commentHint": "O que você viu ou fez? Links ficam clicáveis.",
   "alerts.addComment": "Comentar",
-  "alerts.event_comment": "{{name}} comentou"
+  "alerts.event_comment": "{{name}} comentou",
+  "quick.theme": "Aparência",
+  "quick.language": "Língua da interface"
 }

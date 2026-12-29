@@ -96,7 +96,14 @@ button.select-trigger:hover { background: var(--panel); }
 .rail nav a { color: var(--muted); padding: .45rem .7rem; }
 .rail nav a:hover, .account a:hover { background: var(--hover); color: var(--fg); }
 .rail nav a.active, .account a.active { background: var(--selected); color: var(--fg); }
-.account { margin-top: auto; display: flex; align-items: center; gap: .25rem; }
+.rail-foot { margin-top: auto; display: grid; gap: .7rem; }
+.quick { display: grid; gap: .5rem; padding: .7rem .2rem 0; border-top: 1px solid var(--line); }
+.quick-theme { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 8px; background: var(--selected); }
+.quick-theme button { min-height: 1.9rem; padding: 0; display: grid; place-items: center; background: transparent; border-color: transparent; color: var(--muted); }
+.quick-theme button:hover { background: var(--hover); color: var(--fg); }
+.quick-theme button[aria-pressed="true"] { background: var(--panel); color: var(--fg); border-color: var(--line); }
+.quick .select-trigger { width: 100%; justify-content: space-between; }
+.account { display: flex; align-items: center; gap: .25rem; }
 .account a { flex: 1; min-width: 0; padding: .4rem .5rem; color: var(--fg); }
 .account .who small { overflow-wrap: normal; }
 
@@ -213,6 +220,9 @@ dialog::backdrop { background: #09090b99; backdrop-filter: blur(3px); }
   .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .6rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .rail nav { display: flex; flex-wrap: wrap; order: 3; width: 100%; }
   .rail nav a { flex: none; white-space: nowrap; }
+  .rail-foot { display: contents; }
+  .quick { order: 4; width: 100%; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding-top: .6rem; }
+  .quick-theme { width: 8rem; }
   .account { margin: 0 0 0 auto; }
   .account .who > div { display: none; }
   .page-head, .tools, .section, .team-head, .settings { padding-inline: 1rem; }

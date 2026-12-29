@@ -422,5 +422,7 @@
   "alerts.comment": "Comment",
   "alerts.commentHint": "What did you see or do? Links are clickable.",
   "alerts.addComment": "Comment",
-  "alerts.event_comment": "{{name}} commented"
+  "alerts.event_comment": "{{name}} commented",
+  "quick.theme": "Quick theme",
+  "quick.language": "Quick language"
 }

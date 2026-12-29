@@ -45,7 +45,7 @@ export function App() {
   const logout = () => void api('POST', '/logout').then(() => setState({ kind: 'login' }))
   return (
     <BrowserRouter>
-      <Layout me={state.user} onLogout={logout}>
+      <Layout me={state.user} onLogout={logout} onUser={enter}>
         <Routes>
           <Route path="/overview" element={<Overview me={state.user} />} />
           <Route path="/on-call" element={<OnCall />} />

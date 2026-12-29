@@ -5,13 +5,14 @@ import { ErrorText, Field } from '../components/Field'
 import { Notifications } from '../components/Notifications'
 import { Select } from '../components/Select'
 import { languages } from '../i18n'
-import { applyTheme, savedTheme, themes } from '../theme'
+import { themes } from '../theme'
+import { useTheme } from '../useTheme'
 
 export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void }) {
   const { t } = useTranslation()
   const { error, run } = useAsync()
   const [saved, setSaved] = useState(false)
-  const [theme, setTheme] = useState(savedTheme)
+  const [theme, setTheme] = useTheme()
   const [link, setLink] = useState('')
 
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -41,7 +42,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
       {saved && <p role="status" className="saved">{t('profile.saved')}</p>}
       <section className="section">
         <h2>{t('profile.preferences')}</h2>
-        <form onSubmit={(e) => void save(e)}>
+        <form key={me.language} onSubmit={(e) => void save(e)}>
           <Field label={t('field.name')} name="name" defaultValue={me.name} />
           <Select label={t('field.language')} name="language" defaultValue={me.language}
             options={languages.map((l) => ({ value: l.code, label: l.name }))} />
@@ -54,7 +55,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
           <div className="segmented" role="group" aria-label={t('profile.theme')}>
             {themes.map((name) => (
               <button key={name} type="button" aria-pressed={name === theme}
-                onClick={() => { applyTheme(name); setTheme(name) }}>{t(`theme.${name}`)}</button>
+                onClick={() => setTheme(name)}>{t(`theme.${name}`)}</button>
             ))}
           </div>
         </div>

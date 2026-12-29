@@ -422,5 +422,7 @@
   "alerts.comment": "Comentario",
   "alerts.commentHint": "¿Qué vio o hizo? Los enlaces se pueden abrir.",
   "alerts.addComment": "Comentar",
-  "alerts.event_comment": "{{name}} comentó"
+  "alerts.event_comment": "{{name}} comentó",
+  "quick.theme": "Apariencia",
+  "quick.language": "Lengua de la interfaz"
 }
