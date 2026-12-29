@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 )
@@ -75,4 +76,30 @@ func TestSchedules(t *testing.T) {
 	a.expect(400, "GET", url+"/shifts?from=2027-01-01T00:00:00Z&to=2028-01-01T00:00:00Z", nil)
 	b.expect(204, "DELETE", fmt.Sprintf("/api/overrides/%s", o["id"]), nil)
 	a.expect(204, "DELETE", url, nil)
+}
+
+func TestNewMembersCanJoinARotation(t *testing.T) {
+	a, teamID, bobID, url := onCallTeam(t)
+	me := a.expect(200, "GET", "/api/me", nil)["id"].(string)
+	scheduleID := url[len("/api/schedules/"):]
+	members := fmt.Sprintf("/api/teams/%s/members", teamID)
+	body := func(schedule string, layer int) map[string]any {
+		return map[string]any{"members": []any{map[string]any{"userId": me, "role": "member"}},
+			"rotations": []any{map[string]any{"scheduleId": schedule, "layer": layer}}}
+	}
+	participants := func() []any {
+		s := a.expect(200, "GET", url, nil)["schedule"].(map[string]any)
+		return s["layers"].([]any)[0].(map[string]any)["participants"].([]any)
+	}
+
+	a.expect(400, "POST", members, body("nope", 0))
+	a.expect(404, "POST", members, body("00000000-0000-7000-8000-000000000000", 0))
+	a.expect(404, "POST", members, body(scheduleID, 3))
+	if len(a.expect(200, "GET", fmt.Sprintf("/api/teams/%s", teamID), nil)["members"].([]any)) != 1 {
+		t.Fatal("a failed request added the member")
+	}
+	a.expect(204, "POST", members, body(scheduleID, 0))
+	if p := participants(); len(p) != 2 || !slices.Contains(p, any(me)) || !slices.Contains(p, any(bobID)) {
+		t.Fatalf("participants = %v", p)
+	}
 }

@@ -144,5 +144,7 @@
   "schedules.reorder": "Reorder {{name}}, position {{n}} of {{total}}",
   "schedules.first": "Starts",
   "schedules.addName": "Add {{name}}",
-  "schedules.addAll": "Add everyone"
+  "schedules.addAll": "Add everyone",
+  "teams.joinRotation": "Include in the rotation",
+  "teams.joinRotationHint": "Optional. They join at the end of the queue; whoever is on call now stays."
 }

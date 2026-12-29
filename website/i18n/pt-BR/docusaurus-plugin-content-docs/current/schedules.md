@@ -11,6 +11,7 @@ A escala define quem está de plantão e quando. Crie em **Times → seu time �
 - Só membros ativos do time contam: remover alguém muda a ordem de quem vem depois.
 
 O calendário tem visões de semana, duas semanas e mês; o navegador lembra a sua escolha.
+- Ao adicionar membros ao time, você pode incluí-los no rodízio: entram no fim da fila.
 
 ## Seu calendário
 

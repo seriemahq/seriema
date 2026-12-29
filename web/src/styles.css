@@ -326,3 +326,9 @@ button.handle:hover { background: transparent; }
 .chips button { min-height: 2.1rem; padding: .2rem .7rem; border-radius: 99px; }
 button.link { background: transparent; color: var(--accent-text); }
 button.link:hover { background: var(--hover); }
+
+.join { display: grid; gap: .45rem; margin: 0; padding: .8rem; min-width: 0; border: 1px solid var(--line); border-radius: 8px; max-height: 11rem; overflow-y: auto; }
+.join legend { font-weight: 500; padding: 0 .3rem; }
+.join label.pick { display: flex; align-items: center; gap: .7rem; font-weight: 400; cursor: pointer; }
+.join input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
+.dialog-body:has(.join) .picker ul { height: clamp(9rem, 34vh, 24rem); }

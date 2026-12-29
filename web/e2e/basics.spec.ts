@@ -106,6 +106,20 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await expect(page.getByRole('cell', { name: 'Bob' })).toBeVisible()
   await page.getByRole('link', { name: 'Plantão', exact: true }).click()
   await expect(page.getByRole('row', { name: /Primária.*Ninguém/ })).toBeVisible()
+  // Someone added to the team can join a rotation at the same time.
+  await page.request.post('/api/users', { headers: { 'X-Requested-With': 'seriema' },
+    data: { name: 'Carol', email: 'carol@seriema.test', password: 'test-password-1', role: 'member' } })
+  await page.getByRole('link', { name: 'Times' }).click()
+  await page.getByRole('link', { name: 'Plataforma' }).click()
+  await page.getByRole('button', { name: 'Adicionar membros' }).click()
+  await dialog.getByRole('checkbox', { name: /carol@/ }).check()
+  await dialog.getByRole('checkbox', { name: 'Primária' }).check()
+  await dialog.getByRole('button', { name: 'Adicionar 1 membro' }).click()
+  await page.getByRole('link', { name: 'Escalas' }).click()
+  await page.getByRole('link', { name: 'Primária' }).click()
+  await page.getByRole('link', { name: 'Camadas' }).click()
+  await expect(page.getByRole('list', { name: 'Ordem do rodízio' })).toContainText('Carol')
+
   await page.getByRole('link', { name: 'Perfil' }).click()
   await page.getByRole('button', { name: 'Gerar link' }).click()
   const link = await page.getByLabel('Link do calendário').inputValue()

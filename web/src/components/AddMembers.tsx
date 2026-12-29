@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Member, User } from '../api'
+import { api, type Member, type Schedule, type User } from '../api'
 import { filterPeople } from '../filter'
 import { ErrorText } from './Field'
 import { Icon } from './Icon'
@@ -8,13 +8,30 @@ import { Modal } from './Modal'
 import { Person } from './Person'
 
 type Entry = { userId: string; role: Member['role'] }
-type Props = { candidates: User[]; error: string; onAdd: (members: Entry[]) => void; onClose: () => void }
+export type Rotation = { scheduleId: string; layer: number }
+type Props = {
+  teamId: string
+  candidates: User[]
+  error: string
+  onAdd: (members: Entry[], rotations: Rotation[]) => void
+  onClose: () => void
+}
 
 /** Picks several people at once, each with their own role in the team. */
-export function AddMembers({ candidates, error, onAdd, onClose }: Props) {
+export function AddMembers({ teamId, candidates, error, onAdd, onClose }: Props) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Map<string, Member['role']>>(new Map())
+  const [schedules, setSchedules] = useState<Schedule[]>([])
+  const [joining, setJoining] = useState<string[]>([])
+  useEffect(() => {
+    // Without the list the option is just not offered.
+    api<Schedule[]>('GET', `/teams/${teamId}/schedules`).then(setSchedules, () => {})
+  }, [teamId])
+  const layers = schedules.flatMap((s) => s.layers.map((_, layer) => ({
+    key: `${s.id}:${layer}`, scheduleId: s.id, layer,
+    name: s.layers.length > 1 ? `${s.name} · ${t('schedules.layer', { n: layer + 1 })}` : s.name,
+  })))
   const shown = filterPeople<User['role'], User>(candidates, query, '')
   const all = shown.length > 0 && shown.every((u) => picked.has(u.id))
 
@@ -38,7 +55,8 @@ export function AddMembers({ candidates, error, onAdd, onClose }: Props) {
   }
   function submit(e: FormEvent) {
     e.preventDefault()
-    onAdd([...picked].map(([userId, role]) => ({ userId, role })))
+    onAdd([...picked].map(([userId, role]) => ({ userId, role })),
+      layers.filter((l) => joining.includes(l.key)).map(({ scheduleId, layer }) => ({ scheduleId, layer })))
   }
 
   return (
@@ -79,6 +97,19 @@ export function AddMembers({ candidates, error, onAdd, onClose }: Props) {
           </ul>
           {shown.length === 0 && <p>{t('people.noMatch')}</p>}
         </div>
+        {layers.length > 0 && (
+          <fieldset className="join">
+            <legend>{t('teams.joinRotation')}</legend>
+            <p className="hint">{t('teams.joinRotationHint')}</p>
+            {layers.map((l) => (
+              <label key={l.key} className="pick">
+                <input type="checkbox" checked={joining.includes(l.key)}
+                  onChange={() => setJoining((old) => old.includes(l.key) ? old.filter((k) => k !== l.key) : [...old, l.key])} />
+                {l.name}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <ErrorText code={error} />
         <div className="form-actions">
           <button type="button" className="quiet" onClick={onClose}>{t('action.cancel')}</button>

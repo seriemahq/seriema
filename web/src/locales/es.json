@@ -144,5 +144,7 @@
   "schedules.reorder": "Reordenar a {{name}}, posición {{n}} de {{total}}",
   "schedules.first": "Empieza",
   "schedules.addName": "Agregar a {{name}}",
-  "schedules.addAll": "Agregar a todos"
+  "schedules.addAll": "Agregar a todos",
+  "teams.joinRotation": "Incluir en la rotación",
+  "teams.joinRotationHint": "Opcional. Entran al final de la cola; quien está de guardia ahora sigue."
 }

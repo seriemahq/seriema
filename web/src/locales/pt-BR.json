@@ -144,5 +144,7 @@
   "schedules.reorder": "Reordenar {{name}}, posição {{n}} de {{total}}",
   "schedules.first": "Começa",
   "schedules.addName": "Adicionar {{name}}",
-  "schedules.addAll": "Adicionar todos"
+  "schedules.addAll": "Adicionar todos",
+  "teams.joinRotation": "Incluir no rodízio",
+  "teams.joinRotationHint": "Opcional. Entram no fim da fila; quem está de plantão agora continua."
 }

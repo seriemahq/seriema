@@ -210,3 +210,30 @@ func (s Schedule) Shifts(overrides []Override, from, to time.Time) []Shift {
 	}
 	return shifts
 }
+
+// Join adds people to a running rotation as the last in the queue: whoever is
+// on call at now stays, and the others keep their turns.
+func (l Layer) Join(ids []string, now time.Time, loc *time.Location) Layer {
+	var fresh []string
+	for _, id := range ids {
+		if !slices.Contains(l.Participants, id) && !slices.Contains(fresh, id) {
+			fresh = append(fresh, id)
+		}
+	}
+	start, err := ParseStart(l.Start)
+	step, n, local := l.Rotation.step(), len(l.Participants), wall(now, loc)
+	if len(fresh) == 0 || err != nil || step <= 0 || n == 0 || local.Before(start) {
+		l.Participants = append(slices.Clone(l.Participants), fresh...)
+		return l
+	}
+	turn := int(local.Sub(start) / step)
+	current := turn % n
+	queue := slices.Concat(l.Participants[current:], l.Participants[:current], fresh)
+	// The turn number stays, so place the queue where that number lands on its head.
+	order := make([]string, len(queue))
+	for i, id := range queue {
+		order[(turn+i)%len(queue)] = id
+	}
+	l.Participants = order
+	return l
+}

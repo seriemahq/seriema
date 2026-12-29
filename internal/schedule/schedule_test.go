@@ -138,3 +138,25 @@ func TestShiftsAgreeWithOnCall(t *testing.T) {
 		}
 	}
 }
+
+// Joining must not change who is on call now or the order of who comes next.
+func TestJoinPutsNewPeopleAtTheEndOfTheQueue(t *testing.T) {
+	utc := time.UTC
+	layer := Layer{Participants: []string{"a", "b", "c"}, Start: "2027-01-01T09:00", Rotation: Rotation{Kind: Daily}}
+	now := at(t, utc, "2027-01-05T12:00") // fifth day: "b"
+	joined := layer.Join([]string{"b", "d"}, now, utc)
+	s := Schedule{Location: utc, Layers: []Layer{joined}}
+	for i, want := range []string{"b", "c", "a", "d", "b"} {
+		if got := s.OnCall(nil, now.AddDate(0, 0, i)); !slices.Equal(got, []string{want}) {
+			t.Errorf("day %d: got %v, want %s", i, got, want)
+		}
+	}
+	if len(layer.Participants) != 3 {
+		t.Error("input changed")
+	}
+
+	early := layer.Join([]string{"d"}, at(t, utc, "2026-12-01T00:00"), utc)
+	if !slices.Equal(early.Participants, []string{"a", "b", "c", "d"}) {
+		t.Errorf("before the start: %v", early.Participants)
+	}
+}

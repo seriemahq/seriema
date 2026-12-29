@@ -2,8 +2,11 @@ package directory
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/seriemahq/seriema/internal/schedule"
 )
 
 type Team struct {
@@ -98,8 +101,15 @@ func (s *Store) SetMember(ctx context.Context, actorID, teamID, userID string, r
 		VALUES ($1,$2,$3) ON CONFLICT (team_id, user_id) DO UPDATE SET role = excluded.role`, teamID, userID, role)
 }
 
-// SetMembers adds or updates several people; one failure changes nothing.
-func (s *Store) SetMembers(ctx context.Context, actorID, teamID string, members []Member) error {
+// Rotation names one layer of a schedule.
+type Rotation struct {
+	ScheduleID string `json:"scheduleId"`
+	Layer      int    `json:"layer"`
+}
+
+// SetMembers adds or updates several people and puts them at the end of the
+// chosen rotations. One failure changes nothing.
+func (s *Store) SetMembers(ctx context.Context, actorID, teamID string, members []Member, rotations []Rotation) error {
 	return s.write(ctx, func(tx pgx.Tx) error {
 		for _, m := range members {
 			if _, err := tx.Exec(ctx, `INSERT INTO team_members (team_id, user_id, role) VALUES ($1,$2,$3)
@@ -110,8 +120,38 @@ func (s *Store) SetMembers(ctx context.Context, actorID, teamID string, members 
 				return err
 			}
 		}
+		ids := make([]string, len(members))
+		for i, m := range members {
+			ids[i] = m.UserID
+		}
+		for _, r := range rotations {
+			if err := joinRotation(ctx, tx, actorID, teamID, r, ids); err != nil {
+				return err
+			}
+		}
 		return nil
 	})
+}
+
+func joinRotation(ctx context.Context, tx pgx.Tx, actorID, teamID string, r Rotation, ids []string) error {
+	var zone string
+	var layers []schedule.Layer
+	if err := tx.QueryRow(ctx, "SELECT timezone, layers FROM schedules WHERE id = $1 AND team_id = $2 FOR UPDATE",
+		r.ScheduleID, teamID).Scan(&zone, &layers); err != nil {
+		return err
+	}
+	if r.Layer < 0 || r.Layer >= len(layers) {
+		return ErrNotFound
+	}
+	loc, err := time.LoadLocation(zone)
+	if err != nil {
+		return err
+	}
+	layers[r.Layer] = layers[r.Layer].Join(ids, time.Now(), loc)
+	if _, err := tx.Exec(ctx, "UPDATE schedules SET layers = $2 WHERE id = $1", r.ScheduleID, layers); err != nil {
+		return err
+	}
+	return audit(ctx, tx, actorID, "update", "schedule", r.ScheduleID)
 }
 
 func (s *Store) RemoveMember(ctx context.Context, actorID, teamID, userID string) error {

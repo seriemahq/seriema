@@ -11,6 +11,7 @@ A schedule says who is on call and when. Create it in **Teams → your team → 
 - Only active team members count: removing someone changes the order for those after them.
 
 The calendar has week, two-week and month views; your choice is remembered in the browser.
+- When adding team members you can include them in a rotation: they join at the end of the queue.
 
 ## Your calendar
 

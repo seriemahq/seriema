@@ -11,6 +11,7 @@ Un turno define quién está de guardia y cuándo. Créalo en **Equipos → tu e
 - Solo cuentan los miembros activos del equipo: quitar a alguien cambia el orden de quienes siguen.
 
 El calendario tiene vistas de semana, dos semanas y mes; el navegador recuerda tu elección.
+- Al agregar miembros al equipo puedes incluirlos en la rotación: entran al final de la cola.
 
 ## Tu calendario
 

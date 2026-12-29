@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, useNavigate, useParams } from 'react-router-dom'
 import { api, useAsync, type Member, type Team, type User } from '../api'
-import { AddMembers } from '../components/AddMembers'
+import { AddMembers, type Rotation } from '../components/AddMembers'
 import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Menu } from '../components/Menu'
@@ -49,8 +49,8 @@ export function TeamDetail({ me }: { me: User }) {
     clear()
     setAdding(false)
   }
-  async function add(entries: { userId: string; role: string }[]) {
-    if (await change(() => api('POST', `/teams/${id}/members`, { members: entries }))) setAdding(false)
+  async function add(members: { userId: string; role: string }[], rotations: Rotation[]) {
+    if (await change(() => api('POST', `/teams/${id}/members`, { members, rotations }))) setAdding(false)
   }
   async function rename(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -164,7 +164,7 @@ export function TeamDetail({ me }: { me: User }) {
         </div>
       )}
 
-      {adding && <AddMembers candidates={candidates} error={error} onAdd={(m) => void add(m)} onClose={close} />}
+      {adding && <AddMembers teamId={team.id} candidates={candidates} error={error} onAdd={(m, r) => void add(m, r)} onClose={close} />}
     </>
   )
 }

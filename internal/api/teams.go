@@ -135,11 +135,14 @@ func (s *server) addMembers(w http.ResponseWriter, r *http.Request, me directory
 	if err != nil {
 		return err
 	}
-	var in struct{ Members []directory.Member }
+	var in struct {
+		Members   []directory.Member
+		Rotations []directory.Rotation
+	}
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	if len(in.Members) == 0 || len(in.Members) > 500 {
+	if len(in.Members) == 0 || len(in.Members) > 500 || len(in.Rotations) > 100 {
 		return errInvalid
 	}
 	for _, m := range in.Members {
@@ -147,7 +150,12 @@ func (s *server) addMembers(w http.ResponseWriter, r *http.Request, me directory
 			return errInvalid
 		}
 	}
-	if err := s.Store.SetMembers(r.Context(), me.ID, team, in.Members); err != nil {
+	for _, rotation := range in.Rotations {
+		if !uuidPattern.MatchString(rotation.ScheduleID) {
+			return errInvalid
+		}
+	}
+	if err := s.Store.SetMembers(r.Context(), me.ID, team, in.Members, in.Rotations); err != nil {
 		return err
 	}
 	w.WriteHeader(204)
