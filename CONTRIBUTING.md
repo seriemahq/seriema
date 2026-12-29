@@ -40,6 +40,21 @@ docker compose down -v && docker compose up -d --build --wait
 cd web && yarn playwright install chromium && yarn playwright test
 ```
 
+The documentation site:
+
+```bash
+cd website && yarn && yarn check-translations && yarn build
+```
+
+## Publish a version
+
+Set the same version in `charts/seriema/Chart.yaml`, `deploy/compose/docker-compose.yml` and the documentation,
+update the changelog and push a tag:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
 ## Rules
 
 - No hard-coded user-visible strings. Every key exists in `en`, `pt-BR` and `es`.

@@ -1,0 +1,3 @@
+{$SERIEMA_DOMAIN} {
+	reverse_proxy seriema:8080
+}

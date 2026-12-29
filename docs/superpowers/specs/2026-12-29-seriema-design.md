@@ -115,7 +115,7 @@ Sem ligação, SMS ou push, um alerta de madrugada pode não acordar ninguém. E
 - Datas e números com `Intl`; fuso é configuração separada do idioma.
 - Novo idioma: copiar os arquivos em inglês, traduzir e abrir PR. O seletor descobre os idiomas sozinho.
 - O CI falha se faltar chave na interface ou nas mensagens e avisa sobre página de documentação sem tradução.
-- Documentação em Docusaurus, com o inglês como fonte, e um README por idioma.
+- Documentação em Astro Starlight, com o inglês como fonte, e um README por idioma.
 - Código, comentários e commits em inglês.
 
 ## 9. Testes

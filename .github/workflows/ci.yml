@@ -1,8 +1,23 @@
-name: ci
-on: [push, pull_request]
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
 jobs:
   go:
+    name: Go
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:18-alpine
@@ -10,27 +25,110 @@ jobs:
         ports: ["5433:5432"]
         options: --health-cmd "pg_isready -U seriema" --health-interval 2s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with: { go-version-file: go.mod }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l cmd internal web)"
       - run: go vet ./...
       - run: go test ./...
+
   web:
+    name: Web interface
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: yarn install --frozen-lockfile && yarn test && yarn build
+    permissions:
+      contents: read
+    defaults:
+      run:
         working-directory: web
-      - run: yarn install --frozen-lockfile && yarn build && node check-i18n.mjs
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: web/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn test
+      - run: yarn build
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
         working-directory: website
-  e2e:
-    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: docker compose up -d --build --wait
-      - run: yarn install --frozen-lockfile && yarn playwright install --with-deps chromium && yarn playwright test
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: website/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn check-translations
+      - run: yarn build
+
+  chart:
+    name: Helm chart and Compose files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Lint and render the chart
+        run: |
+          set -eu
+          values="--set config.secretKey=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= --set postgresql.password=ci"
+          helm lint charts/seriema $values
+          helm template seriema charts/seriema $values > /dev/null
+          helm template seriema charts/seriema $values --set ingress.enabled=true --set ingress.host=oncall.example.com \
+            --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true --set podDisruptionBudget.enabled=true > /dev/null
+          helm template seriema charts/seriema --set existingSecret=mine > /dev/null
+          ! helm template seriema charts/seriema > /dev/null 2>&1
+      - name: Check the Compose files
+        working-directory: deploy/compose
+        env:
+          POSTGRES_PASSWORD: ci
+          SERIEMA_SECRET_KEY: ci
+          SERIEMA_DOMAIN: oncall.example.com
+        run: docker compose -f docker-compose.yml -f docker-compose.tls.yml config --quiet
+
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
         working-directory: web
+    env:
+      SERIEMA_E2E_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=  # test value, see deploy/ci
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: web/yarn.lock
+      - run: docker compose -f docker-compose.yml -f deploy/ci/compose.e2e.yml up -d --build --wait
+        working-directory: .
+      - run: yarn install --frozen-lockfile
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn playwright test
+      - if: failure()
+        run: docker compose logs seriema
+        working-directory: .

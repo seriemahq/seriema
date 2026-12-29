@@ -1,0 +1,17 @@
+Seriema {{ .Chart.AppVersion }} was installed.
+
+{{- if .Values.ingress.enabled }}
+
+Open http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }} and create the first administrator.
+{{- else }}
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "seriema.fullname" . }} 8080:{{ .Values.service.port }}
+
+then open http://localhost:8080 and create the first administrator.
+{{- if .Values.config.secureCookies }}
+Over plain HTTP some browsers drop the session cookie; for a local try, add --set config.secureCookies=false.
+{{- end }}
+{{- end }}
+
+Do it before the address is reachable by others: until then anyone can create that account.
+Then set the public address under Settings, General.

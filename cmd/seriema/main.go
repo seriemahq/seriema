@@ -45,7 +45,13 @@ func run() error {
 		return err
 	}
 	ctx := context.Background()
+	// The database may still be starting, as after installing both together.
 	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	for wait := 0; err != nil && wait < 30; wait++ {
+		log.Printf("waiting for the database: %v", err)
+		time.Sleep(2 * time.Second)
+		pool, err = db.Open(ctx, cfg.DatabaseURL)
+	}
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,37 @@
+---
+title: Seriema
+description: "Open source on-call platform."
+template: splash
+hero:
+  tagline: Open source on-call. Teams, schedules, escalation and alerts, all configured in the web interface, running on your own server.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: Install with Docker Compose
+      link: getting-started/docker-compose/
+      icon: right-arrow
+    - text: What is Seriema?
+      link: getting-started/introduction/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import overview from '../../../assets/screens/en/overview.png';
+import { Image } from 'astro:assets';
+
+<CardGrid>
+  <Card title="Schedules that match your team" icon="seti:clock">
+    Rotations by hour, day, week or month, time windows, overrides, temporary schedules and iCal feeds.
+  </Card>
+  <Card title="Escalation until someone answers" icon="up-arrow">
+    Each step calls a schedule, a person or a channel and waits. It stops when the alert is acknowledged.
+  </Card>
+  <Card title="Alerts from your tools" icon="warning">
+    Alertmanager, Grafana, a generic webhook and heartbeats, with the playbook and graphs on the alert.
+  </Card>
+  <Card title="Where people are" icon="comment">
+    E-mail, Slack, Telegram, Discord, Rocket.Chat, Teams, webhook, SMS and phone call.
+  </Card>
+</CardGrid>
+
+<Image src={overview} alt="The overview screen" />

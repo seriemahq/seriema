@@ -1,9 +1,11 @@
 /seriema
 .env
+!.env.example
+website/dist/
+website/.astro/
+*.tgz
 node_modules/
 web/dist/*
 !web/dist/.gitkeep
-website/build/
-website/.docusaurus/
 test-results/
 playwright-report/

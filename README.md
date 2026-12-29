@@ -6,6 +6,10 @@ Open source on-call platform: teams, schedules, escalation and alerts, configure
 
 ## Quick start
 
+Install on a server with [Docker Compose](deploy/compose/docker-compose.yml) or on Kubernetes with the [Helm chart](charts/seriema/README.md).
+
+To run from the source:
+
 ```bash
 docker compose up -d --build
 ```
@@ -18,7 +22,7 @@ First release, 0.1.0. Teams, schedules, escalation, alerts from Alertmanager, Gr
 heartbeats, notifications by e-mail, chat, SMS and phone call, sign-in with OpenID Connect or GitHub, and reports.
 **There are no push notifications, and no alert intake by e-mail yet.** It has not had an independent security review.
 
-Documentation: [getting started](website/docs/getting-started.md), [access and administration](website/docs/access.md).
+Documentation: [https://seriemahq.github.io/seriema](https://seriemahq.github.io/seriema/en/), with its source in [website/](website/).
 Changes: [CHANGELOG.md](CHANGELOG.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

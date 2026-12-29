@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -33,5 +35,19 @@ func TestAccountsFromTheCommandLine(t *testing.T) {
 	}
 	if err := run("", "password-login", "on"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestHealthcheck(t *testing.T) {
+	status := 200
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+	defer srv.Close()
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	if err := healthcheck(addr); err != nil {
+		t.Fatal(err)
+	}
+	status = 500
+	if healthcheck(addr) == nil {
+		t.Fatal("a failing server passed")
 	}
 }

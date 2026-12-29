@@ -1,0 +1,6 @@
+# What the browser tests need on top of docker-compose.yml. Test values only.
+services:
+  seriema:
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      SERIEMA_SECRET_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

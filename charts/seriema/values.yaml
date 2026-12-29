@@ -1,0 +1,79 @@
+# Number of Seriema pods. More than one is safe: work is claimed in the database.
+# The limits against repeated sign-ins and alert floods are counted per pod.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/seriemahq/seriema
+  tag: ""  # the chart appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+config:
+  # 32 bytes in base64 (openssl rand -base64 32). Required, unless existingSecret has it.
+  # Keep a copy: without it the stored provider secrets cannot be read.
+  secretKey: ""
+  defaultLanguage: en  # en, pt-BR or es
+  secureCookies: true  # false only when reached over plain HTTP, as with port-forward in some browsers
+
+# A Secret of your own with the keys SERIEMA_SECRET_KEY and SERIEMA_DATABASE_URL.
+# When set, config.secretKey, the database settings and postgresql are not used to build one.
+existingSecret: ""
+
+# The Postgres that comes with the chart: one instance, no replication, no backups.
+# For production prefer a managed or operator-run database (externalDatabase).
+postgresql:
+  enabled: true
+  image: postgres:18-alpine
+  password: ""  # required when enabled
+  storage: 8Gi
+  storageClass: ""
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+
+externalDatabase:
+  url: ""  # postgres://user:password@host:5432/seriema?sslmode=require
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""  # oncall.example.com
+  tls:
+    enabled: true
+    secretName: seriema-tls
+
+metrics:
+  enabled: false
+  port: 9090
+  serviceMonitor:
+    enabled: false  # needs the Prometheus Operator
+    interval: 30s
+    labels: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+extraEnv: []
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []

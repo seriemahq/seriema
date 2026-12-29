@@ -1,0 +1,37 @@
+---
+title: Seriema
+description: "Plataforma de guardias de código abierto."
+template: splash
+hero:
+  tagline: Guardias de código abierto. Equipos, turnos, escalamiento y alertas, todo configurado en la interfaz web, en tu propio servidor.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: Instalar con Docker Compose
+      link: getting-started/docker-compose/
+      icon: right-arrow
+    - text: ¿Qué es Seriema?
+      link: getting-started/introduction/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import overview from '../../../assets/screens/es/overview.png';
+import { Image } from 'astro:assets';
+
+<CardGrid>
+  <Card title="Turnos a la medida de tu equipo" icon="seti:clock">
+    Rotaciones por hora, día, semana o mes, franjas horarias, cambios, turnos temporales y calendarios iCal.
+  </Card>
+  <Card title="Escala hasta que alguien responda" icon="up-arrow">
+    Cada paso llama a un turno, una persona o un canal y espera. Se detiene cuando se reconoce la alerta.
+  </Card>
+  <Card title="Alertas de tus herramientas" icon="warning">
+    Alertmanager, Grafana, webhook genérico y heartbeats, con el playbook y los gráficos en la alerta.
+  </Card>
+  <Card title="Donde está la gente" icon="comment">
+    Correo, Slack, Telegram, Discord, Rocket.Chat, Teams, webhook, SMS y llamada.
+  </Card>
+</CardGrid>
+
+<Image src={overview} alt="La pantalla de resumen" />

@@ -7,9 +7,12 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"net/mail"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/config"
@@ -22,6 +25,7 @@ const usage = `usage: seriema [command]
 
   serve                          run the server (the default)
   version                        print the version
+  healthcheck                    exit 0 when the local server answers
   add-user --name N --email E [--admin]
                                  create an account
   set-password --email E         replace a password and end that person's sessions
@@ -37,6 +41,8 @@ func command(args []string) error {
 	switch name {
 	case "serve":
 		return run()
+	case "healthcheck":
+		return healthcheck(os.Getenv("SERIEMA_ADDR"))
 	case "version":
 		fmt.Println(version)
 		return nil
@@ -44,6 +50,30 @@ func command(args []string) error {
 		return admin(context.Background(), name, args, os.Stdin, os.Getenv)
 	}
 	return errors.New(usage)
+}
+
+// healthcheck lets a container test itself; the image has no shell or curl.
+func healthcheck(addr string) error {
+	if addr == "" {
+		addr = ":8080"
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return err
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "127.0.0.1"
+	}
+	client := &http.Client{Timeout: 4 * time.Second}
+	res, err := client.Get("http://" + net.JoinHostPort(host, port) + "/api/status")
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("the server answered %d", res.StatusCode)
+	}
+	return nil
 }
 
 // admin is what someone with access to the server can do without signing in.

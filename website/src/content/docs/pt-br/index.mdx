@@ -1,0 +1,37 @@
+---
+title: Seriema
+description: "Plataforma de plantão open source."
+template: splash
+hero:
+  tagline: Plantão open source. Times, escalas, escalonamento e alertas, tudo configurado pela interface web, rodando no seu servidor.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: Instalar com Docker Compose
+      link: getting-started/docker-compose/
+      icon: right-arrow
+    - text: O que é o Seriema?
+      link: getting-started/introduction/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import overview from '../../../assets/screens/pt-br/overview.png';
+import { Image } from 'astro:assets';
+
+<CardGrid>
+  <Card title="Escalas do jeito do seu time" icon="seti:clock">
+    Rodízios por hora, dia, semana ou mês, janelas de horário, trocas, escalas temporárias e calendários iCal.
+  </Card>
+  <Card title="Escalona até alguém responder" icon="up-arrow">
+    Cada passo chama uma escala, uma pessoa ou um canal e espera. Para quando o alerta é reconhecido.
+  </Card>
+  <Card title="Alertas das suas ferramentas" icon="warning">
+    Alertmanager, Grafana, webhook genérico e heartbeats, com o playbook e os gráficos no alerta.
+  </Card>
+  <Card title="Onde as pessoas estão" icon="comment">
+    E-mail, Slack, Telegram, Discord, Rocket.Chat, Teams, webhook, SMS e ligação.
+  </Card>
+</CardGrid>
+
+<Image src={overview} alt="A tela de visão geral" />

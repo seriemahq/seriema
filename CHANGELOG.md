@@ -15,3 +15,6 @@ First release.
 - Labels, favorites, search and configuration notices.
 - Sign-in with a password, OpenID Connect or GitHub; active sessions; command line for accounts.
 - Message log, alert metrics, CSV export and Prometheus metrics for the server.
+- Docker Compose files (with optional HTTPS) and a Helm chart; multi-architecture image and chart published by
+  GitHub Actions; `healthcheck` command; the server waits for the database on start.
+- Documentation site in the three languages, published to GitHub Pages.
