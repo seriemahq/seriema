@@ -26,5 +26,7 @@
   "msg.reply.started": "Volverá a recibir alertas.",
   "msg.reply.stopped_voice": "No recibirá más llamadas. Verifique el número en su perfil para activarlas de nuevo.",
   "msg.reply.sms_help": "Responda con el número de la alerta seguido de a para reconocer o c para cerrar. STOP detiene los mensajes.",
-  "msg.heartbeat": "Heartbeat detenido: {name}"
+  "msg.heartbeat": "Heartbeat detenido: {name}",
+  "msg.oncall": "De guardia ahora en {schedule} ({team}): {people}",
+  "msg.oncall_nobody": "Nadie está de guardia en {schedule} ({team})."
 }

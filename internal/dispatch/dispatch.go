@@ -68,6 +68,10 @@ func (d *Dispatcher) message(ctx context.Context, j outbox.Job, now time.Time) (
 	}
 	m := notify.Message{To: j.Address, Lang: j.Lang}
 	voice := j.Provider == "voice"
+	if j.Kind == "oncall" {
+		m.Subject, m.Text = j.Body, j.Body
+		return m, nil
+	}
 	if n := len(j.Also) + 1; n > 1 {
 		m.Subject = d.text(j.Lang, "msg.summary", "{count}", strconv.Itoa(n))
 		m.Text = m.Subject

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/rand"
 	"net/http"
 	"slices"
 	"strings"
@@ -36,7 +37,7 @@ func validLayer(l schedule.Layer, members map[string]string) bool {
 		return false
 	}
 	switch l.Rotation.Kind {
-	case schedule.Daily, schedule.Weekly:
+	case schedule.Daily, schedule.Weekly, schedule.Monthly:
 	case schedule.Hourly:
 		if l.Rotation.Hours < 1 || l.Rotation.Hours > 720 {
 			return false
@@ -69,10 +70,15 @@ func (s *server) readSchedule(w http.ResponseWriter, r *http.Request, teamID str
 		len(in.Layers) == 0 || len(in.Layers) > 10 {
 		return in, errInvalid
 	}
-	for _, l := range in.Layers {
-		if !validLayer(l, members) {
+	seen := map[string]bool{}
+	for i, l := range in.Layers {
+		if !validLayer(l, members) || len(l.ID) > 40 || strings.Contains(l.ID, "/") {
 			return in, errInvalid
 		}
+		if l.ID == "" || seen[l.ID] {
+			in.Layers[i].ID = strings.ToLower(rand.Text())
+		}
+		seen[in.Layers[i].ID] = true
 	}
 	return in, nil
 }

@@ -63,6 +63,10 @@ func (s *Store) Save(ctx context.Context, actorID string, p Policy) (string, err
 				case "schedule":
 					err = tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM schedules WHERE id::text = $1 AND team_id = $2)",
 						t.ID, p.TeamID).Scan(&ok)
+				case "rotation":
+					id, layer, _ := strings.Cut(t.ID, "/")
+					err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM schedules WHERE id::text = $1 AND team_id = $2
+						AND layers @> jsonb_build_array(jsonb_build_object('id', $3::text)))`, id, p.TeamID, layer).Scan(&ok)
 				case "user":
 					err = tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM users WHERE id::text = $1 AND active)", t.ID).Scan(&ok)
 				default:

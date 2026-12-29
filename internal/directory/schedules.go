@@ -17,6 +17,9 @@ type Schedule struct {
 	Name     string           `json:"name"`
 	Timezone string           `json:"timezone"`
 	Layers   []schedule.Layer `json:"layers"`
+	// Temporaries are loaded with the schedule, so that every reader sees them.
+	Temporaries []Temporary `json:"temporaries"`
+	SlackGroup  string      `json:"slackGroup"`
 }
 
 type Override struct {
@@ -42,7 +45,13 @@ func (s Schedule) Engine(active map[string]string) (schedule.Schedule, error) {
 			func(id string) bool { _, ok := active[id]; return !ok })
 		layers[i] = l
 	}
-	return schedule.Schedule{Location: loc, Layers: layers}, nil
+	temps := make([]schedule.Temporary, len(s.Temporaries))
+	for i, t := range s.Temporaries {
+		shifts := slices.DeleteFunc(slices.Clone(t.Shifts),
+			func(a schedule.Assignment) bool { _, ok := active[a.UserID]; return !ok })
+		temps[i] = schedule.Temporary{Start: t.StartsAt, End: t.EndsAt, Shifts: shifts}
+	}
+	return schedule.Schedule{Location: loc, Layers: layers, Temporaries: temps}, nil
 }
 
 // EngineOverrides drops overrides that point at someone who can no longer serve.
@@ -61,12 +70,15 @@ func EngineOverrides(list []Override, active map[string]string) []schedule.Overr
 	return out
 }
 
-const scheduleSelect = `SELECT s.id, s.team_id, t.name, s.name, s.timezone, s.layers
+const scheduleSelect = `SELECT s.id, s.team_id, t.name, s.name, s.timezone, s.layers,
+	(SELECT coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'startsAt', p.starts_at, 'endsAt', p.ends_at, 'shifts', p.shifts)
+		ORDER BY p.starts_at), '[]') FROM temporaries p WHERE p.schedule_id = s.id AND p.ends_at > now() - interval '62 days'),
+	s.slack_group
 	FROM schedules s JOIN teams t ON t.id = s.team_id`
 
 func scanSchedule(row pgx.Row) (Schedule, error) {
 	var s Schedule
-	err := row.Scan(&s.ID, &s.TeamID, &s.TeamName, &s.Name, &s.Timezone, &s.Layers)
+	err := row.Scan(&s.ID, &s.TeamID, &s.TeamName, &s.Name, &s.Timezone, &s.Layers, &s.Temporaries, &s.SlackGroup)
 	return s, translate(err)
 }
 

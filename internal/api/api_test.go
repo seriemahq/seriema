@@ -21,6 +21,7 @@ import (
 	"github.com/seriemahq/seriema/internal/chat"
 	"github.com/seriemahq/seriema/internal/dbtest"
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/handover"
 	"github.com/seriemahq/seriema/internal/i18n"
 	"github.com/seriemahq/seriema/internal/settings"
 )
@@ -50,8 +51,9 @@ func newClient(t *testing.T) *client {
 		Policies: escalation.NewStore(pool, contacts, queue, directory.NewStore(pool)),
 		Dispatch: &dispatch.Dispatcher{Queue: queue, Settings: cfgStore, Alerts: alert.NewStore(pool), Links: links, Catalog: cat},
 		Settings: cfgStore, Services: catalog.NewStore(pool),
-		Actions: &chat.Actions{Pool: pool, Alerts: alert.NewStore(pool), Catalog: cat},
-		Alerts:  alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
+		Handover: &handover.Store{Pool: pool, Directory: directory.NewStore(pool), Catalog: cat},
+		Actions:  &chat.Actions{Pool: pool, Alerts: alert.NewStore(pool), Catalog: cat},
+		Alerts:   alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
 		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
 		Limiter: auth.NewLimiter(5, time.Minute), Catalog: cat, DefaultLanguage: "en",
 	}))

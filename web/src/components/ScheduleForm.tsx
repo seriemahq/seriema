@@ -57,8 +57,8 @@ export function ScheduleForm({ members, initial, timezone, error, onSave, onCanc
             <Field label={t('schedules.start')} type="datetime-local" value={l.start}
               onChange={(e) => patch(i, { start: e.target.value })} />
             <Select label={t('schedules.rotation')} value={l.rotation.kind}
-              onChange={(kind) => patch(i, { rotation: kind === 'hours' ? { kind, hours: 12 } : { kind: kind as 'daily' | 'weekly' } })}
-              options={(['daily', 'weekly', 'hours'] as const).map((k) => ({ value: k, label: t(`schedules.${k}`) }))} />
+              onChange={(kind) => patch(i, { rotation: kind === 'hours' ? { kind, hours: 12 } : { kind: kind as 'daily' | 'weekly' | 'monthly' } })}
+              options={(['daily', 'weekly', 'monthly', 'hours'] as const).map((k) => ({ value: k, label: t(`schedules.${k}`) }))} />
             {l.rotation.kind === 'hours' && (
               <Field label={t('schedules.hoursCount')} type="number" min={1} max={720} value={l.rotation.hours}
                 onChange={(e) => patch(i, { rotation: { kind: 'hours', hours: Number(e.target.value) } })} />

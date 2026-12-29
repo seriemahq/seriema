@@ -2,6 +2,7 @@ package schedule
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -158,5 +159,35 @@ func TestJoinPutsNewPeopleAtTheEndOfTheQueue(t *testing.T) {
 	early := layer.Join([]string{"d"}, at(t, utc, "2026-12-01T00:00"), utc)
 	if !slices.Equal(early.Participants, []string{"a", "b", "c", "d"}) {
 		t.Errorf("before the start: %v", early.Participants)
+	}
+}
+
+func TestMonthlyRotationAndTemporary(t *testing.T) {
+	s := Schedule{Location: time.UTC, Layers: []Layer{{Participants: []string{"a", "b", "c"},
+		Start: "2027-01-31T09:00", Rotation: Rotation{Kind: Monthly}}}}
+	at := func(v string) time.Time {
+		x, err := time.Parse("2006-01-02 15:04", v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return x
+	}
+	for when, want := range map[string]string{
+		"2027-02-28 08:59": "a", "2027-02-28 09:00": "b", "2027-03-30 12:00": "b",
+		"2027-03-31 09:00": "c", "2027-04-30 09:00": "a",
+	} {
+		if got := s.OnCall(nil, at(when)); len(got) != 1 || got[0] != want {
+			t.Errorf("%s: %v, want %s", when, got, want)
+		}
+	}
+	s.Temporaries = []Temporary{{Start: at("2027-02-01 00:00"), End: at("2027-02-03 00:00"),
+		Shifts: []Assignment{{UserID: "z", Start: at("2027-02-01 00:00"), End: at("2027-02-02 00:00")}}}}
+	shifts := s.Shifts(nil, at("2027-01-31 12:00"), at("2027-02-04 00:00"))
+	var got []string
+	for _, sh := range shifts {
+		got = append(got, strings.Join(sh.Users, ","))
+	}
+	if strings.Join(got, "|") != "a|z||a" {
+		t.Fatal(got)
 	}
 }

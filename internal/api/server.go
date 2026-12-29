@@ -6,6 +6,7 @@ import (
 	"github.com/seriemahq/seriema/internal/contact"
 	"github.com/seriemahq/seriema/internal/dispatch"
 	"github.com/seriemahq/seriema/internal/escalation"
+	"github.com/seriemahq/seriema/internal/handover"
 	"github.com/seriemahq/seriema/internal/outbox"
 	"net/http"
 	"strings"
@@ -40,6 +41,7 @@ type Deps struct {
 	Links           *ack.Signer
 	Dispatch        *dispatch.Dispatcher
 	Actions         *chat.Actions
+	Handover        *handover.Store
 }
 
 type server struct{ Deps }
@@ -133,6 +135,15 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/schedules/{id}/overrides", s.createOverride)
 	signedIn("DELETE /api/overrides/{id}", s.deleteOverride)
 	signedIn("GET /api/oncall", s.onCall)
+	signedIn("POST /api/schedules/{id}/temporaries", s.createTemporary)
+	signedIn("DELETE /api/schedules/{id}/temporaries/{temporary}", s.deleteTemporary)
+	signedIn("GET /api/schedules/{id}/notices", s.getNotices)
+	signedIn("POST /api/schedules/{id}/notices", s.createNotice)
+	signedIn("DELETE /api/schedules/{id}/notices/{notice}", s.deleteNotice)
+	signedIn("PUT /api/schedules/{id}/slack-group", s.setSlackGroup)
+	signedIn("POST /api/schedules/{id}/subscriptions", s.createSubscription)
+	signedIn("GET /api/me/subscriptions", s.listSubscriptions)
+	signedIn("DELETE /api/me/subscriptions/{id}", s.deleteSubscription)
 	signedIn("POST /api/me/calendar-token", s.createFeedToken)
 	signedIn("DELETE /api/me/calendar-token", s.deleteFeedToken)
 	public("GET /ical/{file}", s.feed)

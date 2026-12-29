@@ -22,6 +22,7 @@ import (
 	"github.com/seriemahq/seriema/internal/config"
 	"github.com/seriemahq/seriema/internal/db"
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/handover"
 	"github.com/seriemahq/seriema/internal/i18n"
 	"github.com/seriemahq/seriema/internal/metrics"
 	"github.com/seriemahq/seriema/internal/settings"
@@ -83,7 +84,20 @@ func run() error {
 			log.Print(m.ListenAndServe())
 		}()
 	}
+	over := &handover.Store{Pool: pool, Directory: dir, Catalog: cat, Group: cfgStore.SlackGroup}
+	go func() {
+		for now := range time.Tick(30 * time.Second) {
+			g, err := cfgStore.General(ctx)
+			if err == nil {
+				err = over.Run(ctx, now, cmp.Or(g.Language, cfg.DefaultLanguage))
+			}
+			if err != nil {
+				log.Printf("handover: %v", err)
+			}
+		}
+	}()
 	handler := api.New(api.Deps{
+		Handover: over,
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
 		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
 		Settings: cfgStore, Services: catalog.NewStore(pool),

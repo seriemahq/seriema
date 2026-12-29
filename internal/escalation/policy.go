@@ -10,7 +10,7 @@ import (
 var ErrInvalid = errors.New("invalid policy")
 
 type Target struct {
-	Kind     string `json:"kind"`               // schedule, user or channel
+	Kind     string `json:"kind"`               // schedule, rotation, user or channel
 	ID       string `json:"id,omitempty"`       // schedule or user
 	Provider string `json:"provider,omitempty"` // channel only
 	Address  string `json:"address,omitempty"`  // channel only
@@ -47,6 +47,9 @@ func Validate(p Policy) error {
 			switch t.Kind {
 			case "schedule", "user":
 				ok = t.ID != ""
+			case "rotation":
+				id, layer, found := strings.Cut(t.ID, "/")
+				ok = found && id != "" && layer != ""
 			case "channel":
 				ok = slices.Contains(addressed, t.Provider) && t.Address != "" ||
 					slices.Contains(fixed, t.Provider) && t.Address == ""

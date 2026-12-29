@@ -2,6 +2,7 @@
 package ical
 
 import (
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -10,6 +11,7 @@ import (
 type Event struct {
 	UID, Summary string
 	Start, End   time.Time
+	Reminders    []int32 // minutes before the start
 }
 
 var escape = strings.NewReplacer(`\`, `\\`, ";", `\;`, ",", `\,`, "\r\n", `\n`, "\n", `\n`, "\r", `\n`)
@@ -43,6 +45,12 @@ func Write(name string, now time.Time, events []Event) string {
 		fold(&b, "DTSTART:"+e.Start.UTC().Format(stamp))
 		fold(&b, "DTEND:"+e.End.UTC().Format(stamp))
 		fold(&b, "SUMMARY:"+escape.Replace(e.Summary))
+		for _, m := range e.Reminders {
+			for _, l := range []string{"BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + escape.Replace(e.Summary),
+				"TRIGGER:-PT" + strconv.Itoa(int(m)) + "M", "END:VALARM"} {
+				fold(&b, l)
+			}
+		}
 		fold(&b, "END:VEVENT")
 	}
 	fold(&b, "END:VCALENDAR")

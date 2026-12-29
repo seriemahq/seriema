@@ -6,6 +6,9 @@ import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { ScheduleForm, type ScheduleInput } from '../components/ScheduleForm'
+import { ScheduleNotices } from '../components/ScheduleNotices'
+import { Subscribe } from '../components/Subscribe'
+import { Temporaries } from '../components/Temporaries'
 import { Select } from '../components/Select'
 import { Timeline } from '../components/Timeline'
 import { MonthGrid, WeekGrid } from '../components/Calendar'
@@ -36,6 +39,7 @@ export function ScheduleDetail({ me }: { me: User }) {
   const [view, setView] = useState<View>(savedView)
   const [anchor, setAnchor] = useState(today)
   const [adding, setAdding] = useState(false)
+  const [subscribing, setSubscribing] = useState(false)
   const [kind, setKind] = useState<Override['kind']>('replace')
   const { from, days } = period(view, anchor, firstDayOf(i18n.language))
   const until = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
@@ -100,6 +104,7 @@ export function ScheduleDetail({ me }: { me: User }) {
         <nav className="tabs" aria-label={schedule.name}>
           <NavLink to={`/schedules/${id}`} end>{t('schedules.calendar')}</NavLink>
           <NavLink to={`/schedules/${id}/overrides`}>{t('overrides.title')}</NavLink>
+          {canManage && <NavLink to={`/schedules/${id}/notices`}>{t('handover.tab')}</NavLink>}
           {canManage && <NavLink to={`/schedules/${id}/layers`}>{t('schedules.layers')}</NavLink>}
         </nav>
       </header>
@@ -112,6 +117,7 @@ export function ScheduleDetail({ me }: { me: User }) {
             <button className="quiet" onClick={() => setAnchor(today())}>{t('schedules.today')}</button>
             <button className="quiet" onClick={() => setAnchor(step(view, anchor, 1))} aria-label={t('schedules.next')}>→</button>
             <h2 className="period">{title}</h2>
+            <button className="quiet" onClick={() => setSubscribing(true)}><Icon name="calendar" />{t('subscribe.button')}</button>
             <div className="segmented" role="group" aria-label={t('schedules.view')}>
               {views.map((v) => (
                 <button key={v} aria-pressed={v === view} onClick={() => pick(v)}>{t(`schedules.view_${v}`)}</button>
@@ -155,6 +161,12 @@ export function ScheduleDetail({ me }: { me: User }) {
           )}
         </>
       )}
+
+      {tab === 'overrides' && (
+        <Temporaries scheduleId={schedule.id} list={schedule.temporaries} members={members} canManage={canManage} onChange={() => void load()} />
+      )}
+      {tab === 'notices' && canManage && <ScheduleNotices scheduleId={schedule.id} />}
+      {subscribing && <Subscribe scheduleId={schedule.id} scheduleName={schedule.name} onClose={() => setSubscribing(false)} />}
 
       {tab === 'layers' && canManage && (
         <div className="settings">

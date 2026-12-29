@@ -105,3 +105,35 @@ test('a heartbeat, maintenance and acknowledging several alerts', async ({ page 
   await page.getByRole('main').getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('link', { name: 'Dois' })).toBeHidden()
 })
+
+test('a schedule takes a temporary period, a notice and a calendar address', async ({ page }) => {
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+  const me = await (await page.request.get('/api/me')).json()
+  const team = await (await page.request.post('/api/teams', { headers: H, data: { name: 'Cobertura' } })).json()
+  await page.request.post(`/api/teams/${team.id}/members`, { headers: H, data: { members: [{ userId: me.id, role: 'manager' }] } })
+  const sc = await (await page.request.post(`/api/teams/${team.id}/schedules`, { headers: H, data: {
+    name: 'Feriados', timezone: 'UTC',
+    layers: [{ participants: [me.id], start: '2020-01-01T09:00', rotation: { kind: 'monthly' } }] } })).json()
+
+  await page.goto(`/schedules/${sc.id}/overrides`)
+  await page.getByRole('button', { name: 'Nova escala temporária' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Início').fill('2030-01-01T00:00')
+  await dialog.getByLabel('Fim').fill('2030-01-03T00:00')
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('region', { name: 'Escalas temporárias' }).getByRole('listitem')).toContainText('Ana')
+
+  await page.goto(`/schedules/${sc.id}/notices`)
+  await page.getByRole('button', { name: 'Adicionar aviso' }).click()
+  await expect(page.getByRole('region', { name: 'Anunciar quem está de plantão' }).getByRole('listitem')).toContainText('A cada troca')
+
+  await page.goto(`/schedules/${sc.id}`)
+  await page.getByRole('button', { name: 'Assinar' }).click()
+  await page.getByRole('button', { name: 'Criar endereço' }).click()
+  const link = await page.getByRole('dialog').locator('code').innerText()
+  expect(await (await page.request.get(link)).text()).toContain('BEGIN:VALARM')
+  await page.goto('/profile')
+  await expect(page.getByRole('main')).toContainText('Feriados')
+})

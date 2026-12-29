@@ -17,3 +17,21 @@ El calendario tiene vistas de semana, dos semanas y mes; el navegador recuerda t
 ## Tu calendario
 
 En tu perfil, genera un enlace de calendario y suscríbete en Google Calendar, Outlook u otra aplicación que lea iCal. Cualquiera con el enlace ve tus guardias; genera otro o revócalo cuando quieras.
+
+## Turnos temporales
+
+En la pestaña Cambios, sustituya las rotaciones por turnos explícitos durante un período, para un feriado o evento.
+
+## Rotación mensual y rotación como paso
+
+Una capa puede cambiar cada mes, el día en que empezó. En un turno con dos o más capas, un paso de escalado puede
+llamar solo a una de ellas.
+
+## Suscripción de calendario
+
+Use **Suscribirse** en un turno para obtener una dirección para su calendario, con recordatorio y, si quiere, los turnos de todos.
+
+## Quién está de guardia, en un canal
+
+La pestaña Avisos del turno anuncia en cada cambio o a una hora fija, y puede mantener un grupo de usuarios de Slack
+igual a quienes están de guardia. El bot necesita el permiso `usergroups:write`.

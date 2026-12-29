@@ -11,6 +11,9 @@ const (
 	Daily  = "daily"
 	Weekly = "weekly"
 	Hourly = "hours"
+	// Monthly hands off on the day of the month the layer started, or on the
+	// last day of shorter months.
+	Monthly = "monthly"
 )
 
 type Rotation struct {
@@ -27,6 +30,7 @@ type Window struct {
 }
 
 type Layer struct {
+	ID           string   `json:"id,omitempty"`
 	Participants []string `json:"participants"`
 	Start        string   `json:"start"` // local "2006-01-02T15:04", the first handoff
 	Rotation     Rotation `json:"rotation"`
@@ -46,9 +50,23 @@ type Override struct {
 	Start, End time.Time
 }
 
+// Temporary replaces the layers with explicit shifts for a period. Overrides
+// still apply on top of it.
+type Temporary struct {
+	Start, End time.Time
+	Shifts     []Assignment
+}
+
+type Assignment struct {
+	UserID string    `json:"userId"`
+	Start  time.Time `json:"start"`
+	End    time.Time `json:"end"`
+}
+
 type Schedule struct {
-	Location *time.Location
-	Layers   []Layer
+	Location    *time.Location
+	Layers      []Layer
+	Temporaries []Temporary
 }
 
 type Shift struct {
@@ -78,6 +96,30 @@ func (r Rotation) step() time.Duration {
 	return time.Duration(r.Hours) * time.Hour
 }
 
+// handoff is when turn n begins, as a wall-clock reading.
+func (r Rotation) handoff(start time.Time, n int) time.Time {
+	if r.Kind != Monthly {
+		return start.Add(time.Duration(n) * r.step())
+	}
+	first := time.Date(start.Year(), start.Month()+time.Month(n), 1, start.Hour(), start.Minute(), 0, 0, time.UTC)
+	last := first.AddDate(0, 1, -1).Day()
+	return first.AddDate(0, 0, min(start.Day(), last)-1)
+}
+
+// turn counts the handoffs from start up to local, which is not before it.
+func (r Rotation) turn(start, local time.Time) int {
+	if r.Kind != Monthly {
+		return int(local.Sub(start) / r.step())
+	}
+	n := (local.Year()-start.Year())*12 + int(local.Month()-start.Month())
+	if local.Before(r.handoff(start, n)) {
+		n--
+	}
+	return n
+}
+
+func (r Rotation) valid() bool { return r.Kind == Monthly || r.step() > 0 }
+
 func (w Window) contains(local time.Time) bool {
 	minute := local.Hour()*60 + local.Minute()
 	today, yesterday := local.Weekday(), (local.Weekday()+6)%7
@@ -90,14 +132,13 @@ func (w Window) contains(local time.Time) bool {
 
 func (l Layer) at(local time.Time) (string, bool) {
 	start, err := ParseStart(l.Start)
-	step := l.Rotation.step()
-	if err != nil || step <= 0 || len(l.Participants) == 0 || local.Before(start) {
+	if err != nil || !l.Rotation.valid() || len(l.Participants) == 0 || local.Before(start) {
 		return "", false
 	}
 	if len(l.Restrictions) > 0 && !slices.ContainsFunc(l.Restrictions, func(w Window) bool { return w.contains(local) }) {
 		return "", false
 	}
-	return l.Participants[int(local.Sub(start)/step)%len(l.Participants)], true
+	return l.Participants[l.Rotation.turn(start, local)%len(l.Participants)], true
 }
 
 // OnCall lists who is on call at t: every layer adds its person, then the
@@ -110,9 +151,18 @@ func (s Schedule) OnCall(overrides []Override, t time.Time) []string {
 		}
 	}
 	local := wall(t, s.Location)
-	for _, l := range s.Layers {
-		if id, ok := l.at(local); ok {
-			add(id)
+	i := slices.IndexFunc(s.Temporaries, func(p Temporary) bool { return !t.Before(p.Start) && t.Before(p.End) })
+	if i < 0 {
+		for _, l := range s.Layers {
+			if id, ok := l.at(local); ok {
+				add(id)
+			}
+		}
+	} else {
+		for _, a := range s.Temporaries[i].Shifts {
+			if !t.Before(a.Start) && t.Before(a.End) {
+				add(a.UserID)
+			}
 		}
 	}
 	for _, o := range overrides {
@@ -157,13 +207,15 @@ func (s Schedule) boundaries(overrides []Override, from, to time.Time) []time.Ti
 	first, last := wall(from, s.Location).Add(-48*time.Hour), wall(to, s.Location).Add(48*time.Hour)
 	for _, l := range s.Layers {
 		start, err := ParseStart(l.Start)
-		step := l.Rotation.step()
-		if err != nil || step <= 0 {
+		if err != nil || !l.Rotation.valid() {
 			continue
 		}
-		n := max(0, first.Sub(start)/step)
-		for t := start.Add(n * step); t.Before(last); t = t.Add(step) {
-			mark(t)
+		n := 0
+		if first.After(start) {
+			n = l.Rotation.turn(start, first)
+		}
+		for ; l.Rotation.handoff(start, n).Before(last); n++ {
+			mark(l.Rotation.handoff(start, n))
 		}
 		for _, w := range l.Restrictions {
 			for d := first.Truncate(24 * time.Hour); d.Before(last); d = d.AddDate(0, 0, 1) {
@@ -180,6 +232,14 @@ func (s Schedule) boundaries(overrides []Override, from, to time.Time) []time.Ti
 		}
 		push(next)
 		t = next
+	}
+	for _, p := range s.Temporaries {
+		push(p.Start)
+		push(p.End)
+		for _, a := range p.Shifts {
+			push(a.Start)
+			push(a.End)
+		}
 	}
 	for _, o := range overrides {
 		push(o.Start)
@@ -221,12 +281,12 @@ func (l Layer) Join(ids []string, now time.Time, loc *time.Location) Layer {
 		}
 	}
 	start, err := ParseStart(l.Start)
-	step, n, local := l.Rotation.step(), len(l.Participants), wall(now, loc)
-	if len(fresh) == 0 || err != nil || step <= 0 || n == 0 || local.Before(start) {
+	n, local := len(l.Participants), wall(now, loc)
+	if len(fresh) == 0 || err != nil || !l.Rotation.valid() || n == 0 || local.Before(start) {
 		l.Participants = append(slices.Clone(l.Participants), fresh...)
 		return l
 	}
-	turn := int(local.Sub(start) / step)
+	turn := l.Rotation.turn(start, local)
 	current := turn % n
 	queue := slices.Concat(l.Participants[current:], l.Participants[:current], fresh)
 	// The turn number stays, so place the queue where that number lands on its head.

@@ -41,10 +41,12 @@ export function useAsync() {
   return { error, run, clear }
 }
 
-export type Rotation = { kind: 'daily' | 'weekly' | 'hours'; hours?: number }
+export type Rotation = { kind: 'daily' | 'weekly' | 'monthly' | 'hours'; hours?: number }
 export type Window = { days: number[]; from: number; to: number }
-export type Layer = { participants: string[]; start: string; rotation: Rotation; restrictions?: Window[] }
-export type Schedule = { id: string; teamId: string; teamName: string; name: string; timezone: string; layers: Layer[] }
+export type Layer = { id?: string; participants: string[]; start: string; rotation: Rotation; restrictions?: Window[] }
+export type Schedule = { id: string; teamId: string; teamName: string; name: string; timezone: string; layers: Layer[]; temporaries: Temporary[]; slackGroup: string }
+export type Assignment = { userId: string; start: string; end: string }
+export type Temporary = { id: string; startsAt: string; endsAt: string; shifts: Assignment[] }
 export type PersonRef = { id: string; name: string }
 export type Override = { id: string; kind: 'add' | 'remove' | 'replace'; userId: string; replacedUserId: string | null; startsAt: string; endsAt: string; createdBy: string | null }
 export type Shift = { start: string; end: string; users: PersonRef[] }
@@ -64,7 +66,7 @@ export type ContactKind = 'email' | 'telegram' | 'slack' | 'sms' | 'voice'
 export type Contact = { id: string; kind: ContactKind; address: string; verified: boolean; stopped: boolean }
 export type NotifyRule = { contactId: string; delayMinutes: number }
 export type NotifySettings = { methods: Contact[]; rules: NotifyRule[]; notifyChanges: boolean }
-export type Target = { kind: 'schedule' | 'user' | 'channel'; id?: string; provider?: string; address?: string }
+export type Target = { kind: 'schedule' | 'rotation' | 'user' | 'channel'; id?: string; provider?: string; address?: string }
 export type Step = { targets: Target[]; waitMinutes: number }
 export type Policy = { id: string; teamId: string; name: string; repeat: number; steps: Step[] }
 export type SentNotice = { userName: string; kind: 'alert' | 'change'; provider: string; status: 'pending' | 'sent' | 'failed' | 'canceled'; error: string; runAt: string; sentAt: string | null }

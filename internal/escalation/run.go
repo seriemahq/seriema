@@ -99,7 +99,7 @@ func (s *Store) send(ctx context.Context, tx pgx.Tx, alertID string, step Step, 
 		switch t.Kind {
 		case "user":
 			users = []string{t.ID}
-		case "schedule":
+		case "schedule", "rotation":
 			var err error
 			if users, err = s.oncall.OnCall(ctx, t.ID, now); err != nil {
 				return 0, err

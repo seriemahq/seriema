@@ -33,12 +33,18 @@ export function PolicyForm({ teamId, policy, onSave, onCancel }: {
   const sort = useSortable<HTMLOListElement>(rows.map((r) => r.key), (keys) => setRows(keys.map((k) => rows.find((r) => r.key === k)!)))
   const patch = (key: string, p: Partial<Row>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...p } : r)))
 
+  // One rotation alone: a layer of a schedule with more than one.
+  const rotations = schedules.flatMap((s) => (s.layers.length < 2 ? [] : s.layers.map((l, i) => ({
+    value: `rotation:${s.id}/${l.id}`, label: t('policy.rotation', { schedule: s.name, n: i + 1 }),
+  }))))
   const label = (x: Target) =>
     x.kind === 'schedule' ? schedules.find((s) => s.id === x.id)?.name ?? '…'
+      : x.kind === 'rotation' ? rotations.find((r) => r.value === `rotation:${x.id}`)?.label ?? '…'
       : x.kind === 'user' ? people.find((p) => p.id === x.id)?.name ?? '…'
         : `${t(`policy.channel_${x.provider}`)}${x.address ? ` ${x.address}` : ''}`
   const options = [
     ...schedules.map((s) => ({ value: `schedule:${s.id}`, label: `${t('policy.schedule')}: ${s.name}` })),
+    ...rotations,
     ...people.map((p) => ({ value: `user:${p.id}`, label: p.name })),
     ...channels.map((c) => (c === 'smtp' || c === 'resend' ? 'email' : c))
       .filter((c, i, all) => all.indexOf(c) === i)

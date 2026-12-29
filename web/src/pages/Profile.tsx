@@ -5,6 +5,7 @@ import { ErrorText, Field } from '../components/Field'
 import { Notifications } from '../components/Notifications'
 import { Select } from '../components/Select'
 import { languages } from '../i18n'
+import { Subscriptions } from '../components/Subscriptions'
 import { themes } from '../theme'
 import { useTheme } from '../useTheme'
 
@@ -71,6 +72,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
       </section>
       <section className="section">
         <h2>{t('calendar.title')}</h2>
+        <Subscriptions />
         <form onSubmit={(e) => {
           e.preventDefault()
           void run(async () => setLink(location.origin + (await api<{ path: string }>('POST', '/me/calendar-token')).path))
