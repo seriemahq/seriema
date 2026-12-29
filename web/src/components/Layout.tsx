@@ -19,6 +19,7 @@ export function Layout({ me, children, onLogout }: { me: User; children: ReactNo
           <NavLink to="/on-call"><Icon name="oncall" />{t('nav.oncall')}</NavLink>
           <NavLink to="/teams"><Icon name="teams" />{t('nav.teams')}</NavLink>
           <NavLink to="/people"><Icon name="people" />{t('nav.people')}</NavLink>
+          {me.role === 'admin' && <NavLink to="/settings"><Icon name="settings" />{t('nav.settings')}</NavLink>}
         </nav>
         <div className="account">
           <NavLink to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')}>

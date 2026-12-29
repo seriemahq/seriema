@@ -49,3 +49,11 @@ export type PersonRef = { id: string; name: string }
 export type Override = { id: string; kind: 'add' | 'remove' | 'replace'; userId: string; replacedUserId: string | null; startsAt: string; endsAt: string; createdBy: string | null }
 export type Shift = { start: string; end: string; users: PersonRef[] }
 export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null }
+
+export type General = { organization: string; publicUrl: string; language: string; timezone: string }
+export type ProviderKind = 'slack' | 'telegram' | 'smtp' | 'webhook'
+export type ProviderConfig = { host?: string; port?: number; tls?: string; user?: string; from?: string; url?: string }
+export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderConfig; hasSecret: boolean; testedAt: string | null; lastError: string }
+
+export type ApiKey = { id: string; name: string; kind: 'alertmanager' | 'grafana' | 'generic'; last4: string; createdAt: string; lastUsedAt: string | null }
+export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[] }

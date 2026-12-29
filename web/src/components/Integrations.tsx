@@ -1,0 +1,140 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, useAsync, type ApiKey, type General, type Service, type Team } from '../api'
+import { snippet, type KeyKind } from '../snippet'
+import { ErrorText, Field } from './Field'
+import { Icon } from './Icon'
+import { Modal } from './Modal'
+import { Select } from './Select'
+
+const kinds: Record<KeyKind, string> = { alertmanager: 'Alertmanager', grafana: 'Grafana', generic: 'Webhook' }
+type Open = { kind: 'service'; service?: Service } | { kind: 'key'; service: Service }
+
+export function Integrations() {
+  const { t, i18n } = useTranslation()
+  const { error, run, clear } = useAsync()
+  const [services, setServices] = useState<Service[]>()
+  const [teams, setTeams] = useState<Team[]>([])
+  const [base, setBase] = useState(location.origin)
+  const [open, setOpen] = useState<Open>()
+  const [created, setCreated] = useState<{ key: string; kind: KeyKind }>()
+  const load = () => run(async () => {
+    setServices(await api<Service[]>('GET', '/services'))
+    setTeams(await api<Team[]>('GET', '/teams'))
+    setBase((await api<General>('GET', '/settings')).publicUrl || location.origin)
+  })
+  useEffect(() => { void load() }, [])
+  if (!services) return <ErrorText code={error} />
+
+  function show(next?: Open) {
+    clear()
+    setCreated(undefined)
+    setOpen(next)
+  }
+  async function change(action: () => Promise<unknown>) {
+    const ok = await run(action)
+    if (ok) await load()
+    return ok
+  }
+  async function saveService(e: FormEvent<HTMLFormElement>, service?: Service) {
+    e.preventDefault()
+    const body = Object.fromEntries(new FormData(e.currentTarget))
+    if (await change(() => service ? api('PATCH', `/services/${service.id}`, body) : api('POST', '/services', body))) show()
+  }
+  async function createKey(e: FormEvent<HTMLFormElement>, service: Service) {
+    e.preventDefault()
+    const body = Object.fromEntries(new FormData(e.currentTarget)) as { name: string; kind: KeyKind }
+    await change(async () => {
+      const res = await api<{ key: string }>('POST', `/services/${service.id}/keys`, body)
+      setCreated({ key: res.key, kind: body.kind })
+    })
+  }
+  function revoke(k: ApiKey) {
+    if (window.confirm(t('keys.confirmRevoke', { name: k.name }))) void change(() => api('DELETE', `/keys/${k.id}`))
+  }
+  function remove(s: Service) {
+    if (window.confirm(t('services.confirmDelete', { name: s.name }))) void change(() => api('DELETE', `/services/${s.id}`))
+  }
+  const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
+
+  return (
+    <>
+      <div className="tools">
+        <button disabled={teams.length === 0} onClick={() => show({ kind: 'service' })}>
+          <Icon name="plus" />{t('services.new')}
+        </button>
+      </div>
+      {!open && <ErrorText code={error} />}
+      {services.length === 0 && <p className="empty">{t('services.empty')}</p>}
+      <div className="services">
+        {services.map((s) => (
+          <article key={s.id} aria-label={s.name}>
+            <header>
+              <div><h2>{s.name}</h2><p className="hint">{s.teamName}</p></div>
+              <div className="actions">
+                <button className="quiet" onClick={() => show({ kind: 'key', service: s })}>{t('keys.new')}</button>
+                <button className="quiet" onClick={() => show({ kind: 'service', service: s })}>{t('services.edit')}</button>
+                <button className="quiet" onClick={() => remove(s)}>{t('services.delete')}</button>
+              </div>
+            </header>
+            <ul>
+              {s.keys.map((k) => (
+                <li key={k.id}>
+                  <strong>{k.name}</strong>
+                  <span className="tag">{kinds[k.kind]}</span>
+                  <code>srm_…{k.last4}</code>
+                  <small>{k.lastUsedAt ? t('keys.lastUsed', { time: day.format(new Date(k.lastUsedAt)) }) : t('keys.neverUsed')}</small>
+                  <button className="quiet" onClick={() => revoke(k)}>{t('keys.revoke')}</button>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      {open?.kind === 'service' && (
+        <Modal title={open.service ? t('services.edit') : t('services.new')} onClose={() => show()}>
+          <form onSubmit={(e) => void saveService(e, open.service)}>
+            <Field label={t('field.name')} name="name" defaultValue={open.service?.name} />
+            <Field label={t('field.description')} name="description" required={false} defaultValue={open.service?.description} />
+            {!open.service && (
+              <Select label={t('oncall.team')} name="teamId" defaultValue={teams[0]?.id}
+                options={teams.map((team) => ({ value: team.id, label: team.name }))} />
+            )}
+            <ErrorText code={error} />
+            <div className="form-actions">
+              <button type="button" className="quiet" onClick={() => show()}>{t('action.cancel')}</button>
+              <button>{t('action.save')}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {open?.kind === 'key' && (
+        <Modal title={t('keys.new')} subtitle={open.service.name} onClose={() => show()}>
+          {created ? (
+            <>
+              <p>{t('keys.copyNow')}</p>
+              <code className="secret" data-testid="new-key">{created.key}</code>
+              <pre className="snippet">{snippet(created.kind, base, created.key)}</pre>
+              <div className="form-actions">
+                <button type="button" className="quiet"
+                  onClick={() => void navigator.clipboard.writeText(snippet(created.kind, base, created.key))}>
+                  {t('keys.copy')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={(e) => void createKey(e, open.service)}>
+              <Field label={t('field.name')} name="name" />
+              <Select label={t('keys.kind')} name="kind" defaultValue="alertmanager"
+                options={Object.entries(kinds).map(([value, label]) => ({ value, label }))} />
+              <ErrorText code={error} />
+              <div className="form-actions"><button>{t('keys.create')}</button></div>
+            </form>
+          )}
+        </Modal>
+      )}
+    </>
+  )
+}

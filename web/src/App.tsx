@@ -8,6 +8,7 @@ import { OnCall } from './pages/OnCall'
 import { People } from './pages/People'
 import { Profile } from './pages/Profile'
 import { ScheduleDetail } from './pages/ScheduleDetail'
+import { Settings } from './pages/Settings'
 import { Setup } from './pages/Setup'
 import { TeamDetail } from './pages/TeamDetail'
 import { Teams } from './pages/Teams'
@@ -43,6 +44,7 @@ export function App() {
           <Route path="/teams/:id/:tab?" element={<TeamDetail me={state.user} />} />
           <Route path="/schedules/:id/:tab?" element={<ScheduleDetail me={state.user} />} />
           <Route path="/people" element={<People me={state.user} />} />
+          <Route path="/settings/:tab?" element={<Settings me={state.user} />} />
           <Route path="/profile" element={<Profile me={state.user} onUser={enter} />} />
           <Route path="*" element={<Navigate to="/on-call" replace />} />
         </Routes>

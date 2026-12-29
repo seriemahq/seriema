@@ -1,0 +1,40 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, useAsync, type General } from '../api'
+import { languages } from '../i18n'
+import { ErrorText, Field } from './Field'
+import { Select } from './Select'
+
+const zones = Intl.supportedValuesOf('timeZone')
+
+export function GeneralSettings() {
+  const { t } = useTranslation()
+  const { error, run } = useAsync()
+  const [general, setGeneral] = useState<General>()
+  const [saved, setSaved] = useState(false)
+  useEffect(() => { void run(async () => setGeneral(await api<General>('GET', '/settings'))) }, [])
+  if (!general) return <ErrorText code={error} />
+
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setSaved(false)
+    const body = Object.fromEntries(new FormData(e.currentTarget))
+    setSaved(await run(() => api('PUT', '/settings', body)))
+  }
+  return (
+    <section className="settings">
+      <form onSubmit={(e) => void save(e)}>
+        <Field label={t('settings.organization')} name="organization" defaultValue={general.organization} />
+        <Field label={t('settings.publicUrl')} hint={t('settings.publicUrlHint')} name="publicUrl" type="url"
+          required={false} defaultValue={general.publicUrl} />
+        <Select label={t('field.language')} name="language" defaultValue={general.language}
+          options={languages.map((l) => ({ value: l.code, label: l.name }))} />
+        <Select label={t('field.timezone')} name="timezone" defaultValue={general.timezone}
+          options={[...new Set(['UTC', general.timezone, ...zones])].map((z) => ({ value: z, label: z }))} />
+        <ErrorText code={error} />
+        {saved && <p role="status">{t('profile.saved')}</p>}
+        <button>{t('action.save')}</button>
+      </form>
+    </section>
+  )
+}

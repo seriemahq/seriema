@@ -1,0 +1,121 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, useAsync, type Provider, type ProviderKind } from '../api'
+import { ErrorText, Field } from './Field'
+import { Modal } from './Modal'
+import { Select } from './Select'
+
+const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', webhook: 'Webhook' }
+type List = { providers: Provider[]; canStoreSecrets: boolean }
+type Open = { provider: Provider; mode: 'edit' | 'test' }
+
+export function Providers() {
+  const { t, i18n } = useTranslation()
+  const { error, run, clear } = useAsync()
+  const [list, setList] = useState<List>()
+  const [open, setOpen] = useState<Open>()
+  const [result, setResult] = useState<{ ok: boolean; error: string }>()
+  const load = () => run(async () => setList(await api<List>('GET', '/providers')))
+  useEffect(() => { void load() }, [])
+  if (!list) return <ErrorText code={error} />
+
+  function show(next?: Open) {
+    clear()
+    setResult(undefined)
+    setOpen(next)
+  }
+  async function save(e: FormEvent<HTMLFormElement>, p: Provider) {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    const text = (k: string) => String(form.get(k) ?? '')
+    const config = p.kind === 'smtp'
+      ? { host: text('host'), port: Number(text('port')), tls: text('tls'), user: text('user'), from: text('from') }
+      : p.kind === 'webhook' ? { url: text('url') } : {}
+    const body = { enabled: form.has('enabled'), config, secret: text('secret') }
+    if (await run(() => api('PUT', `/providers/${p.kind}`, body))) {
+      show()
+      await load()
+    }
+  }
+  async function test(e: FormEvent<HTMLFormElement>, p: Provider) {
+    e.preventDefault()
+    setResult(undefined)
+    const to = String(new FormData(e.currentTarget).get('to') ?? '')
+    await run(async () => setResult(await api<{ ok: boolean; error: string }>('POST', `/providers/${p.kind}/test`, { to })))
+    await load()
+  }
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
+  const state = (p: Provider) => (!p.testedAt && !p.hasSecret && !Object.keys(p.config).length
+    ? 'unconfigured' : p.enabled ? 'on' : 'off')
+
+  return (
+    <>
+      {!list.canStoreSecrets && <p role="alert" className="error notice">{t('error.no_secret_key')}</p>}
+      <div className="providers">
+        {list.providers.map((p) => (
+          <article key={p.kind} aria-label={names[p.kind]}>
+            <header><h2>{names[p.kind]}</h2><span className="tag">{t(`provider.${state(p)}`)}</span></header>
+            <p className="hint">{t(`provider.about_${p.kind}`)}</p>
+            {p.testedAt && <p className={p.lastError ? 'error' : 'hint'}>
+              {p.lastError || t('provider.testOk', { time: when.format(new Date(p.testedAt)) })}</p>}
+            <div className="actions">
+              <button className="quiet" onClick={() => show({ provider: p, mode: 'edit' })}>{t('provider.configure')}</button>
+              {state(p) !== 'unconfigured' && (
+                <button className="quiet" onClick={() => show({ provider: p, mode: 'test' })}>{t('provider.test')}</button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {open?.mode === 'edit' && (
+        <Modal title={names[open.provider.kind]} onClose={() => show()}>
+          <form onSubmit={(e) => void save(e, open.provider)}>
+            {open.provider.kind === 'smtp' && (
+              <>
+                <Field label={t('provider.host')} name="host" defaultValue={open.provider.config.host} />
+                <Field label={t('provider.port')} name="port" type="number" min={1} max={65535}
+                  defaultValue={open.provider.config.port ?? 587} />
+                <Select label={t('provider.tls')} name="tls" defaultValue={open.provider.config.tls ?? 'starttls'}
+                  options={[{ value: 'starttls', label: 'STARTTLS' }, { value: 'tls', label: 'TLS' },
+                    { value: 'none', label: t('provider.noTls') }]} />
+                <Field label={t('provider.user')} name="user" required={false} autoComplete="off"
+                  defaultValue={open.provider.config.user} />
+                <Field label={t('provider.from')} name="from" type="email" defaultValue={open.provider.config.from} />
+              </>
+            )}
+            {open.provider.kind === 'webhook' && (
+              <Field label="URL" name="url" type="url" defaultValue={open.provider.config.url} />
+            )}
+            <Field label={t(`provider.secret_${open.provider.kind}`)} name="secret" type="password" required={false}
+              autoComplete="new-password" hint={open.provider.hasSecret ? t('provider.keepSecret') : undefined} />
+            <label className="pick">
+              <input type="checkbox" name="enabled" defaultChecked={state(open.provider) === 'unconfigured' || open.provider.enabled} />
+              {t('provider.enabled')}
+            </label>
+            <ErrorText code={error} />
+            <div className="form-actions">
+              <button type="button" className="quiet" onClick={() => show()}>{t('action.cancel')}</button>
+              <button>{t('action.save')}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {open?.mode === 'test' && (
+        <Modal title={t('provider.test')} subtitle={names[open.provider.kind]} onClose={() => show()}>
+          <form onSubmit={(e) => void test(e, open.provider)}>
+            {open.provider.kind !== 'webhook' && (
+              <Field label={t(`provider.to_${open.provider.kind}`)} name="to"
+                type={open.provider.kind === 'smtp' ? 'email' : 'text'} />
+            )}
+            <ErrorText code={error} />
+            {result?.ok && <p role="status">{t('provider.sent')}</p>}
+            {result && !result.ok && <p role="alert" className="error">{result.error}</p>}
+            <div className="form-actions"><button>{t('provider.send')}</button></div>
+          </form>
+        </Modal>
+      )}
+    </>
+  )
+}
