@@ -40,3 +40,12 @@ export function useAsync() {
   const clear = () => setError('')
   return { error, run, clear }
 }
+
+export type Rotation = { kind: 'daily' | 'weekly' | 'hours'; hours?: number }
+export type Window = { days: number[]; from: number; to: number }
+export type Layer = { participants: number[]; start: string; rotation: Rotation; restrictions?: Window[] }
+export type Schedule = { id: number; teamId: number; teamName: string; name: string; timezone: string; layers: Layer[] }
+export type PersonRef = { id: number; name: string }
+export type Override = { id: number; kind: 'add' | 'remove' | 'replace'; userId: number; replacedUserId: number | null; startsAt: string; endsAt: string; createdBy: number | null }
+export type Shift = { start: string; end: string; users: PersonRef[] }
+export type OnCallEntry = { teamId: number; teamName: string; scheduleId: number; scheduleName: string; users: PersonRef[]; until: string | null }

@@ -8,6 +8,7 @@ import { Menu } from '../components/Menu'
 import { Modal } from '../components/Modal'
 import { Select } from '../components/Select'
 import { LocalTime, Person } from '../components/Person'
+import { TeamSchedules } from '../components/TeamSchedules'
 import { filterPeople } from '../filter'
 
 type Detail = { team: Team; members: Member[]; canManage: boolean }
@@ -31,7 +32,7 @@ export function TeamDetail({ me }: { me: User }) {
 
   if (!detail) return <ErrorText code={error} />
   const { team, members, canManage } = detail
-  if (tab && (tab !== 'settings' || !canManage)) return <Navigate to={`/teams/${id}`} replace />
+  if (tab && tab !== 'schedules' && (tab !== 'settings' || !canManage)) return <Navigate to={`/teams/${id}`} replace />
 
   const byId = new Map(users.map((u) => [u.id, u]))
   const candidates = users.filter((u) => u.active && !members.some((m) => m.userId === u.id))
@@ -79,6 +80,7 @@ export function TeamDetail({ me }: { me: User }) {
           <NavLink to={`/teams/${id}`} end onClick={() => setSaved(false)}>
             <Icon name="people" />{t('teams.members')}<span className="badge">{members.length}</span>
           </NavLink>
+          <NavLink to={`/teams/${id}/schedules`}><Icon name="calendar" />{t('schedules.title')}</NavLink>
           {canManage && <NavLink to={`/teams/${id}/settings`}><Icon name="settings" />{t('teams.settings')}</NavLink>}
         </nav>
       </header>
@@ -131,6 +133,11 @@ export function TeamDetail({ me }: { me: User }) {
             {shown.length === 0 && <p className="empty">{t(members.length ? 'people.noMatch' : 'teams.noMembers')}</p>}
           </div>
         </>
+      )}
+
+      {tab === 'schedules' && (
+        <TeamSchedules teamId={team.id} canManage={canManage} timezone={me.timezone}
+          members={members.filter((m) => byId.get(m.userId)?.active).map((m) => ({ id: m.userId, name: m.name }))} />
       )}
 
       {tab === 'settings' && (

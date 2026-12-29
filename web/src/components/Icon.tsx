@@ -8,6 +8,8 @@ const paths = {
   chevron: 'm7 9.5 5 5 5-5',
   check: 'm5 12.5 4.5 4.5L19 7.5',
   close: 'M6 6l12 12M18 6 6 18',
+  calendar: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
+  oncall: 'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4',
   logout: 'M9 4H5v16h4M15 8l4 4-4 4M19 12H9',
 }
 
