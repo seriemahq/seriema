@@ -662,7 +662,8 @@ func Send(ctx context.Context, kind string, c Config, secret string, m Message) 
 	case "smtp":
 		err = sendSMTP(ctx, c, secret, m)
 	}
-	if err != nil && secret != "" {
+	// Short strings are not masked: replacing them would garble the message.
+	if err != nil && len(secret) >= 8 {
 		return errors.New(strings.ReplaceAll(err.Error(), secret, "***"))
 	}
 	return err
