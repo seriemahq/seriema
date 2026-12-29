@@ -73,6 +73,9 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/schedules/{id}/overrides", s.createOverride)
 	signedIn("DELETE /api/overrides/{id}", s.deleteOverride)
 	signedIn("GET /api/oncall", s.onCall)
+	signedIn("POST /api/me/calendar-token", s.createFeedToken)
+	signedIn("DELETE /api/me/calendar-token", s.deleteFeedToken)
+	public("GET /ical/{file}", s.feed)
 	public("/api/", func(http.ResponseWriter, *http.Request) error { return errNotFound })
 
 	return csrf(mux)

@@ -47,6 +47,7 @@ func run() error {
 	})
 	root := http.NewServeMux()
 	root.Handle("/api/", handler)
+	root.Handle("/ical/", handler)
 	root.Handle("/healthz", handler)
 	root.Handle("/", web.Handler(web.Dist()))
 	srv := &http.Server{Addr: cfg.Addr, Handler: root, ReadHeaderTimeout: 10 * time.Second}

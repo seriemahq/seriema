@@ -1,1 +1,5 @@
-{ "app.name": "Seriema" }
+{
+  "app.name": "Seriema",
+  "ical.name": "Guardias Seriema",
+  "ical.summary": "Guardia: {schedule}"
+}

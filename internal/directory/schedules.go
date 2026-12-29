@@ -174,3 +174,14 @@ func (st *Store) ActiveMembers(ctx context.Context, teamID int64) (map[int64]str
 	_, err = pgx.ForEachRow(rows, []any{&id, &name}, func() error { out[id] = name; return nil })
 	return out, err
 }
+
+// SetFeedToken stores the hash of a person's calendar token; nil revokes it.
+func (st *Store) SetFeedToken(ctx context.Context, userID int64, hash []byte) error {
+	_, err := st.pool.Exec(ctx, "UPDATE users SET ical_token_hash = $2 WHERE id = $1", userID, hash)
+	return err
+}
+
+func (st *Store) UserByFeedToken(ctx context.Context, hash []byte) (User, error) {
+	return scanUser(st.pool.QueryRow(ctx,
+		"SELECT "+userColumns+" FROM users WHERE ical_token_hash = $1 AND active", hash))
+}
