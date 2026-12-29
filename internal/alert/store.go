@@ -1,0 +1,166 @@
+// Package alert keeps the lifecycle of alerts and their timeline.
+package alert
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/ingest"
+)
+
+type Alert struct {
+	ID          string            `json:"id"`
+	ServiceID   string            `json:"serviceId"`
+	ServiceName string            `json:"serviceName"`
+	TeamID      string            `json:"teamId"`
+	TeamName    string            `json:"teamName"`
+	Title       string            `json:"title"`
+	Details     string            `json:"details"`
+	SourceURL   string            `json:"sourceUrl"`
+	Status      string            `json:"status"`
+	Priority    int               `json:"priority"`
+	Count       int               `json:"count"`
+	Labels      map[string]string `json:"labels"`
+	Annotations map[string]string `json:"annotations"`
+	CreatedAt   time.Time         `json:"createdAt"`
+	UpdatedAt   time.Time         `json:"updatedAt"`
+}
+
+type Event struct {
+	Kind      string    `json:"kind"`
+	ActorName string    `json:"actorName"`
+	At        time.Time `json:"at"`
+}
+
+type Store struct{ pool *pgxpool.Pool }
+
+func NewStore(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
+
+func event(ctx context.Context, tx pgx.Tx, alertID, kind string, actorID any) error {
+	_, err := tx.Exec(ctx, "INSERT INTO alert_events (alert_id, kind, actor_id) VALUES ($1,$2,$3)", alertID, kind, actorID)
+	return err
+}
+
+// Receive applies one request from a monitoring tool, all or nothing.
+func (s *Store) Receive(ctx context.Context, serviceID string, batch []ingest.Alert) error {
+	// A fixed lock order keeps two batches from deadlocking.
+	batch = slices.Clone(batch)
+	slices.SortStableFunc(batch, func(a, b ingest.Alert) int { return strings.Compare(a.DedupKey, b.DedupKey) })
+	return directory.Translate(pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		for _, a := range batch {
+			if err := receive(ctx, tx, serviceID, a); err != nil {
+				return err
+			}
+		}
+		return nil
+	}))
+}
+
+func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) error {
+	var id string
+	if a.Resolved {
+		err := tx.QueryRow(ctx, `UPDATE alerts SET status = 'closed', updated_at = now()
+			WHERE service_id = $1 AND dedup_key = $2 AND status <> 'closed' RETURNING id`,
+			serviceID, a.DedupKey).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		return event(ctx, tx, id, "resolved", nil)
+	}
+	if a.Labels == nil {
+		a.Labels = map[string]string{}
+	}
+	if a.Annotations == nil {
+		a.Annotations = map[string]string{}
+	}
+	var created bool
+	// xmax is zero only on a row this statement inserted.
+	err := tx.QueryRow(ctx, `INSERT INTO alerts
+		(service_id, dedup_key, title, details, labels, annotations, source_url, priority)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+		ON CONFLICT (service_id, dedup_key) WHERE status <> 'closed' DO UPDATE SET
+			title = excluded.title, details = excluded.details, labels = excluded.labels,
+			annotations = excluded.annotations, source_url = excluded.source_url,
+			priority = excluded.priority, count = alerts.count + 1, updated_at = now()
+		RETURNING id, (xmax = 0)`,
+		serviceID, a.DedupKey, a.Title, a.Details, a.Labels, a.Annotations, a.SourceURL, a.Priority).Scan(&id, &created)
+	if err != nil || !created {
+		return err
+	}
+	return event(ctx, tx, id, "opened", nil)
+}
+
+const selectAlerts = `SELECT a.id, a.service_id, s.name, s.team_id, t.name, a.title, a.details, a.source_url,
+	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at
+	FROM alerts a JOIN services s ON s.id = a.service_id JOIN teams t ON t.id = s.team_id`
+
+func scan(row pgx.CollectableRow) (Alert, error) {
+	var a Alert
+	return a, row.Scan(&a.ID, &a.ServiceID, &a.ServiceName, &a.TeamID, &a.TeamName, &a.Title, &a.Details,
+		&a.SourceURL, &a.Status, &a.Priority, &a.Count, &a.Labels, &a.Annotations, &a.CreatedAt, &a.UpdatedAt)
+}
+
+// List returns the newest 200. An empty status means not closed.
+func (s *Store) List(ctx context.Context, status, serviceID string) ([]Alert, error) {
+	rows, err := s.pool.Query(ctx, selectAlerts+`
+		WHERE (($1 = '' AND a.status <> 'closed') OR a.status = $1)
+		AND ($2 = '' OR a.service_id::text = $2)
+		ORDER BY a.created_at DESC LIMIT 200`, status, serviceID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, scan)
+}
+
+func (s *Store) Get(ctx context.Context, id string) (Alert, []Event, error) {
+	rows, err := s.pool.Query(ctx, selectAlerts+" WHERE a.id = $1", id)
+	if err != nil {
+		return Alert{}, nil, err
+	}
+	a, err := pgx.CollectExactlyOneRow(rows, scan)
+	if err != nil {
+		return Alert{}, nil, directory.Translate(err)
+	}
+	rows, err = s.pool.Query(ctx, `SELECT e.kind, coalesce(u.name, ''), e.created_at
+		FROM alert_events e LEFT JOIN users u ON u.id = e.actor_id WHERE e.alert_id = $1 ORDER BY e.id`, id)
+	if err != nil {
+		return Alert{}, nil, err
+	}
+	events, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Event, error) {
+		var e Event
+		return e, row.Scan(&e.Kind, &e.ActorName, &e.At)
+	})
+	return a, events, err
+}
+
+// Move acknowledges an open alert or closes one that is not closed.
+func (s *Store) Move(ctx context.Context, actorID, id, to string) error {
+	from := []string{"open"}
+	if to == "closed" {
+		from = []string{"open", "acked"}
+	}
+	return directory.Translate(pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, "UPDATE alerts SET status = $2, updated_at = now() WHERE id = $1 AND status = ANY($3)",
+			id, to, from)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return directory.ErrConflict
+		}
+		if err := event(ctx, tx, id, to, actorID); err != nil {
+			return err
+		}
+		return directory.Audit(ctx, tx, actorID, to, "alert", id)
+	}))
+}

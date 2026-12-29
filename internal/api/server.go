@@ -3,7 +3,9 @@ package api
 
 import (
 	"net/http"
+	"strings"
 
+	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/catalog"
 	"github.com/seriemahq/seriema/internal/directory"
@@ -22,6 +24,8 @@ type Deps struct {
 	SecureCookies   bool
 	Settings        *settings.Store
 	Services        *catalog.Store
+	Alerts          *alert.Store
+	IngestLimiter   *auth.Limiter
 }
 
 type server struct{ Deps }
@@ -72,6 +76,11 @@ func New(d Deps) http.Handler {
 	signedIn("DELETE /api/services/{id}", adminOnly(s.deleteService))
 	signedIn("POST /api/services/{id}/keys", adminOnly(s.createKey))
 	signedIn("DELETE /api/keys/{id}", adminOnly(s.revokeKey))
+	public("POST /api/ingest/{kind}", s.receive)
+	signedIn("GET /api/alerts", s.listAlerts)
+	signedIn("GET /api/alerts/{id}", s.getAlert)
+	signedIn("POST /api/alerts/{id}/ack", s.moveAlert("acked"))
+	signedIn("POST /api/alerts/{id}/close", s.moveAlert("closed"))
 	signedIn("GET /api/teams", s.listTeams)
 	signedIn("POST /api/teams", adminOnly(s.createTeam))
 	signedIn("GET /api/teams/{id}", s.getTeam)
@@ -101,7 +110,8 @@ func New(d Deps) http.Handler {
 // cannot send without a CORS preflight that this server never approves.
 func csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		safe := r.Method == http.MethodGet || r.Method == http.MethodHead
+		safe := r.Method == http.MethodGet || r.Method == http.MethodHead ||
+			strings.HasPrefix(r.URL.Path, "/api/ingest/")
 		if !safe && r.Header.Get("X-Requested-With") != "seriema" {
 			writeError(w, errForbidden)
 			return

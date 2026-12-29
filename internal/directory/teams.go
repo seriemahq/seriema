@@ -182,3 +182,10 @@ func (s *Store) IsManager(ctx context.Context, teamID, userID string) (bool, err
 		WHERE team_id = $1 AND user_id = $2 AND role = 'manager')`, teamID, userID).Scan(&ok)
 	return ok, err
 }
+
+func (s *Store) IsMember(ctx context.Context, teamID, userID string) (bool, error) {
+	var ok bool
+	err := s.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM team_members WHERE team_id = $1 AND user_id = $2)",
+		teamID, userID).Scan(&ok)
+	return ok, err
+}

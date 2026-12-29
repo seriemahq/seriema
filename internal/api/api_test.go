@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/seriemahq/seriema/internal/alert"
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/catalog"
 	"github.com/seriemahq/seriema/internal/dbtest"
@@ -36,6 +37,7 @@ func newClient(t *testing.T) *client {
 	}
 	srv := httptest.NewServer(New(Deps{
 		Settings: cfgStore, Services: catalog.NewStore(pool),
+		Alerts: alert.NewStore(pool), IngestLimiter: auth.NewLimiter(1000, time.Minute),
 		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
 		Limiter: auth.NewLimiter(5, time.Minute), Catalog: cat, DefaultLanguage: "en",
 	}))

@@ -30,6 +30,7 @@ var (
 	errSecretRequired = apiError{400, "secret_required"}
 	errHasOpenAlerts  = apiError{409, "has_open_alerts"}
 	errLastAdmin      = apiError{409, "last_admin"}
+	errTooLarge       = apiError{413, "too_large"}
 	errTooMany        = apiError{429, "too_many_requests"}
 )
 
