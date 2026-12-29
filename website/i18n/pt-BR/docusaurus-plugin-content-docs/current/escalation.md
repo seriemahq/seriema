@@ -1,0 +1,43 @@
+---
+title: Escalonamento e avisos
+---
+
+# Escalonamento e avisos
+
+Um alerta avisa quem está de plantão e sobe de nível até alguém reconhecer.
+
+:::warning
+Ainda não há ligação nem SMS. Um alerta de madrugada pode não acordar ninguém.
+:::
+
+## Antes de começar
+
+1. Em **Configurações > Providers**, ligue pelo menos um provider e envie um teste. Quem não tem regras
+   é avisado no e-mail da conta, o que exige SMTP ou Resend.
+2. Em **Configurações > Geral**, preencha a **URL pública**. Sem ela, as mensagens vão sem link.
+
+## Criar uma política
+
+Abra o time e vá em **Políticas > Nova política**. Uma política é uma lista de passos. Cada passo diz
+quem avisar (uma escala, uma pessoa ou um canal) e quantos minutos esperar até o próximo. A política
+pode recomeçar até 9 vezes.
+
+Depois, em **Configurações > Integrações**, escolha a política de cada serviço. Um serviço sem política
+não avisa ninguém.
+
+## Como cada pessoa é avisada
+
+No **Perfil**, adicione contatos (e-mail, Telegram ou Slack), verifique cada um com o código recebido e
+crie regras como "Telegram na hora, e-mail após 5 minutos".
+
+## Reconhecer, fechar, escalar
+
+Use o link da mensagem ou a tela do alerta. Reconhecer ou fechar para o escalonamento e cancela o que
+ainda não foi enviado. O link vale por 24 horas, sem login, então não o encaminhe.
+**Escalar agora** antecipa o próximo passo. **Novo alerta** abre um manualmente, bom para testar uma
+política.
+
+## Quando um envio falha
+
+Há nova tentativa após 30 segundos, 2, 10 e 30 minutos. A tela do alerta mostra quem foi avisado e o que
+falhou. O `/healthz` falha quando há mensagem esperando há mais de 5 minutos.

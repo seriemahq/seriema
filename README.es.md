@@ -14,7 +14,7 @@ Abre http://localhost:8080 y crea el primer administrador antes de exponer el se
 
 ## Estado
 
-Desarrollo inicial. Personas, equipos, turnos con rotación y cambios puntuales, la vista de guardia el calendario iCal personal, la configuración de proveedores y la recepción de alertas de Alertmanager y Grafana ya funcionan. **Todavía no avisa a nadie.** Las primeras versiones con alertas no tendrán llamadas, SMS ni notificaciones push, así que una alerta de madrugada puede no despertar a nadie.
+Desarrollo inicial. Ya funcionan: personas, equipos, turnos con rotaciones y cambios, la vista de guardia, calendarios iCal personales, recepción de alertas de Alertmanager y Grafana, políticas de escalado y avisos por los proveedores configurados. **Todavía no hay llamadas, SMS ni notificaciones push, así que una alerta de madrugada puede no despertar a nadie.**
 
 Documentación: [primeros pasos](website/i18n/es/docusaurus-plugin-content-docs/current/getting-started.md). Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md).
 

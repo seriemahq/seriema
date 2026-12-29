@@ -1,0 +1,43 @@
+---
+title: Escalation and notifications
+---
+
+# Escalation and notifications
+
+An alert notifies whoever is on call and climbs a level until someone acknowledges it.
+
+:::warning
+There are no phone calls or SMS yet. An alert at night may not wake anyone.
+:::
+
+## Before you start
+
+1. In **Settings > Providers**, turn on at least one provider and send a test. People without rules are
+   notified at their account e-mail, which needs SMTP or Resend.
+2. In **Settings > General**, fill in the **public URL**. Without it, messages carry no link.
+
+## Create a policy
+
+Open the team, then **Policies > New policy**. A policy is a list of steps. Each step says who to notify
+(a schedule, a person or a channel) and how many minutes to wait before the next one. The policy can
+start over up to 9 times.
+
+Then, in **Settings > Integrations**, choose the policy of each service. A service without a policy
+notifies nobody.
+
+## How each person is notified
+
+In **Profile**, add contacts (e-mail, Telegram or Slack), verify each one with the code you receive and
+add rules such as "Telegram at once, e-mail after 5 minutes".
+
+## Acknowledge, close, escalate
+
+Use the link in the message or the alert page. Acknowledging or closing stops the escalation and cancels
+what was not sent yet. The link works for 24 hours, without signing in, so do not forward it.
+**Escalate now** brings the next step forward. **New alert** opens one by hand, which is a good way to
+test a policy.
+
+## When a message fails
+
+It is retried after 30 seconds, 2, 10 and 30 minutes. The alert page shows who was notified and what
+failed. `/healthz` fails when a message has been waiting for more than 5 minutes.
