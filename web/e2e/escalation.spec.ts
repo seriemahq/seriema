@@ -154,3 +154,23 @@ test('a service takes labels, becomes a favorite and is found by label', async (
   await page.getByRole('searchbox', { name: 'Buscar por nome ou label' }).fill('camada=critica')
   await expect(page.getByRole('article')).toHaveCount(1)
 })
+
+test('access, message log, sessions and the export are there', async ({ page }) => {
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+
+  await page.goto('/settings/access')
+  await expect(page.getByRole('switch', { name: 'Entrar com e-mail e senha' })).toBeDisabled()
+  await expect(page.getByRole('region', { name: 'GitHub' })).toContainText('/api/auth/github/callback')
+
+  await page.goto('/settings/messages')
+  await expect(page.getByRole('searchbox', { name: 'Buscar pessoa, endereço ou alerta' })).toBeVisible()
+
+  await page.goto('/profile')
+  await expect(page.getByRole('region', { name: 'Sessões ativas' })).toContainText('Esta sessão')
+
+  await page.goto('/overview')
+  await expect(page.getByRole('link', { name: 'Baixar em CSV' })).toBeVisible()
+  const csv = await page.request.get('/api/report.csv?days=30')
+  expect(await csv.text()).toContain('id,service,team,title')
+})

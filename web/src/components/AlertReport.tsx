@@ -40,6 +40,8 @@ export function AlertReport() {
             <div><dt>{t('overview.acked')}</dt><dd>{report.acked}</dd></div>
             <div><dt>{t('overview.created')}</dt><dd>{report.created}</dd></div>
             <div><dt>{t('overview.ackTime')}</dt><dd>{report.ackSeconds === null ? '—' : duration(report.ackSeconds)}</dd></div>
+            <div><dt>{t('overview.closeTime')}</dt><dd>{report.closeSeconds === null ? '—' : duration(report.closeSeconds)}</dd></div>
+            <div><dt>{t('overview.escalated')}</dt><dd>{report.escalated}</dd></div>
           </dl>
           <figure className="perday">
             <figcaption>
@@ -58,16 +60,21 @@ export function AlertReport() {
           {report.services.length > 0 && (
             <div className="table-panel">
               <table>
-                <thead><tr><th>{t('overview.service')}</th><th>{t('overview.team')}</th><th>{t('overview.created')}</th><th>{t('overview.open')}</th></tr></thead>
+                <thead><tr><th>{t('overview.service')}</th><th>{t('overview.team')}</th><th>{t('overview.created')}</th><th>{t('overview.open')}</th><th>{t('overview.ackTime')}</th><th>{t('overview.closeTime')}</th><th>{t('overview.escalated')}</th></tr></thead>
                 <tbody>
                   {report.services.map((s) => (
-                    <tr key={`${s.team}/${s.name}`}><td>{s.name}</td><td>{s.team}</td><td>{s.count}</td><td>{s.open}</td></tr>
+                    <tr key={`${s.team}/${s.name}`}><td>{s.name}</td><td>{s.team}</td><td>{s.count}</td><td>{s.open}</td>
+                      <td>{s.ackSeconds === null ? '—' : duration(s.ackSeconds)}</td>
+                      <td>{s.closeSeconds === null ? '—' : duration(s.closeSeconds)}</td><td>{s.escalated}</td></tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <p><Link to="/alerts">{t('overview.allAlerts')}</Link></p>
+          <p className="report-links">
+            <Link to="/alerts">{t('overview.allAlerts')}</Link>
+            <a href={`/api/report.csv?days=${days}`} download>{t('overview.export')}</a>
+          </p>
         </>
       )}
     </section>

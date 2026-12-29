@@ -14,9 +14,9 @@ Abra http://localhost:8080 e crie o primeiro administrador antes de expor o serv
 
 ## Situação
 
-Em desenvolvimento inicial. Já funcionam: pessoas, times, escalas com rodízios e trocas, a tela de plantão, calendários iCal pessoais, recebimento de alertas do Alertmanager e do Grafana, políticas de escalonamento e avisos pelos providers configurados. **SMS e ligação funcionam pelo Twilio; ligue-os, ou um alerta de madrugada pode não acordar ninguém. Ainda não há notificação push.**
+Primeira release, 0.1.0. Times, escalas, escalonamento, alertas do Alertmanager, Grafana e webhook genérico, heartbeats, avisos por e-mail, chat, SMS e ligação, login com OpenID Connect ou GitHub e relatórios. **Ainda não há notificação push nem recebimento de alerta por e-mail.** O projeto não passou por uma revisão de segurança independente.
 
-Documentação: [primeiros passos](website/i18n/pt-BR/docusaurus-plugin-content-docs/current/getting-started.md). Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md).
+Documentação: [primeiros passos](website/i18n/pt-BR/docusaurus-plugin-content-docs/current/getting-started.md), [acesso e administração](website/i18n/pt-BR/docusaurus-plugin-content-docs/current/access.md). Mudanças: [CHANGELOG.md](CHANGELOG.md). Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 

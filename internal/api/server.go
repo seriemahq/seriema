@@ -45,6 +45,7 @@ type Deps struct {
 	Actions         *chat.Actions
 	Handover        *handover.Store
 	Organize        *organize.Store
+	Version         string
 	Pool            limits.Querier // for limits checked at the edge
 }
 
@@ -95,6 +96,15 @@ func New(d Deps) http.Handler {
 	signedIn("POST /api/alerts/bulk", s.bulk)
 	signedIn("PUT /api/alerts/{id}/noise", s.noise)
 	public("GET /api/status", s.status)
+	public("GET /api/auth/{kind}/start", s.startSSO)
+	public("GET /api/auth/{kind}/callback", s.finishSSO)
+	signedIn("GET /api/logins", adminOnly(s.getLogins))
+	signedIn("PUT /api/logins/{kind}", adminOnly(s.saveLogin))
+	signedIn("PUT /api/password-login", adminOnly(s.setPasswordLogin))
+	signedIn("GET /api/me/sessions", s.listSessions)
+	signedIn("DELETE /api/me/sessions/{id}", s.revokeSession)
+	signedIn("GET /api/messages", adminOnly(s.messages))
+	signedIn("GET /api/report.csv", s.reportCSV)
 	public("POST /api/setup", s.setup)
 	public("POST /api/login", s.login)
 	public("POST /api/logout", s.logout)
@@ -209,7 +219,7 @@ func (s *server) currentUser(r *http.Request) (directory.User, error) {
 }
 
 func (s *server) signIn(w http.ResponseWriter, r *http.Request, userID string) error {
-	token, err := s.Sessions.Create(r.Context(), userID)
+	token, err := s.Sessions.Create(r.Context(), userID, clientOf(r))
 	if err != nil {
 		return err
 	}

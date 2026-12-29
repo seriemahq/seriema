@@ -30,8 +30,11 @@ import (
 	"github.com/seriemahq/seriema/web"
 )
 
+// version is set when a release is built.
+var version = "dev"
+
 func main() {
-	if err := run(); err != nil {
+	if err := command(os.Args[1:]); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -98,7 +101,7 @@ func run() error {
 		}
 	}()
 	handler := api.New(api.Deps{
-		Handover: over, Organize: organize.NewStore(pool), Pool: pool,
+		Version: version, Handover: over, Organize: organize.NewStore(pool), Pool: pool,
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
 		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
 		Settings: cfgStore, Services: catalog.NewStore(pool),

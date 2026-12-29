@@ -85,7 +85,23 @@ func (s *server) status(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"needsSetup": n == 0, "defaultLanguage": lang})
+	passwords, err := s.Settings.PasswordLogin(r.Context())
+	if err != nil {
+		return err
+	}
+	providers, err := s.Settings.Logins(r.Context())
+	if err != nil {
+		return err
+	}
+	// Only what the sign-in screen needs: this answer is public.
+	ways := []map[string]string{}
+	for _, p := range providers {
+		if p.Enabled {
+			ways = append(ways, map[string]string{"kind": p.Kind, "name": p.Name})
+		}
+	}
+	writeJSON(w, 200, map[string]any{"needsSetup": n == 0, "defaultLanguage": lang, "passwordLogin": passwords,
+		"sso": ways, "version": s.Version})
 	return nil
 }
 
@@ -120,6 +136,11 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) error {
 	}
 	if !s.Limiter.Allow(ip + "|" + strings.ToLower(in.Email)) {
 		return errTooMany
+	}
+	if on, err := s.Settings.PasswordLogin(r.Context()); err != nil {
+		return err
+	} else if !on {
+		return errPasswordOff
 	}
 	id, hash, active, err := s.Store.Credentials(r.Context(), in.Email)
 	if err != nil && err != directory.ErrNotFound {

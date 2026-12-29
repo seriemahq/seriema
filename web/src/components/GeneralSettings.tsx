@@ -12,7 +12,13 @@ export function GeneralSettings() {
   const { error, run } = useAsync()
   const [general, setGeneral] = useState<General>()
   const [saved, setSaved] = useState(false)
-  useEffect(() => { void run(async () => setGeneral(await api<General>('GET', '/settings'))) }, [])
+  const [version, setVersion] = useState('')
+  useEffect(() => {
+    void run(async () => {
+      setGeneral(await api<General>('GET', '/settings'))
+      setVersion((await api<{ version: string }>('GET', '/status')).version)
+    })
+  }, [])
   if (!general) return <ErrorText code={error} />
 
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -47,6 +53,7 @@ export function GeneralSettings() {
             <Field key={k} label={t(`limits.${k}`)} name={`limit.${k}`} type="number" min={1} max={100000} defaultValue={v} />
           ))}
         </details>
+        <p className="hint">{t('settings.version', { version })}</p>
         <ErrorText code={error} />
         {saved && <p role="status">{t('profile.saved')}</p>}
         <button>{t('action.save')}</button>

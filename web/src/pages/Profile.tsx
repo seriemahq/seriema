@@ -5,6 +5,7 @@ import { ErrorText, Field } from '../components/Field'
 import { Notifications } from '../components/Notifications'
 import { Select } from '../components/Select'
 import { languages } from '../i18n'
+import { Sessions } from '../components/Sessions'
 import { Subscriptions } from '../components/Subscriptions'
 import { themes } from '../theme'
 import { useTheme } from '../useTheme'
@@ -88,6 +89,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
           </div>
         </form>
       </section>
+      <Sessions />
     </>
   )
 }

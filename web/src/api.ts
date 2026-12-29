@@ -53,8 +53,8 @@ export type Shift = { start: string; end: string; users: PersonRef[] }
 export type OnCallEntry = { teamId: string; teamName: string; scheduleId: string; scheduleName: string; users: PersonRef[]; until: string | null; unreachable: string[] }
 
 export type Report = {
-  open: number; acked: number; created: number; ackSeconds: number | null
-  days: { date: string; count: number }[]; services: { name: string; team: string; count: number; open: number }[]
+  open: number; acked: number; created: number; ackSeconds: number | null; closeSeconds: number | null; escalated: number
+  days: { date: string; count: number }[]; services: { name: string; team: string; count: number; open: number; ackSeconds: number | null; closeSeconds: number | null; escalated: number }[]
 }
 
 export type General = { organization: string; publicUrl: string; language: string; timezone: string; emailProvider: string; autoCloseDays: number; cleanupDays: number; requiredLabels: string; limits: Record<string, number> }

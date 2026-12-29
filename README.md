@@ -14,9 +14,12 @@ Open http://localhost:8080 and create the first administrator before exposing th
 
 ## Status
 
-Early development. People, teams, schedules with rotations and overrides, the on-call view, personal iCal feeds, alert intake from Alertmanager and Grafana, escalation policies and notifications through the configured providers work today. **SMS and phone calls work through Twilio; turn them on, or an alert at night may not wake anyone. There are no push notifications yet.**
+First release, 0.1.0. Teams, schedules, escalation, alerts from Alertmanager, Grafana and a generic webhook,
+heartbeats, notifications by e-mail, chat, SMS and phone call, sign-in with OpenID Connect or GitHub, and reports.
+**There are no push notifications, and no alert intake by e-mail yet.** It has not had an independent security review.
 
-Documentation: [getting started](website/docs/getting-started.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+Documentation: [getting started](website/docs/getting-started.md), [access and administration](website/docs/access.md).
+Changes: [CHANGELOG.md](CHANGELOG.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

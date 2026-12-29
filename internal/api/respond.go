@@ -32,6 +32,7 @@ var (
 	errNotFound       = apiError{404, "not_found"}
 	errConflict       = apiError{409, "conflict"}
 	errNoSecretKey    = apiError{409, "no_secret_key"}
+	errPasswordOff    = apiError{403, "password_disabled"}
 	errSecretRequired = apiError{400, "secret_required"}
 	errHasOpenAlerts  = apiError{409, "has_open_alerts"}
 	errLastAdmin      = apiError{409, "last_admin"}
