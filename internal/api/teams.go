@@ -128,6 +128,32 @@ func (s *server) memberPath(r *http.Request) (team, user string, err error) {
 	return
 }
 
+func validTeamRole(role string) bool { return role == "manager" || role == "member" }
+
+func (s *server) addMembers(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	team, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	var in struct{ Members []directory.Member }
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if len(in.Members) == 0 || len(in.Members) > 500 {
+		return errInvalid
+	}
+	for _, m := range in.Members {
+		if !uuidPattern.MatchString(m.UserID) || !validTeamRole(m.Role) {
+			return errInvalid
+		}
+	}
+	if err := s.Store.SetMembers(r.Context(), me.ID, team, in.Members); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}
+
 func (s *server) setMember(w http.ResponseWriter, r *http.Request, me directory.User) error {
 	team, user, err := s.memberPath(r)
 	if err != nil {
@@ -137,7 +163,7 @@ func (s *server) setMember(w http.ResponseWriter, r *http.Request, me directory.
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	if in.Role != "manager" && in.Role != "member" {
+	if !validTeamRole(in.Role) {
 		return errInvalid
 	}
 	if err := s.Store.SetMember(r.Context(), me.ID, team, user, in.Role); err != nil {

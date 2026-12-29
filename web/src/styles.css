@@ -289,3 +289,19 @@ button.day-toggle[aria-pressed="true"] { background: var(--accent); color: #fff;
   .chip time { display: none; }
   .zone { padding-inline: 1rem; }
 }
+
+dialog:has(.picker) { width: min(48rem, calc(100vw - 2rem)); }
+.dialog-body .search { width: 100%; }
+.picker { border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.picker ul { list-style: none; margin: 0; padding: 0; height: clamp(12rem, 52vh, 34rem); overflow-y: auto; }
+.picker li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; min-height: 3.6rem; padding: .4rem .8rem; border-top: 1px solid var(--line); }
+.picker li.on { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.picker label.pick { display: flex; align-items: center; gap: .8rem; flex: 1; min-width: 0; cursor: pointer; }
+.picker label.all { padding: .65rem .8rem; }
+.picker input[type="checkbox"] { flex: none; width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
+.picker p { margin: 0; padding: 1rem; text-align: center; color: var(--muted); border-top: 1px solid var(--line); }
+.picker .segmented { margin: 0; }
+@media (max-width: 760px) {
+  .picker label.pick { flex-basis: 100%; }
+  .picker li .segmented { margin-left: 1.9rem; }
+}

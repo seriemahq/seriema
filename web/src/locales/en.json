@@ -132,5 +132,10 @@
   "schedules.view": "View",
   "schedules.view_week": "Week",
   "schedules.view_fortnight": "2 weeks",
-  "schedules.view_month": "Month"
+  "schedules.view_month": "Month",
+  "teams.addMembers": "Add members",
+  "teams.addMembersHint": "Pick one or more people and the role of each.",
+  "teams.selectAll": "Select all",
+  "teams.addCount_one": "Add {{count}} member",
+  "teams.addCount_other": "Add {{count}} members"
 }

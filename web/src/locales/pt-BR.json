@@ -132,5 +132,10 @@
   "schedules.view": "Visualização",
   "schedules.view_week": "Semana",
   "schedules.view_fortnight": "2 semanas",
-  "schedules.view_month": "Mês"
+  "schedules.view_month": "Mês",
+  "teams.addMembers": "Adicionar membros",
+  "teams.addMembersHint": "Escolha uma ou mais pessoas e o papel de cada uma.",
+  "teams.selectAll": "Selecionar todos",
+  "teams.addCount_one": "Adicionar {{count}} membro",
+  "teams.addCount_other": "Adicionar {{count}} membros"
 }

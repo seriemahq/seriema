@@ -62,6 +62,7 @@ func New(d Deps) http.Handler {
 	signedIn("GET /api/teams/{id}", s.getTeam)
 	signedIn("PATCH /api/teams/{id}", s.managing(s.updateTeam))
 	signedIn("DELETE /api/teams/{id}", adminOnly(s.deleteTeam))
+	signedIn("POST /api/teams/{id}/members", s.managing(s.addMembers))
 	signedIn("PUT /api/teams/{id}/members/{userId}", s.managing(s.setMember))
 	signedIn("DELETE /api/teams/{id}/members/{userId}", s.managing(s.removeMember))
 	signedIn("GET /api/teams/{id}/schedules", s.listSchedules)

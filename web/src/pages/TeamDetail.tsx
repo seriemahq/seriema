@@ -2,10 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, useNavigate, useParams } from 'react-router-dom'
 import { api, useAsync, type Member, type Team, type User } from '../api'
+import { AddMembers } from '../components/AddMembers'
 import { ErrorText, Field } from '../components/Field'
 import { Icon } from '../components/Icon'
 import { Menu } from '../components/Menu'
-import { Modal } from '../components/Modal'
 import { Select } from '../components/Select'
 import { LocalTime, Person } from '../components/Person'
 import { TeamSchedules } from '../components/TeamSchedules'
@@ -49,10 +49,8 @@ export function TeamDetail({ me }: { me: User }) {
     clear()
     setAdding(false)
   }
-  async function add(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    if (await setMember(String(data.get('userId')), String(data.get('role')))) setAdding(false)
+  async function add(entries: { userId: string; role: string }[]) {
+    if (await change(() => api('POST', `/teams/${id}/members`, { members: entries }))) setAdding(false)
   }
   async function rename(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -99,7 +97,7 @@ export function TeamDetail({ me }: { me: User }) {
                 { value: 'member', label: t('role.member') }]} />
             {canManage && (
               <button className="end" disabled={candidates.length === 0} onClick={() => { clear(); setAdding(true) }}>
-                <Icon name="plus" />{t('teams.addMember')}
+                <Icon name="plus" />{t('teams.addMembers')}
               </button>
             )}
           </div>
@@ -166,23 +164,7 @@ export function TeamDetail({ me }: { me: User }) {
         </div>
       )}
 
-      {adding && (
-        <Modal title={t('teams.addMember')} onClose={close}>
-          <form onSubmit={(e) => void add(e)}>
-            <Select label={t('field.name')} name="userId"
-              options={candidates.map((u) => ({ value: u.id, label: u.name, hint: u.email }))} />
-            <Select label={t('field.role')} name="role" defaultValue="member" options={[
-              { value: 'member', label: t('role.member'), hint: t('roleHint.teamMember') },
-              { value: 'manager', label: t('role.manager'), hint: t('roleHint.teamManager') },
-            ]} />
-            <ErrorText code={error} />
-            <div className="form-actions">
-              <button type="button" className="quiet" onClick={close}>{t('action.cancel')}</button>
-              <button>{t('action.add')}</button>
-            </div>
-          </form>
-        </Modal>
-      )}
+      {adding && <AddMembers candidates={candidates} error={error} onAdd={(m) => void add(m)} onClose={close} />}
     </>
   )
 }

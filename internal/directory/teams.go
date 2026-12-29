@@ -98,6 +98,22 @@ func (s *Store) SetMember(ctx context.Context, actorID, teamID, userID string, r
 		VALUES ($1,$2,$3) ON CONFLICT (team_id, user_id) DO UPDATE SET role = excluded.role`, teamID, userID, role)
 }
 
+// SetMembers adds or updates several people; one failure changes nothing.
+func (s *Store) SetMembers(ctx context.Context, actorID, teamID string, members []Member) error {
+	return s.write(ctx, func(tx pgx.Tx) error {
+		for _, m := range members {
+			if _, err := tx.Exec(ctx, `INSERT INTO team_members (team_id, user_id, role) VALUES ($1,$2,$3)
+				ON CONFLICT (team_id, user_id) DO UPDATE SET role = excluded.role`, teamID, m.UserID, m.Role); err != nil {
+				return err
+			}
+			if err := audit(ctx, tx, actorID, "set_member", "team", teamID); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 func (s *Store) RemoveMember(ctx context.Context, actorID, teamID, userID string) error {
 	return s.exec(ctx, actorID, teamID, "remove_member",
 		"DELETE FROM team_members WHERE team_id = $1 AND user_id = $2", teamID, userID)

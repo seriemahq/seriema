@@ -132,5 +132,10 @@
   "schedules.view": "Vista",
   "schedules.view_week": "Semana",
   "schedules.view_fortnight": "2 semanas",
-  "schedules.view_month": "Mes"
+  "schedules.view_month": "Mes",
+  "teams.addMembers": "Agregar miembros",
+  "teams.addMembersHint": "Elige una o más personas y el rol de cada una.",
+  "teams.selectAll": "Seleccionar todos",
+  "teams.addCount_one": "Agregar {{count}} miembro",
+  "teams.addCount_other": "Agregar {{count}} miembros"
 }

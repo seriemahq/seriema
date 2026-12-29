@@ -86,3 +86,35 @@ func TestIDsAreUUIDv7(t *testing.T) {
 	}
 	a.expect(404, "GET", "/api/teams/1", nil)
 }
+
+func TestAddSeveralMembersAtOnce(t *testing.T) {
+	a := newClient(t)
+	a.setup()
+	me := a.expect(200, "GET", "/api/me", nil)["id"]
+	bob := a.expect(201, "POST", "/api/users", map[string]any{"name": "Bob", "email": "bob@x.test",
+		"password": "test-password-1", "role": "member"})["id"]
+	team := a.expect(201, "POST", "/api/teams", map[string]any{"name": "Platform"})
+	url := fmt.Sprintf("/api/teams/%s", team["id"])
+	members := func() int { return len(a.expect(200, "GET", url, nil)["members"].([]any)) }
+	add := func(status int, list ...any) {
+		a.expect(status, "POST", url+"/members", map[string]any{"members": list})
+	}
+	entry := func(id any, role string) any { return map[string]any{"userId": id, "role": role} }
+
+	add(400)
+	add(400, entry(me, "boss"))
+	add(400, entry("1", "member"))
+	// One unknown person rejects the whole request.
+	add(404, entry(bob, "member"), entry("00000000-0000-7000-8000-000000000000", "member"))
+	if members() != 0 {
+		t.Fatal("partial insert")
+	}
+	add(204, entry(me, "manager"), entry(bob, "member"))
+	if members() != 2 {
+		t.Fatalf("members = %d", members())
+	}
+
+	b := a.fresh()
+	b.login("bob@x.test", "test-password-1")
+	b.expect(403, "POST", url+"/members", map[string]any{"members": []any{entry(bob, "manager")}})
+}
