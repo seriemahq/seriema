@@ -1,0 +1,61 @@
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+
+	"github.com/seriemahq/seriema/internal/directory"
+)
+
+type apiError struct {
+	status int
+	code   string
+}
+
+func (e apiError) Error() string { return e.code }
+
+var (
+	errInvalid      = apiError{400, "invalid_request"}
+	errWeakPassword = apiError{400, "weak_password"}
+	errCredentials  = apiError{401, "invalid_credentials"}
+	errUnauthorized = apiError{401, "unauthorized"}
+	errForbidden    = apiError{403, "forbidden"}
+	errNotFound     = apiError{404, "not_found"}
+	errConflict     = apiError{409, "conflict"}
+	errLastAdmin    = apiError{409, "last_admin"}
+	errTooMany      = apiError{429, "too_many_requests"}
+)
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if v != nil {
+		_ = json.NewEncoder(w).Encode(v)
+	}
+}
+
+func writeError(w http.ResponseWriter, err error) {
+	var e apiError
+	switch {
+	case errors.As(err, &e):
+	case errors.Is(err, directory.ErrNotFound):
+		e = errNotFound
+	case errors.Is(err, directory.ErrConflict):
+		e = errConflict
+	case errors.Is(err, directory.ErrLastAdmin):
+		e = errLastAdmin
+	default:
+		log.Printf("internal error: %v", err)
+		e = apiError{500, "internal"}
+	}
+	writeJSON(w, e.status, map[string]any{"error": map[string]string{"code": e.code}})
+}
+
+func decode(w http.ResponseWriter, r *http.Request, v any) error {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(v); err != nil {
+		return errInvalid
+	}
+	return nil
+}

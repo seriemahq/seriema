@@ -1,0 +1,102 @@
+// Package api exposes the REST API and enforces permissions.
+package api
+
+import (
+	"net/http"
+
+	"github.com/seriemahq/seriema/internal/auth"
+	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/i18n"
+)
+
+const cookieName = "seriema_session"
+
+type Deps struct {
+	Store           *directory.Store
+	Sessions        *auth.Sessions
+	Limiter         *auth.Limiter
+	Catalog         *i18n.Catalog
+	DefaultLanguage string
+	SecureCookies   bool
+}
+
+type server struct{ Deps }
+
+type handler func(w http.ResponseWriter, r *http.Request) error
+
+type userHandler func(w http.ResponseWriter, r *http.Request, me directory.User) error
+
+func New(d Deps) http.Handler {
+	s := &server{d}
+	mux := http.NewServeMux()
+	public := func(pattern string, h handler) {
+		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+			if err := h(w, r); err != nil {
+				writeError(w, err)
+			}
+		})
+	}
+	signedIn := func(pattern string, h userHandler) {
+		public(pattern, func(w http.ResponseWriter, r *http.Request) error {
+			me, err := s.currentUser(r)
+			if err != nil {
+				return err
+			}
+			return h(w, r, me)
+		})
+	}
+
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(204) })
+	public("GET /api/status", s.status)
+	public("POST /api/setup", s.setup)
+	public("POST /api/login", s.login)
+	public("POST /api/logout", s.logout)
+	signedIn("GET /api/me", s.me)
+	signedIn("PATCH /api/me", s.updateMe)
+	signedIn("PUT /api/me/password", s.changePassword)
+	public("/api/", func(http.ResponseWriter, *http.Request) error { return errNotFound })
+
+	return csrf(mux)
+}
+
+// csrf rejects mutations without a custom header, which a cross-site page
+// cannot send without a CORS preflight that this server never approves.
+func csrf(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		safe := r.Method == http.MethodGet || r.Method == http.MethodHead
+		if !safe && r.Header.Get("X-Requested-With") != "seriema" {
+			writeError(w, errForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *server) currentUser(r *http.Request) (directory.User, error) {
+	c, err := r.Cookie(cookieName)
+	if err != nil {
+		return directory.User{}, errUnauthorized
+	}
+	id, err := s.Sessions.UserID(r.Context(), c.Value)
+	if err == auth.ErrNoSession {
+		return directory.User{}, errUnauthorized
+	}
+	if err != nil {
+		return directory.User{}, err
+	}
+	return s.Store.User(r.Context(), id)
+}
+
+func (s *server) signIn(w http.ResponseWriter, r *http.Request, userID int64) error {
+	token, err := s.Sessions.Create(r.Context(), userID)
+	if err != nil {
+		return err
+	}
+	s.setCookie(w, token, int(s.Sessions.TTL.Seconds()))
+	return nil
+}
+
+func (s *server) setCookie(w http.ResponseWriter, value string, maxAge int) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: value, Path: "/", MaxAge: maxAge,
+		HttpOnly: true, Secure: s.SecureCookies, SameSite: http.SameSiteLaxMode})
+}

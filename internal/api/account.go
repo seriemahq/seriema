@@ -1,0 +1,188 @@
+package api
+
+import (
+	"net"
+	"net/http"
+	"net/mail"
+	"strings"
+	"time"
+	_ "time/tzdata"
+
+	"github.com/seriemahq/seriema/internal/auth"
+	"github.com/seriemahq/seriema/internal/directory"
+)
+
+const minPassword = 10
+
+type userInput struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Role     string `json:"role"`
+	Language string `json:"language"`
+	Timezone string `json:"timezone"`
+}
+
+func (s *server) validProfile(name, language, timezone *string) error {
+	if name != nil && strings.TrimSpace(*name) == "" {
+		return errInvalid
+	}
+	if language != nil && !s.Catalog.Supports(*language) {
+		return errInvalid
+	}
+	if timezone != nil {
+		if _, err := time.LoadLocation(*timezone); err != nil || *timezone == "" || *timezone == "Local" {
+			return errInvalid
+		}
+	}
+	return nil
+}
+
+func hashNew(password string) (string, error) {
+	if len(password) < minPassword {
+		return "", errWeakPassword
+	}
+	return auth.HashPassword(password)
+}
+
+func (s *server) newUser(in userInput) (directory.NewUser, error) {
+	if in.Language == "" {
+		in.Language = s.DefaultLanguage
+	}
+	if in.Timezone == "" {
+		in.Timezone = "UTC"
+	}
+	if err := s.validProfile(&in.Name, &in.Language, &in.Timezone); err != nil {
+		return directory.NewUser{}, err
+	}
+	if a, err := mail.ParseAddress(in.Email); err != nil || a.Address != in.Email {
+		return directory.NewUser{}, errInvalid
+	}
+	hash, err := hashNew(in.Password)
+	return directory.NewUser{Name: strings.TrimSpace(in.Name), Email: in.Email, PasswordHash: hash,
+		Role: in.Role, Language: in.Language, Timezone: in.Timezone}, err
+}
+
+func (s *server) status(w http.ResponseWriter, r *http.Request) error {
+	n, err := s.Store.CountUsers(r.Context())
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, map[string]any{"needsSetup": n == 0, "defaultLanguage": s.DefaultLanguage})
+	return nil
+}
+
+func (s *server) setup(w http.ResponseWriter, r *http.Request) error {
+	var in userInput
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	n, err := s.newUser(in)
+	if err != nil {
+		return err
+	}
+	u, err := s.Store.CreateFirstAdmin(r.Context(), n)
+	if err != nil {
+		return err
+	}
+	if err := s.signIn(w, r, u.ID); err != nil {
+		return err
+	}
+	writeJSON(w, 201, u)
+	return nil
+}
+
+func (s *server) login(w http.ResponseWriter, r *http.Request) error {
+	var in userInput
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		ip = r.RemoteAddr
+	}
+	if !s.Limiter.Allow(ip + "|" + strings.ToLower(in.Email)) {
+		return errTooMany
+	}
+	id, hash, active, err := s.Store.Credentials(r.Context(), in.Email)
+	if err != nil && err != directory.ErrNotFound {
+		return err
+	}
+	if err != nil || !active || !auth.VerifyPassword(hash, in.Password) {
+		return errCredentials
+	}
+	if err := s.signIn(w, r, id); err != nil {
+		return err
+	}
+	u, err := s.Store.User(r.Context(), id)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, u)
+	return nil
+}
+
+func (s *server) logout(w http.ResponseWriter, r *http.Request) error {
+	if c, err := r.Cookie(cookieName); err == nil {
+		if err := s.Sessions.Delete(r.Context(), c.Value); err != nil {
+			return err
+		}
+	}
+	s.setCookie(w, "", -1)
+	w.WriteHeader(204)
+	return nil
+}
+
+func (s *server) me(w http.ResponseWriter, _ *http.Request, me directory.User) error {
+	writeJSON(w, 200, me)
+	return nil
+}
+
+func (s *server) updateMe(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	var in struct {
+		Name, Language, Timezone *string
+	}
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if err := s.validProfile(in.Name, in.Language, in.Timezone); err != nil {
+		return err
+	}
+	u, err := s.Store.UpdateUser(r.Context(), me.ID, me.ID,
+		directory.UserPatch{Name: in.Name, Language: in.Language, Timezone: in.Timezone})
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, u)
+	return nil
+}
+
+func (s *server) changePassword(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	var in struct{ Current, New string }
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	old, err := s.Store.PasswordHash(r.Context(), me.ID)
+	if err != nil {
+		return err
+	}
+	if !auth.VerifyPassword(old, in.Current) {
+		return errCredentials
+	}
+	hash, err := hashNew(in.New)
+	if err != nil {
+		return err
+	}
+	if err := s.Store.SetPassword(r.Context(), me.ID, me.ID, hash); err != nil {
+		return err
+	}
+	// Sign out every other session, then keep this one alive.
+	if err := s.Sessions.DeleteByUser(r.Context(), me.ID); err != nil {
+		return err
+	}
+	if err := s.signIn(w, r, me.ID); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}
