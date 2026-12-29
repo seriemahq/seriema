@@ -1,7 +1,8 @@
+import { createHmac } from 'node:crypto'
 import { createServer } from 'node:http'
 import { expect, test } from '@playwright/test'
 
-test('a manual alert reaches the webhook and the link acknowledges it', async ({ page }) => {
+test('a manual alert reaches the webhook and can be acknowledged', async ({ page }) => {
   const got: { subject: string; text: string }[] = []
   const hook = createServer((req, res) => {
     let body = ''
@@ -33,4 +34,25 @@ test('a manual alert reaches the webhook and the link acknowledges it', async ({
   await page.getByRole('button', { name: 'Reconhecer' }).click()
   await expect(page.getByRole('main')).toContainText('Reconhecido')
   hook.close()
+})
+
+test('the link in a message acknowledges without signing in', async ({ page, browser }) => {
+  test.skip(!process.env.SERIEMA_E2E_KEY, 'needs the key of the test install')
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+  const me = await (await page.request.get('/api/me')).json()
+  const services = await (await page.request.get('/api/services/names')).json()
+  const { id } = await (await page.request.post('/api/alerts', { headers: H, data: { serviceId: services[0].id, title: 'PeloLink', priority: 2 } })).json()
+  // Signed the way the server does it, with the key of the test install.
+  const key = createHmac('sha256', Buffer.from(process.env.SERIEMA_E2E_KEY!, 'base64')).update('seriema ack link').digest()
+  const payload = Buffer.from(`${id}|${me.id}|${Math.floor(Date.now() / 1000) + 3600}`).toString('base64url')
+  const token = `${payload}.${createHmac('sha256', key).update(payload).digest('base64url')}`
+
+  const anonymous = await (await browser.newContext()).newPage()
+  await anonymous.goto(`/a/${token}`)
+  await expect(anonymous.getByRole('heading', { name: 'PeloLink' })).toBeVisible()
+  await anonymous.getByRole('button', { name: 'Reconhecer' }).click()
+  await expect(anonymous.getByRole('main')).toContainText('Reconhecido')
+  await expect(anonymous.getByRole('button', { name: 'Reconhecer' })).toBeHidden()
+  await anonymous.screenshot({ path: 'test-results/ack-link.png' })
 })

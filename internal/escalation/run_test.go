@@ -110,3 +110,33 @@ func must[T any](v T, err error) T {
 	}
 	return v
 }
+
+func TestOthersAreToldAboutAChangeOnlyIfTheyAsked(t *testing.T) {
+	ctx, pool := context.Background(), dbtest.New(t)
+	ana, _, service := seed(t, pool)
+	var bob, carla string
+	for name, p := range map[string]*string{"bob": &bob, "carla": &carla} {
+		if err := pool.QueryRow(ctx, `INSERT INTO users (name, email, password_hash, role, language, timezone, notify_changes)
+			VALUES ($1, $1 || '@x.test', 'x', 'member', 'en', 'UTC', $2) RETURNING id`, name, name == "bob").Scan(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	alerts := alert.NewStore(pool)
+	id := must(alerts.Create(ctx, ana, service, "Disk", "", 1))
+	for _, u := range []string{ana, bob, carla} {
+		if _, err := pool.Exec(ctx, `INSERT INTO notifications (alert_id, user_id, kind, provider, address, lang, run_at, status)
+			VALUES ($1, $2, 'alert', 'email', 'a@x.test', 'en', now(), 'sent')`, id, u); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := alerts.Move(ctx, ana, id, "acked"); err != nil {
+		t.Fatal(err)
+	}
+	var who []string
+	if err := pool.QueryRow(ctx, "SELECT array_agg(user_id::text) FROM notifications WHERE kind = 'change'").Scan(&who); err != nil {
+		t.Fatal(err)
+	}
+	if len(who) != 1 || who[0] != bob {
+		t.Fatalf("told %v, want only bob", who)
+	}
+}
