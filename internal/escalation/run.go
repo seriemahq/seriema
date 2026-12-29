@@ -13,8 +13,8 @@ import (
 // Tick runs the next step of one due alert and reports whether it found one.
 func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, error) {
 	found := false
+	var alertID string
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		var alertID string
 		var policyID *string
 		var run int
 		err := tx.QueryRow(ctx, `SELECT a.id, v.policy_id, a.steps_run FROM alerts a JOIN services v ON v.id = a.service_id
@@ -59,6 +59,13 @@ func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, err
 		_, err = tx.Exec(ctx, "UPDATE alerts SET steps_run = $2, next_step_at = $3 WHERE id = $1", alertID, run+1, next)
 		return err
 	})
+	if err != nil && alertID != "" {
+		// Put it aside for a minute, or it would be picked first forever and
+		// hold back every other alert.
+		if _, delay := s.pool.Exec(ctx, "UPDATE alerts SET next_step_at = $2 WHERE id = $1", alertID, now.Add(time.Minute)); delay != nil {
+			err = errors.Join(err, delay)
+		}
+	}
 	return found, err
 }
 

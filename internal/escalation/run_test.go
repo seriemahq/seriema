@@ -74,6 +74,36 @@ func TestEscalatesUntilAcknowledged(t *testing.T) {
 	}
 }
 
+type broken struct{}
+
+func (broken) OnCall(context.Context, string, time.Time) ([]string, error) {
+	return nil, errors.New("schedule cannot be read")
+}
+
+func TestOneBrokenAlertDoesNotBlockTheQueue(t *testing.T) {
+	ctx, pool := context.Background(), dbtest.New(t)
+	ana, team, service := seed(t, pool)
+	s := NewStore(pool, contact.NewStore(pool), outbox.NewStore(pool), broken{})
+	var schedule string
+	if err := pool.QueryRow(ctx, "INSERT INTO schedules (team_id, name, timezone, layers) VALUES ($1,'s','UTC','[]') RETURNING id",
+		team).Scan(&schedule); err != nil {
+		t.Fatal(err)
+	}
+	id := must(s.Save(ctx, ana, Policy{TeamID: team, Name: "p", Steps: []Step{
+		{WaitMinutes: 5, Targets: []Target{{Kind: "schedule", ID: schedule}}}}}))
+	if err := catalog.NewStore(pool).SetPolicy(ctx, ana, service, id); err != nil {
+		t.Fatal(err)
+	}
+	must(alert.NewStore(pool).Create(ctx, ana, service, "Stuck", "", 1))
+	now := time.Now().Add(time.Second)
+	if _, err := s.Tick(ctx, now, "en"); err == nil {
+		t.Fatal("expected the schedule error")
+	}
+	if did, err := s.Tick(ctx, now, "en"); did || err != nil {
+		t.Fatalf("the broken alert is still first in line: %v %v", did, err)
+	}
+}
+
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
