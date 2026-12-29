@@ -13,6 +13,7 @@ import (
 	"github.com/seriemahq/seriema/internal/db"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/web"
 )
 
 func main() {
@@ -44,7 +45,11 @@ func run() error {
 		Limiter: auth.NewLimiter(10, time.Minute), Catalog: cat,
 		DefaultLanguage: cfg.DefaultLanguage, SecureCookies: cfg.SecureCookies,
 	})
-	srv := &http.Server{Addr: cfg.Addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
+	root := http.NewServeMux()
+	root.Handle("/api/", handler)
+	root.Handle("/healthz", handler)
+	root.Handle("/", web.Handler(web.Dist()))
+	srv := &http.Server{Addr: cfg.Addr, Handler: root, ReadHeaderTimeout: 10 * time.Second}
 	log.Printf("seriema listening on %s", cfg.Addr)
 	return srv.ListenAndServe()
 }
