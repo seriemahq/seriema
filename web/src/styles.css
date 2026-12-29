@@ -211,7 +211,8 @@ dialog::backdrop { background: #09090b99; backdrop-filter: blur(3px); }
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .6rem; border-right: 0; border-bottom: 1px solid var(--line); }
-  .rail nav { display: flex; order: 3; width: 100%; }
+  .rail nav { display: flex; flex-wrap: wrap; order: 3; width: 100%; }
+  .rail nav a { flex: none; white-space: nowrap; }
   .account { margin: 0 0 0 auto; }
   .account .who > div { display: none; }
   .page-head, .tools, .section, .team-head, .settings { padding-inline: 1rem; }
@@ -370,7 +371,7 @@ button.link:hover { background: var(--hover); }
 .providers header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .providers h2 { margin: 0; font-size: 1.05rem; }
 .providers p { margin: 0; overflow-wrap: anywhere; }
-.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .notice { margin: 1.2rem 1.7rem 0; }
 label.pick { display: flex; align-items: center; gap: .7rem; cursor: pointer; }
 label.pick input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }

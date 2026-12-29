@@ -34,7 +34,7 @@ export function AlertDetail() {
           <span className={`tag ${alert.status}`}>{t(`alerts.${alert.status}`)}</span>{' '}
           {alert.serviceName} · <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link>
         </p>
-        <div className="actions">
+        <div className="buttons">
           {canAct && alert.status === 'open' && <button onClick={() => void act('ack')}>{t('alerts.ack')}</button>}
           {canAct && alert.status !== 'closed' && (
             <button className="quiet" onClick={() => void act('close')}>{t('alerts.close')}</button>

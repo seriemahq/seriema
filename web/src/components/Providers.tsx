@@ -58,7 +58,7 @@ export function Providers() {
             <p className="hint">{t(`provider.about_${p.kind}`)}</p>
             {p.testedAt && <p className={p.lastError ? 'error' : 'hint'}>
               {p.lastError || t('provider.testOk', { time: when.format(new Date(p.testedAt)) })}</p>}
-            <div className="actions">
+            <div className="buttons">
               <button className="quiet" onClick={() => show({ provider: p, mode: 'edit' })}>{t('provider.configure')}</button>
               {state(p) !== 'unconfigured' && (
                 <button className="quiet" onClick={() => show({ provider: p, mode: 'test' })}>{t('provider.test')}</button>

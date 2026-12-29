@@ -71,7 +71,7 @@ export function Integrations() {
           <article key={s.id} aria-label={s.name}>
             <header>
               <div><h2>{s.name}</h2><p className="hint">{s.teamName}</p></div>
-              <div className="actions">
+              <div className="buttons">
                 <button className="quiet" onClick={() => show({ kind: 'key', service: s })}>{t('keys.new')}</button>
                 <button className="quiet" onClick={() => show({ kind: 'service', service: s })}>{t('services.edit')}</button>
                 <button className="quiet" onClick={() => remove(s)}>{t('services.delete')}</button>
