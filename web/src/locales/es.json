@@ -285,7 +285,6 @@
   "policy.new": "Nueva política",
   "policy.edit": "Editar",
   "policy.none": "Sin políticas. Sin ellas, las alertas no avisan a nadie.",
-  "policy.summary": "{{count}} pasos, repite {{repeat}}",
   "policy.confirmDelete": "¿Eliminar la política {{name}}?",
   "policy.step": "Paso {{n}}",
   "policy.move": "Mover el paso {{n}}",
@@ -331,5 +330,8 @@
   "settings.automatic": "Automático",
   "policy.choose": "Elija…",
   "policy.addChannel": "Agregar",
-  "alerts.choose": "Elija un servicio"
+  "alerts.choose": "Elija un servicio",
+  "policy.summary_one": "{{count}} paso, repeticiones: {{repeat}}",
+  "policy.summary_other": "{{count}} pasos, repeticiones: {{repeat}}",
+  "alerts.unavailable": "Proveedor desactivado o sin configurar."
 }

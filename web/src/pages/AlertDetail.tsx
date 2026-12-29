@@ -66,7 +66,7 @@ export function AlertDetail() {
               {notifications.map((n, i) => (
                 <li key={i}>
                   <span>{n.userName || t('alerts.channel')} · {n.provider} · <time dateTime={n.sentAt ?? n.runAt}>{when.format(new Date(n.sentAt ?? n.runAt))}</time>
-                    {n.error && <small className="error"> {n.error}</small>}</span>
+                    {n.error && <small className="error"> {n.error.startsWith('cannot be delivered') ? t('alerts.unavailable') : n.error}</small>}</span>
                   <span className={`tag ${n.status === 'sent' ? 'on' : n.status === 'failed' ? 'warn' : ''}`}>{t(`alerts.send_${n.status}`)}</span>
                 </li>
               ))}

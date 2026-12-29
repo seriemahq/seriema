@@ -448,3 +448,10 @@ dialog:has(.steps) { width: min(36rem, calc(100vw - 2rem)); }
 dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .service-policy { display: grid; gap: .3rem; max-width: 22rem; }
 .contact-settings .contacts form { flex-basis: 100%; }
+.step-head { display: flex; align-items: center; gap: .5rem; }
+.chips .icon-button { width: 1.6rem; height: 1.6rem; min-height: 0; padding: 0; }
+.service-policy { padding: 0 .9rem .9rem; }
+.contact-settings { display: grid; gap: .9rem; }
+.contact-settings > * { max-width: 46rem; }
+.contact-settings .contacts:empty { display: none; }
+.contact-settings form.inline { max-width: none; }

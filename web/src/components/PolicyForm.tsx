@@ -63,12 +63,14 @@ export function PolicyForm({ teamId, policy, onSave, onCancel }: {
       <ol className="steps" ref={sort.ref}>
         {rows.map((row, i) => (
           <li key={row.key}>
-            <button type="button" className="grip" {...sort.handle(row.key)} aria-label={t('policy.move', { n: i + 1 })}><Icon name="grip" /></button>
-            <strong>{t('policy.step', { n: i + 1 })}</strong>
+            <div className="step-head">
+              <button type="button" className="icon-button grip" {...sort.handle(row.key)} aria-label={t('policy.move', { n: i + 1 })}><Icon name="grip" /></button>
+              <strong>{t('policy.step', { n: i + 1 })}</strong>
+            </div>
             <ul className="chips">
               {row.targets.map((x, j) => (
                 <li key={j}>{label(x)}
-                  <button type="button" aria-label={t('action.remove')} onClick={() => patch(row.key, { targets: row.targets.filter((_, k) => k !== j) })}><Icon name="close" /></button>
+                  <button type="button" className="icon-button" aria-label={t('action.remove')} onClick={() => patch(row.key, { targets: row.targets.filter((_, k) => k !== j) })}><Icon name="close" /></button>
                 </li>
               ))}
             </ul>

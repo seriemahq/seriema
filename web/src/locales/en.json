@@ -285,7 +285,6 @@
   "policy.new": "New policy",
   "policy.edit": "Edit",
   "policy.none": "No policy yet. Without one, alerts notify nobody.",
-  "policy.summary": "{{count}} steps, repeats {{repeat}}",
   "policy.confirmDelete": "Delete policy {{name}}?",
   "policy.step": "Step {{n}}",
   "policy.move": "Move step {{n}}",
@@ -331,5 +330,8 @@
   "settings.automatic": "Automatic",
   "policy.choose": "Choose…",
   "policy.addChannel": "Add",
-  "alerts.choose": "Choose a service"
+  "alerts.choose": "Choose a service",
+  "policy.summary_one": "{{count}} step, repeats: {{repeat}}",
+  "policy.summary_other": "{{count}} steps, repeats: {{repeat}}",
+  "alerts.unavailable": "The provider is off or not configured."
 }
