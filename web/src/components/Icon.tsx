@@ -1,0 +1,12 @@
+const paths = {
+  teams: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6',
+  people: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 4-7 8-7s8 2 8 7',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14m9 2-4-4',
+  plus: 'M12 5v14M5 12h14',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  logout: 'M9 4H5v16h4M15 8l4 4-4 4M19 12H9',
+}
+
+export function Icon({ name }: { name: keyof typeof paths }) {
+  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>
+}

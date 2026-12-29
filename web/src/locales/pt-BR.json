@@ -45,11 +45,8 @@
   "error.last_admin": "É preciso ter ao menos um administrador ativo.",
   "error.too_many_requests": "Muitas tentativas. Aguarde um minuto.",
   "error.internal": "Algo deu errado.",
-  "brand.tagline": "Plantão organizado, de dia e de madrugada.",
   "nav.main": "Principal",
   "time.local": "Hora local",
-  "time.day": "Dia",
-  "time.night": "Noite",
   "people.create": "Adicionar pessoa",
   "teams.create": "Criar time",
   "teams.empty": "Nenhum time ainda. Times reúnem quem divide o mesmo plantão.",
@@ -57,5 +54,11 @@
   "teams.details": "Dados do time",
   "teams.danger": "Excluir este time",
   "profile.preferences": "Preferências",
-  "profile.changePassword": "Trocar senha"
+  "profile.changePassword": "Trocar senha",
+  "people.search": "Buscar por nome ou e-mail",
+  "people.roleAll": "Papel: todos",
+  "people.count_one": "{{count}} pessoa",
+  "people.count_other": "{{count}} pessoas",
+  "people.actions": "Ações de {{name}}",
+  "people.noMatch": "Ninguém encontrado com essa busca."
 }

@@ -45,11 +45,8 @@
   "error.last_admin": "There must be at least one active administrator.",
   "error.too_many_requests": "Too many attempts. Wait a minute.",
   "error.internal": "Something went wrong.",
-  "brand.tagline": "On-call, organized day and night.",
   "nav.main": "Main",
   "time.local": "Local time",
-  "time.day": "Day",
-  "time.night": "Night",
   "people.create": "Add person",
   "teams.create": "Create team",
   "teams.empty": "No teams yet. Teams group the people who share a rotation.",
@@ -57,5 +54,11 @@
   "teams.details": "Team details",
   "teams.danger": "Delete this team",
   "profile.preferences": "Preferences",
-  "profile.changePassword": "Change password"
+  "profile.changePassword": "Change password",
+  "people.search": "Search by name or e-mail",
+  "people.roleAll": "Role: all",
+  "people.count_one": "{{count}} person",
+  "people.count_other": "{{count}} people",
+  "people.actions": "Actions for {{name}}",
+  "people.noMatch": "No one matches this search."
 }

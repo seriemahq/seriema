@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export type User = { id: number; name: string; email: string; role: 'admin' | 'member'; language: string; timezone: string; active: boolean }
+export type User = { id: number; name: string; email: string; role: 'admin' | 'member'; language: string; timezone: string; active: boolean; teams?: string[] }
 export type Team = { id: number; name: string; description: string }
 export type Member = { userId: number; name: string; email: string; role: 'manager' | 'member' }
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, useAsync, type Team, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
+import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 
 export function Teams({ me }: { me: User }) {
@@ -27,15 +28,16 @@ export function Teams({ me }: { me: User }) {
 
   return (
     <>
-      <div className="page-head">
+      <header className="page-head">
         <h1>{t('nav.teams')}</h1>
-        {teams && <span className="count">{teams.length}</span>}
-        {me.role === 'admin' && <button onClick={() => { clear(); setCreating(true) }}>{t('teams.new')}</button>}
-      </div>
+        {me.role === 'admin' && (
+          <button onClick={() => { clear(); setCreating(true) }}><Icon name="plus" />{t('teams.new')}</button>
+        )}
+      </header>
       {!creating && <ErrorText code={error} />}
-      {teams?.length === 0 && <p className="panel empty">{t('teams.empty')}</p>}
+      {teams?.length === 0 && <p className="empty">{t('teams.empty')}</p>}
       {!!teams?.length && (
-        <ul className="panel teams">
+        <ul className="teams">
           {teams.map((team) => (
             <li key={team.id}>
               <Link to={`/teams/${team.id}`}><strong>{team.name}</strong><span>{team.description}</span></Link>

@@ -26,13 +26,15 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t('nav.profile')}</h1>
-        <p>{me.email}</p>
-      </div>
+      <header className="page-head">
+        <div>
+          <h1>{t('nav.profile')}</h1>
+          <p>{me.email}</p>
+        </div>
+      </header>
       <ErrorText code={error} />
       {saved && <p role="status" className="saved">{t('profile.saved')}</p>}
-      <section className="panel section">
+      <section className="section">
         <h2>{t('profile.preferences')}</h2>
         <form onSubmit={(e) => void save(e)}>
           <Field label={t('field.name')} name="name" defaultValue={me.name} />
@@ -50,7 +52,7 @@ export function Profile({ me, onUser }: { me: User; onUser: (u: User) => void })
           <button>{t('action.save')}</button>
         </form>
       </section>
-      <section className="panel section">
+      <section className="section">
         <h2>{t('profile.changePassword')}</h2>
         <form onSubmit={(e) => void password(e)}>
           <Field label={t('field.currentPassword')} name="current" type="password" />

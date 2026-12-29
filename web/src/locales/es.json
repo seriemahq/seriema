@@ -45,11 +45,8 @@
   "error.last_admin": "Debe haber al menos un administrador activo.",
   "error.too_many_requests": "Demasiados intentos. Espera un minuto.",
   "error.internal": "Algo salió mal.",
-  "brand.tagline": "Guardias organizadas, de día y de noche.",
   "nav.main": "Principal",
   "time.local": "Hora local",
-  "time.day": "Día",
-  "time.night": "Noche",
   "people.create": "Añadir persona",
   "teams.create": "Crear equipo",
   "teams.empty": "Aún no hay equipos. Un equipo reúne a quienes comparten guardia.",
@@ -57,5 +54,11 @@
   "teams.details": "Datos del equipo",
   "teams.danger": "Eliminar este equipo",
   "profile.preferences": "Preferencias",
-  "profile.changePassword": "Cambiar contraseña"
+  "profile.changePassword": "Cambiar contraseña",
+  "people.search": "Buscar por nombre o correo",
+  "people.roleAll": "Rol: todos",
+  "people.count_one": "{{count}} persona",
+  "people.count_other": "{{count}} personas",
+  "people.actions": "Acciones de {{name}}",
+  "people.noMatch": "Nadie coincide con la búsqueda."
 }

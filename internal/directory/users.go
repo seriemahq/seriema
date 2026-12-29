@@ -14,6 +14,8 @@ type User struct {
 	Language string `json:"language"`
 	Timezone string `json:"timezone"`
 	Active   bool   `json:"active"`
+	// Teams holds team names; only the user list fills it.
+	Teams []string `json:"teams,omitempty"`
 }
 
 type NewUser struct {
@@ -85,11 +87,18 @@ func (s *Store) User(ctx context.Context, id int64) (User, error) {
 }
 
 func (s *Store) Users(ctx context.Context) ([]User, error) {
-	rows, err := s.pool.Query(ctx, "SELECT "+userColumns+" FROM users ORDER BY lower(name), id")
+	rows, err := s.pool.Query(ctx, "SELECT "+userColumns+`,
+		ARRAY(SELECT t.name FROM team_members m JOIN teams t ON t.id = m.team_id
+			WHERE m.user_id = users.id ORDER BY lower(t.name))
+		FROM users ORDER BY lower(name), id`)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (User, error) { return scanUser(r) })
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (User, error) {
+		var u User
+		err := r.Scan(&u.ID, &u.Name, &u.Email, &u.Role, &u.Language, &u.Timezone, &u.Active, &u.Teams)
+		return u, err
+	})
 }
 
 func (s *Store) Credentials(ctx context.Context, email string) (id int64, hash string, active bool, err error) {

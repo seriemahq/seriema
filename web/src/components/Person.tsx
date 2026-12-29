@@ -20,21 +20,14 @@ function useNow() {
   return now
 }
 
-/** The current moment on a 24-hour strip, in the given time zone. */
-export function DayStrip({ timeZone }: { timeZone: string }) {
-  const { t, i18n } = useTranslation()
+/** The time it is now for someone in the given time zone. */
+export function LocalTime({ timeZone }: { timeZone: string }) {
+  const { i18n } = useTranslation()
   const now = useNow()
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
-    .formatToParts(now)
-  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
-  const hour = part('hour')
-  const time = new Intl.DateTimeFormat(i18n.language, { timeZone, hour: '2-digit', minute: '2-digit' }).format(now)
   return (
-    <div className="day" title={timeZone}>
-      <span>{time}<small>{t(hour >= 7 && hour < 19 ? 'time.day' : 'time.night')}</small></span>
-      <div className="strip" aria-hidden="true">
-        <i className="needle" style={{ left: `${((hour * 60 + part('minute')) / 1440) * 100}%` }} />
-      </div>
-    </div>
+    <span className="time">
+      {new Intl.DateTimeFormat(i18n.language, { timeZone, hour: '2-digit', minute: '2-digit' }).format(now)}
+      <small>{timeZone}</small>
+    </span>
   )
 }

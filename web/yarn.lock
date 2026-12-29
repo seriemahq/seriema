@@ -2,21 +2,6 @@
 # yarn lockfile v1
 
 
-"@fontsource-variable/atkinson-hyperlegible-mono@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/atkinson-hyperlegible-mono/-/atkinson-hyperlegible-mono-6.0.0.tgz#20a6c5251d49cba88a9f32af9444add7c7f18241"
-  integrity sha512-APQCMD2UqhVzEke3OT5FBdYo6h3C9mfXcpWxZlZ0dwOe3fIOPl2Y77xS02H9oMhhkV7PHRhaEMSRj3icUCbWiQ==
-
-"@fontsource-variable/atkinson-hyperlegible-next@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/atkinson-hyperlegible-next/-/atkinson-hyperlegible-next-6.0.0.tgz#30c2df9926484f869452fad679d93fd678272553"
-  integrity sha512-M9xWukv2Kd9AdsxTAsU7DlKJxhOz2qFlGgrinkBxEWAD/IO0YUWUo3rHmQfWO+YWwPiNgd3YN9NsVs6/+NvN4w==
-
-"@fontsource-variable/bricolage-grotesque@^6.0.2":
-  version "6.0.2"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/bricolage-grotesque/-/bricolage-grotesque-6.0.2.tgz#0edd5b60b3b812fb24b1cdb727778a13d6fe7a1b"
-  integrity sha512-anH/jB2zlIkEzkBE07wU9T3EwfdQudh3GYjXM2DByU2auQXc/zYytE9rl4rl8hiA/tp060EgmiDY1SodbKJQDg==
-
 "@jridgewell/resolve-uri@^3.1.0":
   version "3.1.3"
   resolved "https://registry.yarnpkg.com/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz#98ddb96e5674eb804aae9aa6793237ee2a08826c"

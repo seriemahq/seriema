@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import type { User } from '../api'
+import { Icon } from './Icon'
 import { Person } from './Person'
 
 export function Brand() {
@@ -15,13 +16,16 @@ export function Layout({ me, children, onLogout }: { me: User; children: ReactNo
       <header className="rail">
         <Brand />
         <nav aria-label={t('nav.main')}>
-          <NavLink to="/teams">{t('nav.teams')}</NavLink>
-          <NavLink to="/people">{t('nav.people')}</NavLink>
-          <NavLink to="/profile">{t('nav.profile')}</NavLink>
+          <NavLink to="/teams"><Icon name="teams" />{t('nav.teams')}</NavLink>
+          <NavLink to="/people"><Icon name="people" />{t('nav.people')}</NavLink>
         </nav>
         <div className="account">
-          <Person name={me.name} email={t(`role.${me.role}`)} />
-          <button className="quiet" onClick={onLogout}>{t('nav.logout')}</button>
+          <NavLink to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')}>
+            <Person name={me.name} email={t(`role.${me.role}`)} />
+          </NavLink>
+          <button className="icon-button" onClick={onLogout} aria-label={t('nav.logout')} title={t('nav.logout')}>
+            <Icon name="logout" />
+          </button>
         </div>
       </header>
       <main className="page">{children}</main>

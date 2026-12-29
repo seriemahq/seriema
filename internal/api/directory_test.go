@@ -1,8 +1,12 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
+	"slices"
 	"testing"
+
+	"github.com/seriemahq/seriema/internal/directory"
 )
 
 func (c *client) login(email, password string) {
@@ -42,4 +46,28 @@ func TestPermissions(t *testing.T) {
 	a.expect(204, "DELETE", memberURL, nil)
 	a.expect(204, "DELETE", teamURL, nil)
 	a.expect(404, "GET", teamURL, nil)
+}
+
+func TestUserListCarriesTeamNames(t *testing.T) {
+	a := newClient(t)
+	a.setup()
+	for _, name := range []string{"SRE", "platform"} {
+		team := a.expect(201, "POST", "/api/teams", map[string]any{"name": name})
+		me := a.expect(200, "GET", "/api/me", nil)
+		a.expect(204, "PUT", fmt.Sprintf("/api/teams/%.0f/members/%.0f", team["id"], me["id"]),
+			map[string]any{"role": "member"})
+	}
+
+	res, err := a.http.Get(a.url + "/api/users")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	var users []directory.User
+	if err := json.NewDecoder(res.Body).Decode(&users); err != nil {
+		t.Fatal(err)
+	}
+	if len(users) != 1 || !slices.Equal(users[0].Teams, []string{"platform", "SRE"}) {
+		t.Fatalf("users = %+v", users)
+	}
 }

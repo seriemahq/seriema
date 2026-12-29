@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, useAsync, type Member, type Team, type User } from '../api'
 import { ErrorText, Field } from '../components/Field'
-import { DayStrip, Person } from '../components/Person'
+import { LocalTime, Person } from '../components/Person'
 
 type Detail = { team: Team; members: Member[]; canManage: boolean }
 
@@ -46,14 +46,15 @@ export function TeamDetail({ me }: { me: User }) {
 
   return (
     <>
-      <Link className="back" to="/teams">← {t('nav.teams')}</Link>
-      <div className="page-head">
-        <h1>{team.name}</h1>
-        <span className="count">{members.length}</span>
-        {team.description && <p>{team.description}</p>}
-      </div>
+      <header className="page-head">
+        <div>
+          <Link className="back" to="/teams">{t('nav.teams')} /</Link>
+          <h1>{team.name}</h1>
+          {team.description && <p>{team.description}</p>}
+        </div>
+      </header>
       <ErrorText code={error} />
-      <div className="panel table-panel">
+      <div className="table-panel">
         {members.length === 0 && <p className="empty">{t('teams.noMembers')}</p>}
         {members.length > 0 && (
           <table>
@@ -65,7 +66,7 @@ export function TeamDetail({ me }: { me: User }) {
                 <tr key={m.userId}>
                   <td><Person name={m.name} email={m.email} /></td>
                   <td><span className={m.role === 'manager' ? 'tag lead' : 'tag'}>{t(`role.${m.role}`)}</span></td>
-                  <td>{byId.has(m.userId) && <DayStrip timeZone={byId.get(m.userId)!.timezone} />}</td>
+                  <td>{byId.has(m.userId) && <LocalTime timeZone={byId.get(m.userId)!.timezone} />}</td>
                   <td className="actions">{canManage && (
                     <button className="quiet" onClick={() => void change(() => api('DELETE', `/teams/${id}/members/${m.userId}`))}>
                       {t('action.remove')}
@@ -78,7 +79,7 @@ export function TeamDetail({ me }: { me: User }) {
         )}
       </div>
       {canManage && candidates.length > 0 && (
-        <section className="panel section">
+        <section className="section">
           <h2>{t('teams.addMember')}</h2>
           <form onSubmit={add}>
             <label>{t('field.name')}
@@ -97,7 +98,7 @@ export function TeamDetail({ me }: { me: User }) {
         </section>
       )}
       {canManage && (
-        <section className="panel section">
+        <section className="section">
           <h2>{t('teams.details')}</h2>
           <form key={team.id} onSubmit={rename}>
             <Field label={t('field.name')} name="name" defaultValue={team.name} />
@@ -107,7 +108,7 @@ export function TeamDetail({ me }: { me: User }) {
         </section>
       )}
       {me.role === 'admin' && (
-        <button className="danger" onClick={() => void remove()}>{t('teams.danger')}</button>
+        <div className="section"><button className="danger" onClick={() => void remove()}>{t('teams.danger')}</button></div>
       )}
     </>
   )
