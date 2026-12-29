@@ -11,9 +11,10 @@ import (
 )
 
 var (
-	ErrNotFound  = errors.New("not found")
-	ErrConflict  = errors.New("conflict")
-	ErrLastAdmin = errors.New("last active admin")
+	ErrNotFound      = errors.New("not found")
+	ErrConflict      = errors.New("conflict")
+	ErrLastAdmin     = errors.New("last active admin")
+	ErrHasOpenAlerts = errors.New("has open alerts")
 )
 
 type Store struct{ pool *pgxpool.Pool }

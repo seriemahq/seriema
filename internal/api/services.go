@@ -1,0 +1,92 @@
+package api
+
+import (
+	"net/http"
+
+	"github.com/seriemahq/seriema/internal/directory"
+)
+
+type serviceInput struct{ TeamID, Name, Description, Kind string }
+
+func (s *server) listServices(w http.ResponseWriter, r *http.Request, _ directory.User) error {
+	list, err := s.Services.Services(r.Context())
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, list)
+	return nil
+}
+
+func (s *server) createService(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	var in serviceInput
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if !uuidPattern.MatchString(in.TeamID) {
+		return errInvalid
+	}
+	id, err := s.Services.CreateService(r.Context(), me.ID, in.TeamID, in.Name, in.Description)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 201, map[string]string{"id": id})
+	return nil
+}
+
+func (s *server) updateService(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	id, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	var in serviceInput
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	if err := s.Services.UpdateService(r.Context(), me.ID, id, in.Name, in.Description); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}
+
+func (s *server) deleteService(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	id, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	if err := s.Services.DeleteService(r.Context(), me.ID, id); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}
+
+func (s *server) createKey(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	id, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	var in serviceInput
+	if err := decode(w, r, &in); err != nil {
+		return err
+	}
+	key, err := s.Services.CreateKey(r.Context(), me.ID, id, in.Name, in.Kind)
+	if err != nil {
+		return err
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 201, map[string]string{"key": key})
+	return nil
+}
+
+func (s *server) revokeKey(w http.ResponseWriter, r *http.Request, me directory.User) error {
+	id, err := pathID(r, "id")
+	if err != nil {
+		return err
+	}
+	if err := s.Services.RevokeKey(r.Context(), me.ID, id); err != nil {
+		return err
+	}
+	w.WriteHeader(204)
+	return nil
+}

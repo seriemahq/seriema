@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/seriemahq/seriema/internal/auth"
+	"github.com/seriemahq/seriema/internal/catalog"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
 	"github.com/seriemahq/seriema/internal/settings"
@@ -20,6 +21,7 @@ type Deps struct {
 	DefaultLanguage string
 	SecureCookies   bool
 	Settings        *settings.Store
+	Services        *catalog.Store
 }
 
 type server struct{ Deps }
@@ -64,6 +66,12 @@ func New(d Deps) http.Handler {
 	signedIn("GET /api/providers", adminOnly(s.listProviders))
 	signedIn("PUT /api/providers/{kind}", adminOnly(s.saveProvider))
 	signedIn("POST /api/providers/{kind}/test", adminOnly(s.testProvider))
+	signedIn("GET /api/services", adminOnly(s.listServices))
+	signedIn("POST /api/services", adminOnly(s.createService))
+	signedIn("PATCH /api/services/{id}", adminOnly(s.updateService))
+	signedIn("DELETE /api/services/{id}", adminOnly(s.deleteService))
+	signedIn("POST /api/services/{id}/keys", adminOnly(s.createKey))
+	signedIn("DELETE /api/keys/{id}", adminOnly(s.revokeKey))
 	signedIn("GET /api/teams", s.listTeams)
 	signedIn("POST /api/teams", adminOnly(s.createTeam))
 	signedIn("GET /api/teams/{id}", s.getTeam)

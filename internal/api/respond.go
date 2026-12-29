@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/seriemahq/seriema/internal/catalog"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/settings"
 )
@@ -27,6 +28,7 @@ var (
 	errConflict       = apiError{409, "conflict"}
 	errNoSecretKey    = apiError{409, "no_secret_key"}
 	errSecretRequired = apiError{400, "secret_required"}
+	errHasOpenAlerts  = apiError{409, "has_open_alerts"}
 	errLastAdmin      = apiError{409, "last_admin"}
 	errTooMany        = apiError{429, "too_many_requests"}
 )
@@ -49,6 +51,10 @@ func writeError(w http.ResponseWriter, err error) {
 		e = errNoSecretKey
 	case errors.Is(err, settings.ErrSecretRequired):
 		e = errSecretRequired
+	case errors.Is(err, catalog.ErrInvalid):
+		e = errInvalid
+	case errors.Is(err, directory.ErrHasOpenAlerts):
+		e = errHasOpenAlerts
 	case errors.Is(err, directory.ErrNotFound):
 		e = errNotFound
 	case errors.Is(err, directory.ErrConflict):

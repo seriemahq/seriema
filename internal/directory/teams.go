@@ -84,7 +84,24 @@ func (s *Store) exec(ctx context.Context, actorID, teamID string, action, sql st
 }
 
 func (s *Store) DeleteTeam(ctx context.Context, actorID, id string) error {
-	return s.exec(ctx, actorID, id, "delete", "DELETE FROM teams WHERE id = $1", id)
+	return s.write(ctx, func(tx pgx.Tx) error {
+		var open bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM alerts a JOIN services s ON s.id = a.service_id
+			WHERE s.team_id = $1 AND a.status <> 'closed')`, id).Scan(&open); err != nil {
+			return err
+		}
+		if open {
+			return ErrHasOpenAlerts
+		}
+		tag, err := tx.Exec(ctx, "DELETE FROM teams WHERE id = $1", id)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return audit(ctx, tx, actorID, "delete", "team", id)
+	})
 }
 
 func (s *Store) Members(ctx context.Context, teamID string) ([]Member, error) {

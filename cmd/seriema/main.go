@@ -9,6 +9,7 @@ import (
 
 	"github.com/seriemahq/seriema/internal/api"
 	"github.com/seriemahq/seriema/internal/auth"
+	"github.com/seriemahq/seriema/internal/catalog"
 	"github.com/seriemahq/seriema/internal/config"
 	"github.com/seriemahq/seriema/internal/db"
 	"github.com/seriemahq/seriema/internal/directory"
@@ -46,8 +47,8 @@ func run() error {
 		return err
 	}
 	handler := api.New(api.Deps{
-		Settings: cfgStore,
-		Store:    directory.NewStore(pool), Sessions: auth.NewSessions(pool, 7*24*time.Hour),
+		Settings: cfgStore, Services: catalog.NewStore(pool),
+		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, 7*24*time.Hour),
 		Limiter: auth.NewLimiter(10, time.Minute), Catalog: cat,
 		DefaultLanguage: cfg.DefaultLanguage, SecureCookies: cfg.SecureCookies,
 	})
