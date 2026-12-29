@@ -127,6 +127,9 @@ Sem ligação, SMS ou push, um alerta de madrugada pode não acordar ninguém. E
 
 ## 10. Entregas
 
+As entregas 5 e 6, e o que o §2 deixa de fora (ligação, SMS e e-mail recebido), foram revistos em
+[Paridade com o GoAlert](2026-12-29-seriema-paridade-goalert.md).
+
 Cada entrega tem plano próprio e só fica pronta com testes e documentação nos três idiomas.
 
 1. Base: repositório, CI, i18n, login local, pessoas, times e casca da interface.
