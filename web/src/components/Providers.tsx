@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, useAsync, type Provider, type ProviderKind } from '../api'
 import { ErrorText, Field } from './Field'
 import { Modal } from './Modal'
+import { ProviderGuide, looks } from './ProviderGuide'
 import { ProviderLogo } from './ProviderLogo'
 import { Select } from './Select'
 
@@ -58,7 +59,7 @@ export function Providers() {
       <div className="providers">
         {list.providers.map((p) => (
           <article key={p.kind} aria-label={names[p.kind]}>
-            <header><ProviderLogo kind={p.kind} /><h2>{names[p.kind]}</h2><span className="tag">{t(`provider.${state(p)}`)}</span></header>
+            <header><ProviderLogo kind={p.kind} /><h2>{names[p.kind]}</h2><span className={`tag ${state(p)}`}>{t(`provider.${state(p)}`)}</span></header>
             <p className="hint">{t(`provider.about_${p.kind}`)}</p>
             {p.testedAt && <p className={p.lastError ? 'error' : 'hint'}>
               {p.lastError || t('provider.testOk', { time: when.format(new Date(p.testedAt)) })}</p>}
@@ -73,11 +74,13 @@ export function Providers() {
       </div>
 
       {open?.mode === 'edit' && (
-        <Modal title={names[open.provider.kind]} onClose={() => show()}>
+        <Modal title={names[open.provider.kind]} subtitle={t(`provider.about_${open.provider.kind}`)}
+          icon={<ProviderLogo kind={open.provider.kind} />} accent={looks[open.provider.kind].color} onClose={() => show()}>
           <form onSubmit={(e) => void save(e, open.provider)}>
+            <ProviderGuide kind={open.provider.kind} />
             {open.provider.kind === 'smtp' && (
               <>
-                <Field label={t('provider.host')} name="host" defaultValue={open.provider.config.host} />
+                <Field label={t('provider.host')} name="host" placeholder="smtp.example.com" defaultValue={open.provider.config.host} />
                 <Field label={t('provider.port')} name="port" type="number" min={1} max={65535}
                   defaultValue={open.provider.config.port ?? 587} />
                 <Select label={t('provider.tls')} name="tls" defaultValue={open.provider.config.tls ?? 'starttls'}
@@ -85,21 +88,22 @@ export function Providers() {
                     { value: 'none', label: t('provider.noTls') }]} />
                 <Field label={t('provider.user')} name="user" required={false} autoComplete="off"
                   defaultValue={open.provider.config.user} />
-                <Field label={t('provider.from')} name="from" type="email" defaultValue={open.provider.config.from} />
+                <Field label={t('provider.from')} name="from" type="email" placeholder="oncall@example.com" defaultValue={open.provider.config.from} />
               </>
             )}
             {open.provider.kind === 'resend' && (
-              <Field label={t('provider.from')} name="from" defaultValue={open.provider.config.from}
+              <Field label={t('provider.from')} name="from" placeholder="Seriema <oncall@example.com>" defaultValue={open.provider.config.from}
                 hint={t('provider.fromHint')} />
             )}
             {open.provider.kind === 'webhook' && (
-              <Field label="URL" name="url" type="url" defaultValue={open.provider.config.url} />
+              <Field label="URL" name="url" type="url" placeholder="https://example.com/alerts" defaultValue={open.provider.config.url} />
             )}
             <Field label={t(`provider.secret_${open.provider.kind}`)} name="secret" type="password" required={false}
+              placeholder={open.provider.hasSecret ? undefined : looks[open.provider.kind].secret}
               autoComplete="new-password" hint={open.provider.hasSecret ? t('provider.keepSecret') : undefined} />
-            <label className="pick">
-              <input type="checkbox" name="enabled" defaultChecked={state(open.provider) === 'unconfigured' || open.provider.enabled} />
+            <label className="switch">
               {t('provider.enabled')}
+              <input type="checkbox" role="switch" name="enabled" defaultChecked={state(open.provider) === 'unconfigured' || open.provider.enabled} />
             </label>
             <ErrorText code={error} />
             <div className="form-actions">
@@ -111,10 +115,11 @@ export function Providers() {
       )}
 
       {open?.mode === 'test' && (
-        <Modal title={t('provider.test')} subtitle={names[open.provider.kind]} onClose={() => show()}>
+        <Modal title={t('provider.test')} subtitle={names[open.provider.kind]}
+          icon={<ProviderLogo kind={open.provider.kind} />} accent={looks[open.provider.kind].color} onClose={() => show()}>
           <form onSubmit={(e) => void test(e, open.provider)}>
             {!fixed.includes(open.provider.kind) && (
-              <Field label={t(`provider.to_${open.provider.kind}`)} name="to"
+              <Field label={t(`provider.to_${open.provider.kind}`)} name="to" placeholder={looks[open.provider.kind].to}
                 type={open.provider.kind === 'smtp' || open.provider.kind === 'resend' ? 'email' : 'text'} />
             )}
             <ErrorText code={error} />

@@ -11,6 +11,8 @@ const paths = {
   calendar: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   oncall: 'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4',
   alert: 'M12 4 3 20h18zM12 10v4M12 17h.01',
+  send: 'M21 4 3 11l7 3 3 7zM10 14l5-5',
+  key: 'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l8-8M16 7l3 3',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   logout: 'M9 4H5v16h4M15 8l4 4-4 4M19 12H9',
 }
