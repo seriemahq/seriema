@@ -45,8 +45,8 @@ Módulo Go: `github.com/seriemahq/seriema` (a organização no GitHub ainda prec
 
 ## 4. Domínio
 
-- **Usuário:** nome, e-mail, idioma, fuso, papel (admin, gestor de time, membro), contatos e regras de notificação (canal e atraso).
-- **Time:** membros e gestores. É dono de escalas, políticas e serviços.
+- **Usuário:** nome, e-mail, idioma, fuso, papel (admin ou membro), contatos e regras de notificação (canal e atraso).
+- **Time:** membros e gestores (gestor é um papel dentro do time). É dono de escalas, políticas e serviços.
 - **Escala:** fuso e camadas. Cada camada tem participantes em ordem, início, rodízio (diário, semanal ou a cada N horas) e restrições de horário.
 - **Override:** substitui, adiciona ou remove uma pessoa em um intervalo.
 - **Política de escalonamento:** passos ordenados (alvos, espera em minutos) e número de repetições.
