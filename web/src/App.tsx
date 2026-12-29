@@ -57,7 +57,7 @@ export function App() {
           <Route path="/people" element={<People me={state.user} />} />
           <Route path="/settings/:tab?" element={<Settings me={state.user} />} />
           <Route path="/profile" element={<Profile me={state.user} onUser={enter} />} />
-          <Route path="*" element={<Navigate to="/on-call" replace />} />
+          <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
       </Layout>
     </BrowserRouter>

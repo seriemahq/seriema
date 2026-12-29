@@ -8,6 +8,8 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await page.getByLabel('E-mail').fill('ana@seriema.test')
   await page.getByLabel('Senha').fill('test-password-1')
   await page.getByRole('button', { name: 'Criar conta' }).click()
+  // The overview is where people arrive.
+  await expect(page.getByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
   // The overview shows who is on call, the alert numbers and, to the
   // administrator, what is still to be configured.
   await page.getByRole('link', { name: /Visão geral/ }).click()
