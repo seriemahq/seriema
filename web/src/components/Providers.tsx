@@ -4,10 +4,9 @@ import { api, useAsync, type Provider, type ProviderKind } from '../api'
 import { ErrorText, Field } from './Field'
 import { Modal } from './Modal'
 import { ProviderGuide, looks } from './ProviderGuide'
-import { ProviderLogo } from './ProviderLogo'
+import { ProviderLogo, providerNames as names } from './ProviderLogo'
 import { Select } from './Select'
 
-const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', discord: 'Discord', rocketchat: 'Rocket.Chat', teams: 'Teams', webhook: 'Webhook' }
 // These send to a fixed webhook, so a test asks for no destination.
 const fixed: ProviderKind[] = ['webhook', 'discord', 'rocketchat', 'teams']
 type List = { providers: Provider[]; canStoreSecrets: boolean }

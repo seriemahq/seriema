@@ -404,5 +404,13 @@
   "overview.team": "Team",
   "overview.allAlerts": "See all alerts",
   "overview.completed_one": "{{count}} step done",
-  "overview.completed_other": "{{count}} steps done"
+  "overview.completed_other": "{{count}} steps done",
+  "alerts.state_open": "Waiting for someone to acknowledge",
+  "alerts.state_acked": "Acknowledged",
+  "alerts.state_closed": "Closed",
+  "alerts.info": "Information",
+  "alerts.opened": "Opened",
+  "alerts.answeredIn": "Time to acknowledge",
+  "alerts.origin": "Source",
+  "alerts.noNotices": "Nobody has been notified."
 }

@@ -404,5 +404,13 @@
   "overview.team": "Equipo",
   "overview.allAlerts": "Ver todas las alertas",
   "overview.completed_one": "Ver {{count}} paso completado",
-  "overview.completed_other": "Ver {{count}} pasos completados"
+  "overview.completed_other": "Ver {{count}} pasos completados",
+  "alerts.state_open": "Esperando que alguien reconozca",
+  "alerts.state_acked": "Reconocida",
+  "alerts.state_closed": "Cerrada",
+  "alerts.info": "Información",
+  "alerts.opened": "Abierta",
+  "alerts.answeredIn": "Tiempo hasta reconocer",
+  "alerts.origin": "Origen",
+  "alerts.noNotices": "No se ha avisado a nadie."
 }

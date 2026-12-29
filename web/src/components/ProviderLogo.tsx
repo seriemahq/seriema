@@ -1,6 +1,8 @@
 import { siDiscord, siResend, siRocketdotchat, siTelegram } from 'simple-icons'
 import type { ProviderKind } from '../api'
 
+export const providerNames: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', discord: 'Discord', rocketchat: 'Rocket.Chat', teams: 'Teams', webhook: 'Webhook' }
+
 const brands: Partial<Record<ProviderKind, { path: string; hex: string }>> = {
   telegram: siTelegram, resend: siResend, discord: siDiscord, rocketchat: siRocketdotchat,
 }

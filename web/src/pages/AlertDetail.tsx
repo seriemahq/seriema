@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { api, useAsync, type Alert, type AlertEvent, type SentNotice } from '../api'
+import { api, useAsync, type Alert, type AlertEvent, type ProviderKind, type SentNotice } from '../api'
 import { ErrorText } from '../components/Field'
+import { Icon } from '../components/Icon'
+import { ProviderLogo, providerNames } from '../components/ProviderLogo'
+import { duration } from '../duration'
 
 type Detail = { alert: Alert; events: AlertEvent[]; canAct: boolean; notifications: SentNotice[] }
+
+const tones: Record<AlertEvent['kind'], string> = {
+  opened: 'bad', acked: 'mid', closed: 'good', resolved: 'good', escalated: 'mid', skipped: 'mid', exhausted: 'bad',
+}
 
 export function AlertDetail() {
   const { t, i18n } = useTranslation()
@@ -12,77 +19,131 @@ export function AlertDetail() {
   const { error, run } = useAsync()
   const [detail, setDetail] = useState<Detail>()
   const load = () => run(async () => setDetail(await api<Detail>('GET', `/alerts/${id}`)))
-  useEffect(() => { void load() }, [id])
+  useEffect(() => {
+    void load()
+    // Someone may answer from Telegram or Slack while the page is open.
+    const timer = setInterval(() => void load(), 10_000)
+    return () => clearInterval(timer)
+  }, [id])
   if (!detail) return <ErrorText code={error} />
 
   const { alert, events, canAct, notifications } = detail
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'medium' })
-  async function act(action: 'ack' | 'close') {
+  const at = (time: string) => <time dateTime={time}>{when.format(new Date(time))}</time>
+  async function act(action: 'ack' | 'close' | 'escalate') {
     // Reload either way: a conflict means someone else got there first.
     const ok = await run(() => api('POST', `/alerts/${id}/${action}`))
     if (ok) await load()
   }
-  async function escalate() {
-    if (await run(() => api('POST', `/alerts/${id}/escalate`))) await load()
-  }
-  const pairs = Object.entries({ ...alert.labels, ...alert.annotations })
+  const last = (...kinds: AlertEvent['kind'][]) => [...events].reverse().find((e) => kinds.includes(e.kind))
+  const answered = events.find((e) => e.kind === 'acked')
+  const state = alert.status === 'acked' ? last('acked') : alert.status === 'closed' ? last('closed', 'resolved') : undefined
+  const labels = Object.entries(alert.labels)
+  const annotations = Object.entries(alert.annotations)
 
   return (
     <>
-      <header className="team-head">
+      <header className="alert-head">
         <Link className="back" to="/alerts">{t('nav.alerts')} /</Link>
-        <h1>{alert.title}</h1>
-        <p>
-          <span className={`priority p${alert.priority}`}>P{alert.priority}</span>{' '}
-          <span className={`tag ${alert.status}`}>{t(`alerts.${alert.status}`)}</span>{' '}
-          {alert.serviceName} · <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link>
-        </p>
-        <div className="buttons">
-          {canAct && alert.status === 'open' && <button onClick={() => void act('ack')}>{t('alerts.ack')}</button>}
-          {canAct && alert.status !== 'closed' && (
-            <button className="quiet" onClick={() => void act('close')}>{t('alerts.close')}</button>
-          )}
-          {canAct && alert.status === 'open' && alert.nextStepAt && (
-            <button className="quiet" onClick={() => void escalate()}>{t('alerts.escalate')}</button>
-          )}
-          {alert.sourceUrl && (
-            <a href={alert.sourceUrl} target="_blank" rel="noreferrer noopener">{t('alerts.source')}</a>
-          )}
+        <div className="alert-title">
+          <div>
+            <p className="alert-meta">
+              <span className={`pill ${alert.status}`}>{t(`alerts.${alert.status}`)}</span>
+              <span className={`priority p${alert.priority}`}>P{alert.priority}</span>
+              <span>{alert.serviceName} · <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link></span>
+            </p>
+            <h1>{alert.title}</h1>
+          </div>
+          <div className="buttons">
+            {canAct && alert.status === 'open' && <button onClick={() => void act('ack')}><Icon name="check" />{t('alerts.ack')}</button>}
+            {canAct && alert.status === 'open' && alert.nextStepAt && (
+              <button className="quiet" onClick={() => void act('escalate')}><Icon name="send" />{t('alerts.escalate')}</button>
+            )}
+            {canAct && alert.status !== 'closed' && (
+              <button className="quiet" onClick={() => void act('close')}>{t('alerts.close')}</button>
+            )}
+          </div>
         </div>
       </header>
-      <section className="settings">
-        <ErrorText code={error} />
-        {alert.details && <p className="details">{alert.details}</p>}
-        {pairs.length > 0 && (
-          <dl className="labels">{pairs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        )}
-        {!alert.notifies && alert.status === 'open' && <p className="warning">{t('policy.silent')}</p>}
-        {alert.exhausted && <p className="warning">{t('alerts.exhausted')}</p>}
-        {alert.nextStepAt && <p>{t('alerts.next', { at: when.format(new Date(alert.nextStepAt)) })}</p>}
-        {notifications.length > 0 && (
-          <>
-            <h2>{t('alerts.notices')}</h2>
-            <ul className="contacts">
-              {notifications.map((n, i) => (
-                <li key={i}>
-                  <span>{n.userName || t('alerts.channel')} · {n.provider} · <time dateTime={n.sentAt ?? n.runAt}>{when.format(new Date(n.sentAt ?? n.runAt))}</time>
-                    {n.error && <small className="error"> {n.error.startsWith('cannot be delivered') ? t('alerts.unavailable') : n.error}</small>}</span>
-                  <span className={`tag ${n.status === 'sent' ? 'on' : n.status === 'failed' ? 'warn' : ''}`}>{t(`alerts.send_${n.status}`)}</span>
+      <div className="alert-page">
+        <div className="alert-main">
+          <ErrorText code={error} />
+          <div className={`state ${alert.status}`} role="status">
+            <Icon name={alert.status === 'open' ? 'alert' : 'check'} />
+            <div>
+              <strong>
+                {state ? t(`alerts.event_${state.kind}`, { name: state.actorName }) : t(`alerts.state_${alert.status}`)}
+              </strong>
+              {state && <p>{at(state.at)}</p>}
+              {alert.status === 'open' && alert.nextStepAt && <p>{t('alerts.next', { at: when.format(new Date(alert.nextStepAt)) })}</p>}
+              {alert.status === 'open' && alert.exhausted && <p>{t('alerts.exhausted')}</p>}
+              {alert.status === 'open' && !alert.notifies && <p>{t('policy.silent')}</p>}
+            </div>
+          </div>
+          {(alert.details || labels.length > 0 || annotations.length > 0) && (
+            <section className="dash-card" aria-labelledby="about">
+              <h2 id="about">{t('alerts.details')}</h2>
+              {alert.details && <p className="details">{alert.details}</p>}
+              {annotations.length > 0 && (
+                <dl className="facts">{annotations.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{/^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noreferrer noopener">{v}</a> : v}</dd></div>)}</dl>
+              )}
+              {labels.length > 0 && (
+                <ul className="label-chips">{labels.map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>
+              )}
+            </section>
+          )}
+          <section className="dash-card" aria-labelledby="history">
+            <h2 id="history">{t('alerts.timeline')}</h2>
+            <ol className="history">
+              {events.map((e, i) => (
+                <li key={i} className={tones[e.kind]}>
+                  <span>{t(`alerts.event_${e.kind}`, { name: e.actorName })}</span>
+                  {at(e.at)}
                 </li>
               ))}
+            </ol>
+          </section>
+        </div>
+        <div className="alert-side">
+          <section className="dash-card" aria-labelledby="info">
+            <h2 id="info">{t('alerts.info')}</h2>
+            <dl className="facts">
+              <div><dt>{t('overview.service')}</dt><dd>{alert.serviceName}</dd></div>
+              <div><dt>{t('overview.team')}</dt><dd><Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link></dd></div>
+              <div><dt>{t('alerts.opened')}</dt><dd>{at(alert.createdAt)}</dd></div>
+              {answered && (
+                <div><dt>{t('alerts.answeredIn')}</dt>
+                  <dd>{duration((Date.parse(answered.at) - Date.parse(alert.createdAt)) / 1000)}</dd></div>
+              )}
+              <div><dt>{t('alerts.times')}</dt><dd>{alert.count}</dd></div>
+              {alert.sourceUrl && (
+                <div><dt>{t('alerts.origin')}</dt>
+                  <dd><a href={alert.sourceUrl} target="_blank" rel="noreferrer noopener">{t('alerts.source')} ↗</a></dd></div>
+              )}
+            </dl>
+          </section>
+          <section className="dash-card" aria-labelledby="notices">
+            <h2 id="notices">{t('alerts.notices')}</h2>
+            {notifications.length === 0 && <p className="none">{t('alerts.noNotices')}</p>}
+            <ul className="notices">
+              {notifications.map((n, i) => {
+                const provider = n.provider as ProviderKind
+                return (
+                  <li key={i}>
+                    <ProviderLogo kind={(n.provider === 'email' ? 'smtp' : provider)} />
+                    <div>
+                      <strong>{n.userName || t('alerts.channel')}</strong>
+                      <small>{providerNames[provider] ?? t('policy.channel_email')} · {at(n.sentAt ?? n.runAt)}</small>
+                      {n.error && <small className="error">{n.error.startsWith('cannot be delivered') ? t('alerts.unavailable') : n.error}</small>}
+                    </div>
+                    <span className={`pill ${n.status}`}>{t(`alerts.send_${n.status}`)}</span>
+                  </li>
+                )
+              })}
             </ul>
-          </>
-        )}
-        <h2>{t('alerts.timeline')}</h2>
-        <ol className="events">
-          {events.map((e, i) => (
-            <li key={i}>
-              <time dateTime={e.at}>{when.format(new Date(e.at))}</time>
-              {t(`alerts.event_${e.kind}`, { name: e.actorName })}
-            </li>
-          ))}
-        </ol>
-      </section>
+          </section>
+        </div>
+      </div>
     </>
   )
 }
