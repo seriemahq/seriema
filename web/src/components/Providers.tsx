@@ -5,7 +5,7 @@ import { ErrorText, Field } from './Field'
 import { Modal } from './Modal'
 import { Select } from './Select'
 
-const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', webhook: 'Webhook' }
+const names: Record<ProviderKind, string> = { slack: 'Slack', telegram: 'Telegram', smtp: 'SMTP', resend: 'Resend', webhook: 'Webhook' }
 type List = { providers: Provider[]; canStoreSecrets: boolean }
 type Open = { provider: Provider; mode: 'edit' | 'test' }
 
@@ -30,6 +30,7 @@ export function Providers() {
     const text = (k: string) => String(form.get(k) ?? '')
     const config = p.kind === 'smtp'
       ? { host: text('host'), port: Number(text('port')), tls: text('tls'), user: text('user'), from: text('from') }
+      : p.kind === 'resend' ? { from: text('from') }
       : p.kind === 'webhook' ? { url: text('url') } : {}
     const body = { enabled: form.has('enabled'), config, secret: text('secret') }
     if (await run(() => api('PUT', `/providers/${p.kind}`, body))) {
@@ -84,6 +85,10 @@ export function Providers() {
                 <Field label={t('provider.from')} name="from" type="email" defaultValue={open.provider.config.from} />
               </>
             )}
+            {open.provider.kind === 'resend' && (
+              <Field label={t('provider.from')} name="from" defaultValue={open.provider.config.from}
+                hint={t('provider.fromHint')} />
+            )}
             {open.provider.kind === 'webhook' && (
               <Field label="URL" name="url" type="url" defaultValue={open.provider.config.url} />
             )}
@@ -107,7 +112,7 @@ export function Providers() {
           <form onSubmit={(e) => void test(e, open.provider)}>
             {open.provider.kind !== 'webhook' && (
               <Field label={t(`provider.to_${open.provider.kind}`)} name="to"
-                type={open.provider.kind === 'smtp' ? 'email' : 'text'} />
+                type={open.provider.kind === 'smtp' || open.provider.kind === 'resend' ? 'email' : 'text'} />
             )}
             <ErrorText code={error} />
             {result?.ok && <p role="status">{t('provider.sent')}</p>}

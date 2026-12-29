@@ -28,7 +28,7 @@ func TestSecretIsKeptUntilTheDestinationChanges(t *testing.T) {
 		t.Fatalf("new destination kept the secret: %v", err)
 	}
 	list, err := s.Providers(ctx)
-	if err != nil || len(list) != 4 {
+	if err != nil || len(list) != 5 {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
 	for _, p := range list {
@@ -44,5 +44,13 @@ func TestSavingSecretsNeedsAKey(t *testing.T) {
 	err := s.SaveProvider(context.Background(), actor, "slack", true, notify.Config{}, "xoxb")
 	if !errors.Is(err, ErrNoSecretKey) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestResendCanBeSaved(t *testing.T) {
+	s, actor := newStore(t)
+	err := s.SaveProvider(context.Background(), actor, "resend", true, notify.Config{From: "a@example.com"}, "re_123456789")
+	if err != nil {
+		t.Fatal(err)
 	}
 }

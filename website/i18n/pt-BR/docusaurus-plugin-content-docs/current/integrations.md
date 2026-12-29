@@ -23,6 +23,7 @@ Administradores configuram em **Configurações > Providers** e conferem cada um
 | Slack | Token de bot com `chat:write`; convide o bot para o canal |
 | Telegram | Token do bot (@BotFather) e o ID do chat |
 | SMTP | Servidor, porta, criptografia, remetente e, se exigido, usuário e senha |
+| Resend | Uma chave de API e um remetente de domínio verificado no Resend |
 | Webhook | Um endereço e uma chave de assinatura. Cada chamada leva `X-Seriema-Signature: sha256=<HMAC do corpo>` |
 
 ## Serviços e chaves de API

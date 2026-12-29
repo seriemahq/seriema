@@ -22,7 +22,7 @@ Pronto quando:
 | Entra | Fica para depois |
 |---|---|
 | Tela de Configurações (Geral, Providers, Integrações) | Autenticação OIDC, aba de auditoria |
-| Providers Slack, Telegram, SMTP e Webhook, com teste | Resend, Discord, Rocket.Chat, Teams, Twilio, WhatsApp |
+| Providers Slack, Telegram, SMTP, Resend e Webhook, com teste | Discord, Rocket.Chat, Teams, Twilio, WhatsApp |
 | Serviços e chaves de API | Escalonamento e notificação |
 | Entrada Alertmanager, Grafana e genérica | Roteamento, manutenção, heartbeat |
 | Lista e detalhe de alertas; reconhecer e fechar | Alerta manual, alerta por e-mail |
@@ -47,6 +47,7 @@ e último erro. Há uma configuração por tipo.
 | Slack | nenhum | bot token | canal |
 | Telegram | nenhum | token do bot | chat ID |
 | SMTP | servidor, porta, TLS, usuário, remetente | senha | e-mail |
+| Resend | remetente | chave de API | e-mail |
 | Webhook | URL | chave de assinatura | a própria URL |
 
 - Segredo nunca volta para o navegador: o campo mostra "configurado". Vazio mantém o atual.

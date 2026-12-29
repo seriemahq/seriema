@@ -223,5 +223,9 @@
   "alerts.event_opened": "Alert opened",
   "alerts.event_acked": "Acknowledged by {{name}}",
   "alerts.event_closed": "Closed by {{name}}",
-  "alerts.event_resolved": "Resolved by the source"
+  "alerts.event_resolved": "Resolved by the source",
+  "provider.about_resend": "E-mail through the Resend API.",
+  "provider.secret_resend": "API key",
+  "provider.to_resend": "Recipient e-mail",
+  "provider.fromHint": "An address on a domain verified in Resend."
 }

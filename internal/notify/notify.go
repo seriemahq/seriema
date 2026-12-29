@@ -27,12 +27,13 @@ import (
 
 var ErrInvalid = errors.New("invalid provider configuration")
 
-var Kinds = []string{"slack", "telegram", "smtp", "webhook"}
+var Kinds = []string{"slack", "telegram", "smtp", "resend", "webhook"}
 
 // Variables so tests can point them at fake servers.
 var (
 	slackURL    = "https://slack.com/api/chat.postMessage"
 	telegramURL = "https://api.telegram.org"
+	resendURL   = "https://api.resend.com/emails"
 )
 
 type Config struct {
@@ -71,6 +72,9 @@ var client = &http.Client{
 func Validate(kind string, c Config) error {
 	ok := slices.Contains(Kinds, kind)
 	switch kind {
+	case "resend":
+		_, err := mail.ParseAddress(c.From)
+		ok = err == nil
 	case "webhook":
 		u, err := url.Parse(c.URL)
 		ok = err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
@@ -104,6 +108,8 @@ func Send(ctx context.Context, kind string, c Config, secret string, m Message) 
 				mac.Write(body)
 				h.Set("X-Seriema-Signature", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 			})
+	case "resend":
+		err = sendResend(ctx, c, secret, m)
 	case "smtp":
 		err = sendSMTP(ctx, c, secret, m)
 	}
@@ -153,6 +159,18 @@ func sendSlack(ctx context.Context, token string, m Message) error {
 		return fmt.Errorf("slack: %s", res.Error)
 	}
 	return nil
+}
+
+func sendResend(ctx context.Context, c Config, key string, m Message) error {
+	out, err := post(ctx, resendURL,
+		map[string]any{"from": c.From, "to": []string{m.To}, "subject": m.Subject, "text": m.Text},
+		func(h http.Header, _ []byte) { h.Set("Authorization", "Bearer "+key) })
+	// The reason (an unverified domain, say) is what the administrator needs.
+	var res struct{ Message string }
+	if err != nil && json.Unmarshal(out, &res) == nil && res.Message != "" {
+		return fmt.Errorf("resend: %s", res.Message)
+	}
+	return err
 }
 
 func sendSMTP(ctx context.Context, c Config, password string, m Message) error {

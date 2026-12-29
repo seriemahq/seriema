@@ -164,3 +164,31 @@ func TestValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestResend(t *testing.T) {
+	var auth string
+	var body map[string]any
+	resendURL = server(t, func(w http.ResponseWriter, r *http.Request) {
+		auth = r.Header.Get("Authorization")
+		_ = json.NewDecoder(r.Body).Decode(&body)
+	})
+	cfg := Config{From: "Seriema <oncall@example.com>"}
+	to := Message{To: "ana@example.com", Subject: "Test", Text: "hello"}
+	if err := Send(ctx, "resend", cfg, "re_123456789", to); err != nil {
+		t.Fatal(err)
+	}
+	if auth != "Bearer re_123456789" || body["from"] != cfg.From || body["text"] != "hello" ||
+		body["to"].([]any)[0] != "ana@example.com" {
+		t.Fatalf("auth=%q body=%v", auth, body)
+	}
+	resendURL = server(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(403)
+		_, _ = io.WriteString(w, `{"message":"The example.com domain is not verified"}`)
+	})
+	if err := Send(ctx, "resend", cfg, "re_123456789", to); err == nil || !strings.Contains(err.Error(), "not verified") {
+		t.Fatalf("err = %v", err)
+	}
+	if Validate("resend", Config{}) == nil {
+		t.Fatal("sender is required")
+	}
+}
