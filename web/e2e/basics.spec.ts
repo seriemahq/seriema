@@ -13,6 +13,15 @@ test('setup, add a person, create a team, switch language', async ({ page }) => 
   await expect(warning).toContainText('Você ainda não configurou como ser avisado')
   await warning.getByRole('link', { name: 'Configurar agora' }).click()
   await expect(page.getByRole('heading', { name: 'Perfil', level: 1 })).toBeVisible()
+  // Each channel says where to find what the field asks for.
+  const howto = page.getByRole('list', { name: 'Como obter' })
+  await page.getByRole('combobox', { name: 'Canal' }).click()
+  await page.getByRole('option', { name: 'Telegram' }).click()
+  await expect(howto).toContainText('@userinfobot')
+  await expect(page.getByLabel('ID do chat')).toHaveAttribute('placeholder', '123456789')
+  await page.getByRole('combobox', { name: 'Canal' }).click()
+  await page.getByRole('option', { name: 'Slack' }).click()
+  await expect(howto).toContainText('Copiar ID de membro')
   await page.getByRole('link', { name: 'Plantão' }).click()
 
   await page.getByRole('link', { name: 'Pessoas' }).click()

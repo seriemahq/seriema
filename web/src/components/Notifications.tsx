@@ -5,6 +5,13 @@ import { contactsChanged } from './ContactWarning'
 import { ErrorText, Field } from './Field'
 import { Select } from './Select'
 
+/** Where to find what each channel asks for. */
+const sources: Record<ContactKind, { example: string; steps: number; link?: string }> = {
+  email: { example: 'ana@example.com', steps: 2 },
+  telegram: { example: '123456789', steps: 3, link: 'https://t.me/userinfobot' },
+  slack: { example: 'U01ABC2DEF3', steps: 3 },
+}
+
 export function Notifications() {
   const { t } = useTranslation()
   const { error, run } = useAsync()
@@ -59,9 +66,19 @@ export function Notifications() {
         ))}
       </ul>
       <form className="inline" onSubmit={(e) => void add(e)}>
+        <div className="guide">
+          <strong>{t('provider.howto')}</strong>
+          <ol aria-label={t('provider.howto')}>
+            {Array.from({ length: sources[kind].steps }, (_, i) => <li key={i}>{t(`notify.step_${kind}_${i + 1}`)}</li>)}
+          </ol>
+          {sources[kind].link && (
+            <a href={sources[kind].link} target="_blank" rel="noreferrer noopener">{sources[kind].link.replace('https://', '')} ↗</a>
+          )}
+        </div>
         <Select label={t('notify.channel')} value={kind} onChange={(v) => setKind(v as ContactKind)}
           options={(['email', 'telegram', 'slack'] as const).map((value) => ({ value, label: t(`notify.kind_${value}`) }))} />
-        <Field label={t(`notify.address_${kind}`)} name="address" type={kind === 'email' ? 'email' : 'text'} />
+        <Field label={t(`notify.address_${kind}`)} name="address" type={kind === 'email' ? 'email' : 'text'}
+          placeholder={sources[kind].example} />
         <button>{t('notify.add')}</button>
       </form>
 

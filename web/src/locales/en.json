@@ -341,5 +341,13 @@
   "warning.contact": "You have not set up how to be notified.",
   "warning.rule": "You have a contact, but no notification rule.",
   "warning.fallback": "Until then, alerts only go to your account e-mail, and need an e-mail provider turned on.",
-  "warning.action": "Set it up"
+  "warning.action": "Set it up",
+  "notify.step_email_1": "Type the address where you want to receive alerts.",
+  "notify.step_email_2": "We send a 6-digit code to it. Check the spam folder if it does not arrive.",
+  "notify.step_telegram_1": "In Telegram, open your team's Seriema bot and press Start. Without this, the bot cannot message you.",
+  "notify.step_telegram_2": "Open @userinfobot (a third-party bot) and press Start.",
+  "notify.step_telegram_3": "Copy the number it shows as Id and paste it below.",
+  "notify.step_slack_1": "In Slack, click your picture and choose Profile.",
+  "notify.step_slack_2": "Open the ⋮ menu and choose Copy member ID.",
+  "notify.step_slack_3": "Paste it below. It starts with U or W."
 }

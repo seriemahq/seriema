@@ -341,5 +341,13 @@
   "warning.contact": "Você ainda não configurou como ser avisado.",
   "warning.rule": "Você tem um contato, mas nenhuma regra de aviso.",
   "warning.fallback": "Até lá, os alertas vão só para o e-mail da sua conta, e dependem de um provider de e-mail ligado.",
-  "warning.action": "Configurar agora"
+  "warning.action": "Configurar agora",
+  "notify.step_email_1": "Digite o endereço onde quer receber os alertas.",
+  "notify.step_email_2": "Enviamos um código de 6 dígitos para ele. Se não chegar, olhe a caixa de spam.",
+  "notify.step_telegram_1": "No Telegram, abra o bot do Seriema da sua equipe e toque em Começar. Sem isso, o bot não consegue falar com você.",
+  "notify.step_telegram_2": "Abra o @userinfobot (um bot de terceiros) e toque em Começar.",
+  "notify.step_telegram_3": "Copie o número que ele mostra como Id e cole abaixo.",
+  "notify.step_slack_1": "No Slack, clique na sua foto e escolha Perfil.",
+  "notify.step_slack_2": "Abra o menu ⋮ e escolha Copiar ID de membro.",
+  "notify.step_slack_3": "Cole abaixo. Ele começa com U ou W."
 }
