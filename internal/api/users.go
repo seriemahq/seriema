@@ -47,7 +47,7 @@ func (s *server) createUser(w http.ResponseWriter, r *http.Request, me directory
 	if !validRole(in.Role) {
 		return errInvalid
 	}
-	n, err := s.newUser(in)
+	n, err := s.newUser(r.Context(), in)
 	if err != nil {
 		return err
 	}

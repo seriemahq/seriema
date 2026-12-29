@@ -1,5 +1,7 @@
 {
   "app.name": "Seriema",
   "ical.name": "Plantões Seriema",
-  "ical.summary": "Plantão: {schedule}"
+  "ical.summary": "Plantão: {schedule}",
+  "test.subject": "Teste do Seriema",
+  "test.text": "Se você está lendo isto, o provider funciona."
 }

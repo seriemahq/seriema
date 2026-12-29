@@ -1,5 +1,7 @@
 {
   "app.name": "Seriema",
   "ical.name": "Seriema on call",
-  "ical.summary": "On call: {schedule}"
+  "ical.summary": "On call: {schedule}",
+  "test.subject": "Seriema test",
+  "test.text": "If you can read this, the provider works."
 }

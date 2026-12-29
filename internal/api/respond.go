@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/seriemahq/seriema/internal/directory"
+	"github.com/seriemahq/seriema/internal/settings"
 )
 
 type apiError struct {
@@ -17,15 +18,17 @@ type apiError struct {
 func (e apiError) Error() string { return e.code }
 
 var (
-	errInvalid      = apiError{400, "invalid_request"}
-	errWeakPassword = apiError{400, "weak_password"}
-	errCredentials  = apiError{401, "invalid_credentials"}
-	errUnauthorized = apiError{401, "unauthorized"}
-	errForbidden    = apiError{403, "forbidden"}
-	errNotFound     = apiError{404, "not_found"}
-	errConflict     = apiError{409, "conflict"}
-	errLastAdmin    = apiError{409, "last_admin"}
-	errTooMany      = apiError{429, "too_many_requests"}
+	errInvalid        = apiError{400, "invalid_request"}
+	errWeakPassword   = apiError{400, "weak_password"}
+	errCredentials    = apiError{401, "invalid_credentials"}
+	errUnauthorized   = apiError{401, "unauthorized"}
+	errForbidden      = apiError{403, "forbidden"}
+	errNotFound       = apiError{404, "not_found"}
+	errConflict       = apiError{409, "conflict"}
+	errNoSecretKey    = apiError{409, "no_secret_key"}
+	errSecretRequired = apiError{400, "secret_required"}
+	errLastAdmin      = apiError{409, "last_admin"}
+	errTooMany        = apiError{429, "too_many_requests"}
 )
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -40,6 +43,12 @@ func writeError(w http.ResponseWriter, err error) {
 	var e apiError
 	switch {
 	case errors.As(err, &e):
+	case errors.Is(err, settings.ErrInvalid):
+		e = errInvalid
+	case errors.Is(err, settings.ErrNoSecretKey):
+		e = errNoSecretKey
+	case errors.Is(err, settings.ErrSecretRequired):
+		e = errSecretRequired
 	case errors.Is(err, directory.ErrNotFound):
 		e = errNotFound
 	case errors.Is(err, directory.ErrConflict):

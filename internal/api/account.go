@@ -1,6 +1,8 @@
 package api
 
 import (
+	"cmp"
+	"context"
 	"net"
 	"net/http"
 	"net/mail"
@@ -56,13 +58,13 @@ func hashNew(password string) (string, error) {
 	return auth.HashPassword(password)
 }
 
-func (s *server) newUser(in userInput) (directory.NewUser, error) {
-	if in.Language == "" {
-		in.Language = s.DefaultLanguage
+func (s *server) newUser(ctx context.Context, in userInput) (directory.NewUser, error) {
+	lang, zone, err := s.defaults(ctx)
+	if err != nil {
+		return directory.NewUser{}, err
 	}
-	if in.Timezone == "" {
-		in.Timezone = "UTC"
-	}
+	in.Language = cmp.Or(in.Language, lang)
+	in.Timezone = cmp.Or(in.Timezone, zone)
 	if err := s.validProfile(&in.Name, &in.Language, &in.Timezone); err != nil {
 		return directory.NewUser{}, err
 	}
@@ -79,7 +81,11 @@ func (s *server) status(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"needsSetup": n == 0, "defaultLanguage": s.DefaultLanguage})
+	lang, _, err := s.defaults(r.Context())
+	if err != nil {
+		return err
+	}
+	writeJSON(w, 200, map[string]any{"needsSetup": n == 0, "defaultLanguage": lang})
 	return nil
 }
 
@@ -88,7 +94,7 @@ func (s *server) setup(w http.ResponseWriter, r *http.Request) error {
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	n, err := s.newUser(in)
+	n, err := s.newUser(r.Context(), in)
 	if err != nil {
 		return err
 	}

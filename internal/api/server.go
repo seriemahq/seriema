@@ -7,6 +7,7 @@ import (
 	"github.com/seriemahq/seriema/internal/auth"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/internal/settings"
 )
 
 const cookieName = "seriema_session"
@@ -18,6 +19,7 @@ type Deps struct {
 	Catalog         *i18n.Catalog
 	DefaultLanguage string
 	SecureCookies   bool
+	Settings        *settings.Store
 }
 
 type server struct{ Deps }
@@ -57,6 +59,11 @@ func New(d Deps) http.Handler {
 	signedIn("GET /api/users", s.listUsers)
 	signedIn("POST /api/users", adminOnly(s.createUser))
 	signedIn("PATCH /api/users/{id}", adminOnly(s.updateUser))
+	signedIn("GET /api/settings", adminOnly(s.getSettings))
+	signedIn("PUT /api/settings", adminOnly(s.saveSettings))
+	signedIn("GET /api/providers", adminOnly(s.listProviders))
+	signedIn("PUT /api/providers/{kind}", adminOnly(s.saveProvider))
+	signedIn("POST /api/providers/{kind}/test", adminOnly(s.testProvider))
 	signedIn("GET /api/teams", s.listTeams)
 	signedIn("POST /api/teams", adminOnly(s.createTeam))
 	signedIn("GET /api/teams/{id}", s.getTeam)

@@ -13,6 +13,7 @@ import (
 	"github.com/seriemahq/seriema/internal/dbtest"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/internal/settings"
 )
 
 type client struct {
@@ -28,8 +29,13 @@ func newClient(t *testing.T) *client {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cfgStore, err := settings.NewStore(pool, bytes.Repeat([]byte{7}, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv := httptest.NewServer(New(Deps{
-		Store: directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
+		Settings: cfgStore,
+		Store:    directory.NewStore(pool), Sessions: auth.NewSessions(pool, time.Hour),
 		Limiter: auth.NewLimiter(5, time.Minute), Catalog: cat, DefaultLanguage: "en",
 	}))
 	t.Cleanup(srv.Close)
