@@ -13,6 +13,7 @@ import (
 
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/ingest"
+	"github.com/seriemahq/seriema/internal/outbox"
 )
 
 type Alert struct {
@@ -31,6 +32,10 @@ type Alert struct {
 	Annotations map[string]string `json:"annotations"`
 	CreatedAt   time.Time         `json:"createdAt"`
 	UpdatedAt   time.Time         `json:"updatedAt"`
+	StepsRun    int               `json:"stepsRun"`
+	NextStepAt  *time.Time        `json:"nextStepAt"`
+	Exhausted   bool              `json:"exhausted"`
+	HasPolicy   bool              `json:"hasPolicy"`
 }
 
 type Event struct {
@@ -38,6 +43,8 @@ type Event struct {
 	ActorName string    `json:"actorName"`
 	At        time.Time `json:"at"`
 }
+
+var ErrInvalid = errors.New("invalid alert")
 
 type Store struct{ pool *pgxpool.Pool }
 
@@ -66,13 +73,19 @@ func (s *Store) Receive(ctx context.Context, serviceID string, batch []ingest.Al
 func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) error {
 	var id string
 	if a.Resolved {
-		err := tx.QueryRow(ctx, `UPDATE alerts SET status = 'closed', updated_at = now()
+		err := tx.QueryRow(ctx, `UPDATE alerts SET status = 'closed', next_step_at = NULL, updated_at = now()
 			WHERE service_id = $1 AND dedup_key = $2 AND status <> 'closed' RETURNING id`,
 			serviceID, a.DedupKey).Scan(&id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
 		if err != nil {
+			return err
+		}
+		if err := outbox.Cancel(ctx, tx, id); err != nil {
+			return err
+		}
+		if err := notifyChange(ctx, tx, id, ""); err != nil {
 			return err
 		}
 		return event(ctx, tx, id, "resolved", nil)
@@ -86,8 +99,8 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 	var created bool
 	// xmax is zero only on a row this statement inserted.
 	err := tx.QueryRow(ctx, `INSERT INTO alerts
-		(service_id, dedup_key, title, details, labels, annotations, source_url, priority)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+		(service_id, dedup_key, title, details, labels, annotations, source_url, priority, next_step_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8, (SELECT CASE WHEN policy_id IS NOT NULL THEN now() END FROM services WHERE id = $1))
 		ON CONFLICT (service_id, dedup_key) WHERE status <> 'closed' DO UPDATE SET
 			title = excluded.title, details = excluded.details, labels = excluded.labels,
 			annotations = excluded.annotations, source_url = excluded.source_url,
@@ -101,13 +114,15 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 }
 
 const selectAlerts = `SELECT a.id, a.service_id, s.name, s.team_id, t.name, a.title, a.details, a.source_url,
-	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at
+	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at,
+	a.steps_run, a.next_step_at, a.exhausted, s.policy_id IS NOT NULL
 	FROM alerts a JOIN services s ON s.id = a.service_id JOIN teams t ON t.id = s.team_id`
 
 func scan(row pgx.CollectableRow) (Alert, error) {
 	var a Alert
 	return a, row.Scan(&a.ID, &a.ServiceID, &a.ServiceName, &a.TeamID, &a.TeamName, &a.Title, &a.Details,
-		&a.SourceURL, &a.Status, &a.Priority, &a.Count, &a.Labels, &a.Annotations, &a.CreatedAt, &a.UpdatedAt)
+		&a.SourceURL, &a.Status, &a.Priority, &a.Count, &a.Labels, &a.Annotations, &a.CreatedAt, &a.UpdatedAt,
+		&a.StepsRun, &a.NextStepAt, &a.Exhausted, &a.HasPolicy)
 }
 
 // List returns the newest 200. An empty status means not closed.
@@ -150,7 +165,7 @@ func (s *Store) Move(ctx context.Context, actorID, id, to string) error {
 		from = []string{"open", "acked"}
 	}
 	return directory.Translate(pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx, "UPDATE alerts SET status = $2, updated_at = now() WHERE id = $1 AND status = ANY($3)",
+		tag, err := tx.Exec(ctx, "UPDATE alerts SET status = $2, next_step_at = NULL, updated_at = now() WHERE id = $1 AND status = ANY($3)",
 			id, to, from)
 		if err != nil {
 			return err
@@ -158,9 +173,46 @@ func (s *Store) Move(ctx context.Context, actorID, id, to string) error {
 		if tag.RowsAffected() == 0 {
 			return directory.ErrConflict
 		}
+		if err := outbox.Cancel(ctx, tx, id); err != nil {
+			return err
+		}
+		if err := notifyChange(ctx, tx, id, actorID); err != nil {
+			return err
+		}
 		if err := event(ctx, tx, id, to, actorID); err != nil {
 			return err
 		}
 		return directory.Audit(ctx, tx, actorID, to, "alert", id)
 	}))
+}
+
+// Create opens an alert by hand.
+func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details string, priority int) (string, error) {
+	title = strings.TrimSpace(title)
+	if title == "" || len(title) > 200 || len(details) > 4000 || priority < 1 || priority > 5 {
+		return "", ErrInvalid
+	}
+	var id string
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `INSERT INTO alerts (service_id, dedup_key, title, details, labels, annotations, priority, next_step_at)
+			SELECT id, 'manual:' || uuidv7(), $2, $3, '{}', '{}', $4, CASE WHEN policy_id IS NOT NULL THEN now() END
+			FROM services WHERE id = $1 RETURNING id`, serviceID, title, details, priority).Scan(&id); err != nil {
+			return err
+		}
+		if err := event(ctx, tx, id, "opened", actorID); err != nil {
+			return err
+		}
+		return directory.Audit(ctx, tx, actorID, "create", "alert", id)
+	})
+	return id, directory.Translate(err)
+}
+
+// notifyChange tells, once per destination, the people who were warned and asked for updates.
+func notifyChange(ctx context.Context, tx pgx.Tx, alertID, actorID string) error {
+	_, err := tx.Exec(ctx, `INSERT INTO notifications (alert_id, user_id, kind, provider, address, lang, run_at)
+		SELECT DISTINCT n.alert_id, n.user_id, 'change', n.provider, n.address, n.lang, now()
+		FROM notifications n JOIN users u ON u.id = n.user_id
+		WHERE n.alert_id = $1 AND n.kind = 'alert' AND n.status = 'sent' AND u.notify_changes
+		AND u.id::text <> $2`, alertID, actorID)
+	return err
 }
