@@ -1,0 +1,45 @@
+package api
+
+import (
+	"fmt"
+	"testing"
+)
+
+func (c *client) login(email, password string) {
+	c.t.Helper()
+	c.expect(200, "POST", "/api/login", map[string]any{"email": email, "password": password})
+}
+
+func TestPermissions(t *testing.T) {
+	a := newClient(t)
+	a.setup()
+	bob := a.expect(201, "POST", "/api/users", map[string]any{"name": "Bob", "email": "bob@x.test",
+		"password": "test-password-1", "role": "member"})
+	team := a.expect(201, "POST", "/api/teams", map[string]any{"name": "Platform"})
+	teamURL := fmt.Sprintf("/api/teams/%.0f", team["id"])
+	memberURL := fmt.Sprintf("%s/members/%.0f", teamURL, bob["id"])
+	bobURL := fmt.Sprintf("/api/users/%.0f", bob["id"])
+
+	b := a.fresh()
+	b.login("bob@x.test", "test-password-1")
+	b.expect(403, "POST", "/api/users", map[string]any{})
+	b.expect(403, "PATCH", bobURL, map[string]any{"role": "admin"})
+	b.expect(403, "POST", "/api/teams", map[string]any{"name": "Other"})
+	b.expect(403, "PUT", memberURL, map[string]any{"role": "manager"})
+
+	a.expect(204, "PUT", memberURL, map[string]any{"role": "manager"})
+	if b.expect(200, "GET", teamURL, nil)["canManage"] != true {
+		t.Fatal("manager should manage")
+	}
+	b.expect(200, "PATCH", teamURL, map[string]any{"name": "Platform SRE"})
+	b.expect(403, "DELETE", teamURL, nil)
+
+	a.expect(400, "PUT", memberURL, map[string]any{"role": "boss"})
+	a.expect(409, "POST", "/api/teams", map[string]any{"name": "platform sre"})
+	a.expect(200, "PATCH", bobURL, map[string]any{"active": false})
+	b.expect(401, "GET", "/api/me", nil)
+
+	a.expect(204, "DELETE", memberURL, nil)
+	a.expect(204, "DELETE", teamURL, nil)
+	a.expect(404, "GET", teamURL, nil)
+}
