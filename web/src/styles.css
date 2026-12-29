@@ -459,4 +459,4 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .contact-warning svg { flex: none; width: 1.2rem; height: 1.2rem; color: var(--warn); }
 .contact-warning p { flex: 1 1 16rem; margin: 0; color: inherit; }
 .contact-warning a { font-weight: 600; white-space: nowrap; }
-.contact-settings form.inline .guide { flex: 1 0 100%; }
+.contact-settings form.inline .guide { flex: 1 0 100%; order: 1; }
