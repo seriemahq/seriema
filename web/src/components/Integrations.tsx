@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { api, useAsync, type ApiKey, type General, type Policy, type Service, type Team } from '../api'
 import { snippet, type KeyKind } from '../snippet'
 import { ErrorText, Field } from './Field'
+import { HeartbeatList, NewHeartbeat } from './Heartbeats'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { Select } from './Select'
 
 const kinds: Record<KeyKind, string> = { alertmanager: 'Alertmanager', grafana: 'Grafana', generic: 'Webhook' }
-type Open = { kind: 'service'; service?: Service } | { kind: 'key'; service: Service }
+type Open = { kind: 'service'; service?: Service } | { kind: 'key'; service: Service } | { kind: 'heartbeat'; service: Service }
 
 export function Integrations() {
   const { t, i18n } = useTranslation()
@@ -76,6 +77,7 @@ export function Integrations() {
               <div><h2>{s.name}</h2><p className="hint">{s.teamName}</p></div>
               <div className="buttons">
                 <button className="quiet" onClick={() => show({ kind: 'key', service: s })}>{t('keys.new')}</button>
+                <button className="quiet" onClick={() => show({ kind: 'heartbeat', service: s })}>{t('heartbeat.new')}</button>
                 <button className="quiet" onClick={() => show({ kind: 'service', service: s })}>{t('services.edit')}</button>
                 <button className="quiet" onClick={() => remove(s)}>{t('services.delete')}</button>
               </div>
@@ -89,6 +91,16 @@ export function Integrations() {
                 ? <p>{t('policy.default')}</p>
                 : <p className="warning">{t('policy.silent')}</p>)}
             </div>
+            <div className="service-policy">
+              <Select label={t('maintenance.title')} value={s.maintenanceUntil ? 'on' : '0'}
+                onChange={(v) => { if (v !== 'on') void change(() => api('PUT', `/services/${s.id}/maintenance`, { hours: Number(v) })) }}
+                options={[
+                  ...(s.maintenanceUntil ? [{ value: 'on', label: t('maintenance.until', { time: day.format(new Date(s.maintenanceUntil)) }) }] : []),
+                  { value: '0', label: t('maintenance.off') },
+                  ...[1, 2, 4].map((n) => ({ value: String(n), label: t('maintenance.hours', { count: n }) }))]} />
+              {s.maintenanceUntil && <p className="warning">{t('maintenance.on')}</p>}
+            </div>
+            <HeartbeatList service={s} onChange={() => void load()} />
             <ul>
               {s.keys.map((k) => (
                 <li key={k.id}>
@@ -103,6 +115,10 @@ export function Integrations() {
           </article>
         ))}
       </div>
+
+      {open?.kind === 'heartbeat' && (
+        <NewHeartbeat service={open.service} base={base} onClose={() => show()} onCreated={() => void load()} />
+      )}
 
       {open?.kind === 'service' && (
         <Modal title={open.service ? t('services.edit') : t('services.new')} onClose={() => show()}>

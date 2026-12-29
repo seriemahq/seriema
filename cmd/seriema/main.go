@@ -11,6 +11,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/seriemahq/seriema/internal/alert"
@@ -22,6 +23,7 @@ import (
 	"github.com/seriemahq/seriema/internal/db"
 	"github.com/seriemahq/seriema/internal/directory"
 	"github.com/seriemahq/seriema/internal/i18n"
+	"github.com/seriemahq/seriema/internal/metrics"
 	"github.com/seriemahq/seriema/internal/settings"
 	"github.com/seriemahq/seriema/web"
 )
@@ -73,6 +75,14 @@ func run() error {
 		})
 	})
 	go work(ctx, policies, sender, cfgStore, cfg.DefaultLanguage)
+	go tend(ctx, alerts, cfgStore, cat, cfg.DefaultLanguage)
+	if cfg.MetricsAddr != "" {
+		go func() {
+			m := &http.Server{Addr: cfg.MetricsAddr, Handler: metrics.Handler(pool), ReadHeaderTimeout: 10 * time.Second}
+			log.Printf("metrics on %s", cfg.MetricsAddr)
+			log.Print(m.ListenAndServe())
+		}()
+	}
 	handler := api.New(api.Deps{
 		Contacts: contacts, Queue: queue, Policies: policies, Links: links, Dispatch: sender,
 		CodeLimiter: auth.NewLimiter(5, 10*time.Minute), Actions: actions,
@@ -111,6 +121,37 @@ func work(ctx context.Context, p *escalation.Store, d *dispatch.Dispatcher, s *s
 		}
 		if err := d.Run(ctx, time.Now()); err != nil {
 			log.Printf("dispatch: %v", err)
+		}
+	}
+}
+
+// tend watches the heartbeats and, once an hour, closes and forgets old alerts.
+func tend(ctx context.Context, alerts *alert.Store, s *settings.Store, cat *i18n.Catalog, fallback string) {
+	var cleaned time.Time
+	for now := range time.Tick(10 * time.Second) {
+		g, err := s.General(ctx)
+		if err != nil {
+			log.Printf("worker: %v", err)
+			continue
+		}
+		title := func(name string) string {
+			return strings.ReplaceAll(cat.T(cmp.Or(g.Language, fallback), "msg.heartbeat"), "{name}", name)
+		}
+		for {
+			found, err := alerts.Silent(ctx, now, title)
+			if err != nil {
+				log.Printf("heartbeats: %v", err)
+			}
+			if err != nil || !found {
+				break
+			}
+		}
+		if now.Sub(cleaned) >= time.Hour {
+			if err := alerts.Housekeeping(ctx, now, g.AutoCloseDays, g.CleanupDays); err != nil {
+				log.Printf("housekeeping: %v", err)
+			} else {
+				cleaned = now
+			}
 		}
 	}
 }

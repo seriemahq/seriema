@@ -25,5 +25,6 @@
   "msg.reply.stopped": "Detenido. Envíe START para volver a recibir alertas.",
   "msg.reply.started": "Volverá a recibir alertas.",
   "msg.reply.stopped_voice": "No recibirá más llamadas. Verifique el número en su perfil para activarlas de nuevo.",
-  "msg.reply.sms_help": "Responda con el número de la alerta seguido de a para reconocer o c para cerrar. STOP detiene los mensajes."
+  "msg.reply.sms_help": "Responda con el número de la alerta seguido de a para reconocer o c para cerrar. STOP detiene los mensajes.",
+  "msg.heartbeat": "Heartbeat detenido: {name}"
 }

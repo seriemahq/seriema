@@ -563,3 +563,12 @@ dialog:has(.steps) .dialog-body { max-height: 70vh; overflow-y: auto; }
 .comment { display: grid; justify-items: end; gap: .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .comment textarea { width: 100%; padding: .55rem .7rem; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--field-line); border-radius: 8px; resize: vertical; }
 .comment textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+
+/* Choosing and acting on several at once */
+.choices { border: 1px solid var(--line); border-radius: 8px; padding: .4rem .7rem; max-height: 11rem; overflow: auto; min-width: 0; }
+.choices legend { font-weight: 500; padding: 0 .3rem; }
+.choices label, .bulk label { display: flex; align-items: center; gap: .55rem; padding: .25rem 0; }
+.choices small { color: var(--muted); }
+.choices input, .bulk input, .alerts li > input { flex: none; width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .5rem 1.7rem; border-bottom: 1px solid var(--line); margin: 0; }
+@media (max-width: 760px) { .bulk { padding-inline: 1rem; } }

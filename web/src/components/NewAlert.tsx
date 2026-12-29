@@ -11,25 +11,40 @@ export function NewAlert({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const { error, run } = useAsync()
   const [services, setServices] = useState<{ id: string; name: string; teamName: string }[]>([])
-  const [serviceId, setService] = useState('')
+  const [chosen, setChosen] = useState<string[]>([])
   const [priority, setPriority] = useState('2')
   useEffect(() => { void run(async () => setServices(await api<typeof services>('GET', '/services/names'))) }, [])
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     await run(async () => {
-      const { id } = await api<{ id: string }>('POST', '/alerts', {
-        serviceId, priority: Number(priority), title: form.get('title'), details: form.get('details'),
-        playbookUrl: form.get('playbookUrl'), graphUrl: form.get('graphUrl'),
-      })
-      navigate(`/alerts/${id}`)
+      // One alert per service, each escalating on its own.
+      const ids: string[] = []
+      for (const serviceId of chosen) {
+        const { id } = await api<{ id: string }>('POST', '/alerts', {
+          serviceId, priority: Number(priority), title: form.get('title'), details: form.get('details'),
+          playbookUrl: form.get('playbookUrl'), graphUrl: form.get('graphUrl'),
+        })
+        ids.push(id)
+      }
+      if (ids.length === 1) navigate(`/alerts/${ids[0]}`)
+      else onClose()
     })
   }
   return (
     <Modal title={t('alerts.new')} onClose={onClose}>
       <form onSubmit={(e) => void submit(e)}>
-        <Select label={t('alerts.service')} value={serviceId} onChange={setService}
-          options={[{ value: '', label: t('alerts.choose') }, ...services.map((s) => ({ value: s.id, label: `${s.name} · ${s.teamName}` }))]} />
+        <fieldset className="choices">
+          <legend>{t('alerts.services')}</legend>
+          {services.length === 0 && <p className="hint">{t('alerts.choose')}</p>}
+          {services.map((s) => (
+            <label key={s.id}>
+              <input type="checkbox" checked={chosen.includes(s.id)}
+                onChange={(e) => setChosen(e.target.checked ? [...chosen, s.id] : chosen.filter((x) => x !== s.id))} />
+              <span>{s.name} <small>{s.teamName}</small></span>
+            </label>
+          ))}
+        </fieldset>
         <Field label={t('alerts.titleField')} name="title" maxLength={200} />
         <Field label={t('alerts.details')} name="details" required={false} maxLength={4000} />
         <Field label={t('alerts.playbookUrl')} name="playbookUrl" type="url" required={false} placeholder="https://…" maxLength={2000} />
@@ -39,7 +54,7 @@ export function NewAlert({ onClose }: { onClose: () => void }) {
         <ErrorText code={error} />
         <div className="form-actions">
           <button type="button" className="quiet" onClick={onClose}>{t('action.cancel')}</button>
-          <button disabled={!serviceId}>{t('alerts.open_new')}</button>
+          <button disabled={chosen.length === 0}>{t('alerts.open_new')}</button>
         </div>
       </form>
     </Modal>

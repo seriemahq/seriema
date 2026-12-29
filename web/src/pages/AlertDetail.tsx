@@ -7,13 +7,14 @@ import { Icon } from '../components/Icon'
 import { Linked } from '../components/Linked'
 import { ProviderLogo, providerNames } from '../components/ProviderLogo'
 import { Response } from '../components/Response'
+import { Select } from '../components/Select'
 import { duration } from '../duration'
 import { alertLinks, isWeb } from '../links'
 
 type Detail = { alert: Alert; events: AlertEvent[]; canAct: boolean; notifications: SentNotice[] }
 
 const tones: Record<AlertEvent['kind'], string> = {
-  opened: 'bad', comment: 'note', acked: 'mid', closed: 'good', resolved: 'good', escalated: 'mid', skipped: 'mid', exhausted: 'bad',
+  opened: 'bad', comment: 'note', acked: 'mid', closed: 'good', resolved: 'good', escalated: 'mid', skipped: 'mid', exhausted: 'bad', expired: 'good',
 }
 
 export function AlertDetail() {
@@ -49,7 +50,7 @@ export function AlertDetail() {
   }
   const last = (...kinds: AlertEvent['kind'][]) => [...events].reverse().find((e) => kinds.includes(e.kind))
   const answered = events.find((e) => e.kind === 'acked')
-  const state = alert.status === 'acked' ? last('acked') : alert.status === 'closed' ? last('closed', 'resolved') : undefined
+  const state = alert.status === 'acked' ? last('acked') : alert.status === 'closed' ? last('closed', 'resolved', 'expired') : undefined
   const labels = Object.entries(alert.labels)
   // What is already a button above is not repeated here.
   const { used } = alertLinks(alert)
@@ -91,6 +92,9 @@ export function AlertDetail() {
               {state && <p>{at(state.at)}</p>}
               {alert.status === 'open' && alert.nextStepAt && <p>{t('alerts.next', { at: when.format(new Date(alert.nextStepAt)) })}</p>}
               {alert.status === 'open' && alert.exhausted && <p>{t('alerts.exhausted')}</p>}
+              {alert.status === 'open' && alert.maintenanceUntil && (
+                <p>{t('maintenance.held', { time: when.format(new Date(alert.maintenanceUntil)) })}</p>
+              )}
               {alert.status === 'open' && !alert.notifies && <p>{t('policy.silent')}</p>}
             </div>
           </div>
@@ -141,6 +145,12 @@ export function AlertDetail() {
               )}
               <div><dt>{t('alerts.times')}</dt><dd>{alert.count}</dd></div>
             </dl>
+            {canAct && (
+              <Select label={t('alerts.noise')} value={alert.noiseReason}
+                onChange={(reason) => void run(() => api('PUT', `/alerts/${id}/noise`, { reason })).then(load)}
+                options={['', 'false_positive', 'not_actionable', 'duplicate', 'test']
+                  .map((v) => ({ value: v, label: t(`alerts.noise_${v || 'none'}`) }))} />
+            )}
           </section>
           <section className="dash-card" aria-labelledby="notices">
             <h2 id="notices">{t('alerts.notices')}</h2>

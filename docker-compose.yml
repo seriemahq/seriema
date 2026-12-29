@@ -7,6 +7,7 @@ services:
       SERIEMA_DATABASE_URL: postgres://seriema:${POSTGRES_PASSWORD:-seriema}@postgres:5432/seriema?sslmode=disable
       SERIEMA_SECURE_COOKIES: ${SERIEMA_SECURE_COOKIES:-false}
       SERIEMA_SECRET_KEY: ${SERIEMA_SECRET_KEY:-}
+      SERIEMA_METRICS_ADDR: ${SERIEMA_METRICS_ADDR:-}
     depends_on:
       postgres: { condition: service_healthy }
   postgres:

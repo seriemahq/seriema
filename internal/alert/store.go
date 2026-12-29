@@ -39,7 +39,9 @@ type Alert struct {
 	Exhausted   bool              `json:"exhausted"`
 	// Notifies is false when nothing says whom to call: no policy, and a team
 	// without schedules.
-	Notifies bool `json:"notifies"`
+	Notifies         bool       `json:"notifies"`
+	NoiseReason      string     `json:"noiseReason"`
+	MaintenanceUntil *time.Time `json:"maintenanceUntil"` // only while it lasts
 }
 
 type Event struct {
@@ -121,14 +123,16 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 
 const selectAlerts = `SELECT a.id, a.service_id, s.name, s.team_id, t.name, a.title, a.details, a.source_url,
 	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at,
-	a.steps_run, a.next_step_at, a.exhausted, (s.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id))
+	a.steps_run, a.next_step_at, a.exhausted, (s.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id)),
+	a.noise_reason, CASE WHEN s.maintenance_until > now() THEN s.maintenance_until END
 	FROM alerts a JOIN services s ON s.id = a.service_id JOIN teams t ON t.id = s.team_id`
 
 func scan(row pgx.CollectableRow) (Alert, error) {
 	var a Alert
 	return a, row.Scan(&a.ID, &a.ServiceID, &a.ServiceName, &a.TeamID, &a.TeamName, &a.Title, &a.Details,
 		&a.SourceURL, &a.Status, &a.Priority, &a.Count, &a.Labels, &a.Annotations, &a.CreatedAt, &a.UpdatedAt,
-		&a.StepsRun, &a.NextStepAt, &a.Exhausted, &a.Notifies)
+		&a.StepsRun, &a.NextStepAt, &a.Exhausted, &a.Notifies,
+		&a.NoiseReason, &a.MaintenanceUntil)
 }
 
 // List returns the newest 200. An empty status means not closed.

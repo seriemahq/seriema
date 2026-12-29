@@ -25,5 +25,6 @@
   "msg.reply.stopped": "Stopped. Send START to receive alerts again.",
   "msg.reply.started": "You will receive alerts again.",
   "msg.reply.stopped_voice": "You will not be called again. Verify the number in your profile to turn calls back on.",
-  "msg.reply.sms_help": "Reply with the number from the alert followed by a to acknowledge or c to close. STOP ends the messages."
+  "msg.reply.sms_help": "Reply with the number from the alert followed by a to acknowledge or c to close. STOP ends the messages.",
+  "msg.heartbeat": "Heartbeat stopped: {name}"
 }

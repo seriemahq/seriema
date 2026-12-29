@@ -69,3 +69,25 @@ The `severity` label sets it: `critical` P1, `error` P2, `warning` P3, `info` P4
 The alert screen shows the playbook and the graphs in front. Send them as annotations of the alert rule:
 `runbook_url` for the playbook and `dashboard_url` for the graph. Grafana panel and dashboard links are read on
 their own. In the generic webhook, send them inside `annotations`.
+
+## Heartbeats
+
+For a job that must run regularly, create a heartbeat on the service (Settings, Integrations) and call its address
+at the end of each run. If it stays silent longer than the limit, an alert opens; the next call closes it.
+
+```bash
+curl -fsS https://your-address/api/heartbeat/hb_...
+```
+
+## Maintenance mode
+
+Turn it on for 1, 2 or 4 hours on a service. Alerts are still recorded, but nobody is notified until it ends;
+those still open then start their escalation from the first step.
+
+## Old alerts
+
+Under Settings, General, choose after how many days untouched alerts are closed and closed ones deleted.
+
+## Prometheus metrics
+
+Set `SERIEMA_METRICS_ADDR`, for example `:9090`, to serve `/metrics` on that port. Do not expose it to the internet.

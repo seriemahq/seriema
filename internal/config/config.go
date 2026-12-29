@@ -8,6 +8,7 @@ import (
 
 type Config struct {
 	Addr            string
+	MetricsAddr     string // empty turns the metrics off
 	DatabaseURL     string
 	DefaultLanguage string
 	SecureCookies   bool
@@ -17,6 +18,7 @@ type Config struct {
 func Load(getenv func(string) string) (Config, error) {
 	c := Config{
 		Addr:            or(getenv("SERIEMA_ADDR"), ":8080"),
+		MetricsAddr:     getenv("SERIEMA_METRICS_ADDR"),
 		DatabaseURL:     getenv("SERIEMA_DATABASE_URL"),
 		DefaultLanguage: or(getenv("SERIEMA_DEFAULT_LANGUAGE"), "en"),
 		SecureCookies:   getenv("SERIEMA_SECURE_COOKIES") != "false",

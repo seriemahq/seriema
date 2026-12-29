@@ -25,5 +25,6 @@
   "msg.reply.stopped": "Parado. Envie START para voltar a receber alertas.",
   "msg.reply.started": "Você voltará a receber alertas.",
   "msg.reply.stopped_voice": "Você não receberá mais ligações. Verifique o número no seu perfil para ligar de novo.",
-  "msg.reply.sms_help": "Responda com o número do alerta seguido de a para reconhecer ou c para fechar. STOP encerra as mensagens."
+  "msg.reply.sms_help": "Responda com o número do alerta seguido de a para reconhecer ou c para fechar. STOP encerra as mensagens.",
+  "msg.heartbeat": "Heartbeat parou: {name}"
 }

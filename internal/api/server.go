@@ -81,6 +81,13 @@ func New(d Deps) http.Handler {
 	})
 	public("POST /api/twilio/sms", s.smsReceived)
 	public("POST /api/twilio/voice", s.keyPressed)
+	public("GET /api/heartbeat/{token}", s.heartbeat)
+	public("POST /api/heartbeat/{token}", s.heartbeat)
+	signedIn("POST /api/services/{id}/heartbeats", adminOnly(s.createHeartbeat))
+	signedIn("DELETE /api/heartbeats/{id}", adminOnly(s.deleteHeartbeat))
+	signedIn("PUT /api/services/{id}/maintenance", adminOnly(s.maintenance))
+	signedIn("POST /api/alerts/bulk", s.bulk)
+	signedIn("PUT /api/alerts/{id}/noise", s.noise)
 	public("GET /api/status", s.status)
 	public("POST /api/setup", s.setup)
 	public("POST /api/login", s.login)
@@ -159,6 +166,7 @@ func csrf(next http.Handler) http.Handler {
 		safe := r.Method == http.MethodGet || r.Method == http.MethodHead ||
 			strings.HasPrefix(r.URL.Path, "/api/ingest/") ||
 			strings.HasPrefix(r.URL.Path, "/api/twilio/") // signed by Twilio
+		safe = safe || strings.HasPrefix(r.URL.Path, "/api/heartbeat/") // the token is the credential
 		if !safe && r.Header.Get("X-Requested-With") != "seriema" {
 			writeError(w, errForbidden)
 			return

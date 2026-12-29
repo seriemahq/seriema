@@ -69,3 +69,25 @@ La etiqueta `severity` la define: `critical` P1, `error` P2, `warning` P3, `info
 La pantalla de la alerta muestra el playbook y los gráficos en primer plano. Envíelos como anotaciones de la
 regla: `runbook_url` para el playbook y `dashboard_url` para el gráfico. Los enlaces de panel y dashboard de
 Grafana se leen solos. En el webhook genérico, envíelos dentro de `annotations`.
+
+## Heartbeats
+
+Para una tarea que debe ejecutarse con frecuencia, cree un heartbeat en el servicio (Configuración, Integraciones) y
+llame a su dirección al final de cada ejecución. Si calla más que el límite, se abre una alerta; la llamada siguiente la cierra.
+
+```bash
+curl -fsS https://su-direccion/api/heartbeat/hb_...
+```
+
+## Modo mantenimiento
+
+Actívelo durante 1, 2 o 4 horas en un servicio. Las alertas se siguen registrando, pero nadie recibe aviso hasta que
+termine; las que sigan abiertas empiezan el escalado desde el primer paso.
+
+## Alertas antiguas
+
+En Configuración, General, elija tras cuántos días se cierran las alertas sin movimiento y se borran las cerradas.
+
+## Métricas Prometheus
+
+Defina `SERIEMA_METRICS_ADDR`, por ejemplo `:9090`, para servir `/metrics` en ese puerto. No lo exponga a internet.

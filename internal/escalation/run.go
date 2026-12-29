@@ -19,6 +19,7 @@ func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, err
 		var run int
 		err := tx.QueryRow(ctx, `SELECT a.id, v.policy_id, a.steps_run FROM alerts a JOIN services v ON v.id = a.service_id
 			WHERE a.status = 'open' AND a.next_step_at <= $1
+			AND (v.maintenance_until IS NULL OR v.maintenance_until <= $1)
 			ORDER BY a.next_step_at FOR UPDATE OF a SKIP LOCKED LIMIT 1`, now).Scan(&alertID, &policyID, &run)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil

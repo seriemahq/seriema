@@ -18,7 +18,8 @@ export function GeneralSettings() {
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setSaved(false)
-    const body = Object.fromEntries(new FormData(e.currentTarget))
+    const form = Object.fromEntries(new FormData(e.currentTarget))
+    const body = { ...form, autoCloseDays: Number(form.autoCloseDays), cleanupDays: Number(form.cleanupDays) }
     setSaved(await run(() => api('PUT', '/settings', body)))
   }
   return (
@@ -33,6 +34,10 @@ export function GeneralSettings() {
           options={[...new Set(['UTC', general.timezone, ...zones])].map((z) => ({ value: z, label: z }))} />
         <Select label={t('settings.emailProvider')} name="emailProvider" defaultValue={general.emailProvider}
           options={[{ value: '', label: t('settings.automatic') }, { value: 'smtp', label: 'SMTP' }, { value: 'resend', label: 'Resend' }]} />
+        <Field label={t('settings.autoClose')} hint={t('settings.autoCloseHint')} name="autoCloseDays" type="number"
+          min={0} max={3650} defaultValue={general.autoCloseDays} />
+        <Field label={t('settings.cleanup')} hint={t('settings.cleanupHint')} name="cleanupDays" type="number"
+          min={0} max={3650} defaultValue={general.cleanupDays} />
         <ErrorText code={error} />
         {saved && <p role="status">{t('profile.saved')}</p>}
         <button>{t('action.save')}</button>

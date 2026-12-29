@@ -73,3 +73,35 @@ test('the link in a message acknowledges without signing in', async ({ page, bro
   await expect(anonymous.getByRole('button', { name: 'Reconhecer' })).toBeHidden()
   await anonymous.screenshot({ path: 'test-results/ack-link.png' })
 })
+
+test('a heartbeat, maintenance and acknowledging several alerts', async ({ page }) => {
+  const H = { 'X-Requested-With': 'seriema' }
+  await page.request.post('/api/login', { headers: H, data: { email: 'ana@seriema.test', password: 'test-password-1' } })
+  const services = await (await page.request.get('/api/services')).json()
+  const name = services[0].name as string
+
+  await page.goto('/settings/integrations')
+  const card = page.getByRole('article', { name })
+  await card.getByRole('button', { name: 'Novo heartbeat' }).click()
+  await page.getByRole('textbox', { name: 'Nome' }).fill('backup')
+  await page.getByRole('button', { name: 'Criar heartbeat' }).click()
+  const command = await page.getByRole('dialog').locator('pre').innerText()
+  expect(command).toContain('/api/heartbeat/hb_')
+  await page.request.get(command.split(' ').at(-1)!)
+  await page.reload()
+  await expect(card.getByRole('list', { name: 'Heartbeats' })).toContainText('Batendo')
+
+  await card.getByRole('combobox', { name: 'Modo manutenção' }).click()
+  await page.getByRole('option', { name: 'Por 1 hora' }).click()
+  await expect(card).toContainText('ninguém é avisado')
+
+  for (const title of ['Um', 'Dois']) {
+    await page.request.post('/api/alerts', { headers: H, data: { serviceId: services[0].id, title, priority: 3 } })
+  }
+  await page.goto('/alerts')
+  await page.getByRole('checkbox', { name: 'Selecionar Um' }).check()
+  await page.getByRole('checkbox', { name: 'Selecionar Dois' }).check()
+  await expect(page.getByText('2 selecionados')).toBeVisible()
+  await page.getByRole('main').getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('link', { name: 'Dois' })).toBeHidden()
+})
