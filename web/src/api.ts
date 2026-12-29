@@ -57,3 +57,7 @@ export type Provider = { kind: ProviderKind; enabled: boolean; config: ProviderC
 
 export type ApiKey = { id: string; name: string; kind: 'alertmanager' | 'grafana' | 'generic'; last4: string; createdAt: string; lastUsedAt: string | null }
 export type Service = { id: string; teamId: string; teamName: string; name: string; description: string; keys: ApiKey[] }
+
+export type AlertStatus = 'open' | 'acked' | 'closed'
+export type Alert = { id: string; serviceId: string; serviceName: string; teamId: string; teamName: string; title: string; details: string; sourceUrl: string; status: AlertStatus; priority: number; count: number; labels: Record<string, string>; annotations: Record<string, string>; createdAt: string; updatedAt: string }
+export type AlertEvent = { kind: 'opened' | 'acked' | 'closed' | 'resolved'; actorName: string; at: string }

@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { api, type User } from './api'
 import { Layout } from './components/Layout'
 import i18n from './i18n'
+import { AlertDetail } from './pages/AlertDetail'
+import { Alerts } from './pages/Alerts'
 import { Login } from './pages/Login'
 import { OnCall } from './pages/OnCall'
 import { People } from './pages/People'
@@ -40,6 +42,8 @@ export function App() {
       <Layout me={state.user} onLogout={logout}>
         <Routes>
           <Route path="/on-call" element={<OnCall />} />
+          <Route path="/alerts" element={<Alerts />} />
+          <Route path="/alerts/:id" element={<AlertDetail />} />
           <Route path="/teams" element={<Teams me={state.user} />} />
           <Route path="/teams/:id/:tab?" element={<TeamDetail me={state.user} />} />
           <Route path="/schedules/:id/:tab?" element={<ScheduleDetail me={state.user} />} />

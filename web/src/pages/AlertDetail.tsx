@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router-dom'
+import { api, useAsync, type Alert, type AlertEvent } from '../api'
+import { ErrorText } from '../components/Field'
+
+type Detail = { alert: Alert; events: AlertEvent[]; canAct: boolean }
+
+export function AlertDetail() {
+  const { t, i18n } = useTranslation()
+  const { id } = useParams()
+  const { error, run } = useAsync()
+  const [detail, setDetail] = useState<Detail>()
+  const load = () => run(async () => setDetail(await api<Detail>('GET', `/alerts/${id}`)))
+  useEffect(() => { void load() }, [id])
+  if (!detail) return <ErrorText code={error} />
+
+  const { alert, events, canAct } = detail
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'medium' })
+  async function act(action: 'ack' | 'close') {
+    // Reload either way: a conflict means someone else got there first.
+    const ok = await run(() => api('POST', `/alerts/${id}/${action}`))
+    if (ok) await load()
+  }
+  const pairs = Object.entries({ ...alert.labels, ...alert.annotations })
+
+  return (
+    <>
+      <header className="team-head">
+        <Link className="back" to="/alerts">{t('nav.alerts')} /</Link>
+        <h1>{alert.title}</h1>
+        <p>
+          <span className={`priority p${alert.priority}`}>P{alert.priority}</span>{' '}
+          <span className={`tag ${alert.status}`}>{t(`alerts.${alert.status}`)}</span>{' '}
+          {alert.serviceName} · <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link>
+        </p>
+        <div className="actions">
+          {canAct && alert.status === 'open' && <button onClick={() => void act('ack')}>{t('alerts.ack')}</button>}
+          {canAct && alert.status !== 'closed' && (
+            <button className="quiet" onClick={() => void act('close')}>{t('alerts.close')}</button>
+          )}
+          {alert.sourceUrl && (
+            <a href={alert.sourceUrl} target="_blank" rel="noreferrer noopener">{t('alerts.source')}</a>
+          )}
+        </div>
+      </header>
+      <section className="settings">
+        <ErrorText code={error} />
+        {alert.details && <p className="details">{alert.details}</p>}
+        {pairs.length > 0 && (
+          <dl className="labels">{pairs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        )}
+        <h2>{t('alerts.timeline')}</h2>
+        <ol className="events">
+          {events.map((e, i) => (
+            <li key={i}>
+              <time dateTime={e.at}>{when.format(new Date(e.at))}</time>
+              {t(`alerts.event_${e.kind}`, { name: e.actorName })}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )
+}
