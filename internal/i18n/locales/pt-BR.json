@@ -10,5 +10,7 @@
   "msg.closed": "Fechado: {title}",
   "msg.summary": "{count} alertas esperando por você.",
   "msg.code.subject": "Código de verificação do Seriema",
-  "msg.code.text": "Seu código é {code}. Vale por 10 minutos."
+  "msg.code.text": "Seu código é {code}. Vale por 10 minutos.",
+  "msg.button.ack": "Reconhecer",
+  "msg.button.close": "Fechar"
 }

@@ -10,5 +10,7 @@
   "msg.closed": "Closed: {title}",
   "msg.summary": "{count} alerts are waiting for you.",
   "msg.code.subject": "Seriema verification code",
-  "msg.code.text": "Your code is {code}. It expires in 10 minutes."
+  "msg.code.text": "Your code is {code}. It expires in 10 minutes.",
+  "msg.button.ack": "Acknowledge",
+  "msg.button.close": "Close"
 }

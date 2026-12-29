@@ -61,3 +61,13 @@ func TestSendsWithALinkAndNoDetails(t *testing.T) {
 		t.Fatalf("message = %q", all)
 	}
 }
+
+func TestButtonsFollowTheState(t *testing.T) {
+	cat, _ := i18n.New()
+	d := &Dispatcher{Catalog: cat}
+	for status, want := range map[string]int{"open": 2, "acked": 1, "closed": 0} {
+		if got := d.buttons("pt-BR", "n", status); len(got) != want {
+			t.Errorf("%s: %d buttons", status, len(got))
+		}
+	}
+}
