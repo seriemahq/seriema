@@ -1,0 +1,111 @@
+package directory
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+)
+
+type Team struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+type Member struct {
+	UserID int64  `json:"userId"`
+	Name   string `json:"name"`
+	Email  string `json:"email"`
+	Role   string `json:"role"`
+}
+
+func scanTeam(row pgx.Row) (Team, error) {
+	var t Team
+	err := row.Scan(&t.ID, &t.Name, &t.Description)
+	return t, translate(err)
+}
+
+func (s *Store) CreateTeam(ctx context.Context, actorID int64, name, description string) (Team, error) {
+	var t Team
+	err := s.write(ctx, func(tx pgx.Tx) error {
+		var err error
+		t, err = scanTeam(tx.QueryRow(ctx,
+			"INSERT INTO teams (name, description) VALUES ($1,$2) RETURNING id, name, description", name, description))
+		if err != nil {
+			return err
+		}
+		return audit(ctx, tx, actorID, "create", "team", t.ID)
+	})
+	return t, err
+}
+
+func (s *Store) Teams(ctx context.Context) ([]Team, error) {
+	rows, err := s.pool.Query(ctx, "SELECT id, name, description FROM teams ORDER BY lower(name)")
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Team, error) { return scanTeam(r) })
+}
+
+func (s *Store) Team(ctx context.Context, id int64) (Team, error) {
+	return scanTeam(s.pool.QueryRow(ctx, "SELECT id, name, description FROM teams WHERE id = $1", id))
+}
+
+func (s *Store) UpdateTeam(ctx context.Context, actorID, id int64, name, description string) (Team, error) {
+	var t Team
+	err := s.write(ctx, func(tx pgx.Tx) error {
+		var err error
+		t, err = scanTeam(tx.QueryRow(ctx,
+			"UPDATE teams SET name = $2, description = $3 WHERE id = $1 RETURNING id, name, description",
+			id, name, description))
+		if err != nil {
+			return err
+		}
+		return audit(ctx, tx, actorID, "update", "team", id)
+	})
+	return t, err
+}
+
+// exec runs one team statement and records it; no affected row means not found.
+func (s *Store) exec(ctx context.Context, actorID, teamID int64, action, sql string, args ...any) error {
+	return s.write(ctx, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, sql, args...)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return audit(ctx, tx, actorID, action, "team", teamID)
+	})
+}
+
+func (s *Store) DeleteTeam(ctx context.Context, actorID, id int64) error {
+	return s.exec(ctx, actorID, id, "delete", "DELETE FROM teams WHERE id = $1", id)
+}
+
+func (s *Store) Members(ctx context.Context, teamID int64) ([]Member, error) {
+	rows, err := s.pool.Query(ctx, `SELECT u.id, u.name, u.email, m.role FROM team_members m
+		JOIN users u ON u.id = m.user_id WHERE m.team_id = $1 ORDER BY lower(u.name), u.id`, teamID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[Member])
+}
+
+func (s *Store) SetMember(ctx context.Context, actorID, teamID, userID int64, role string) error {
+	return s.exec(ctx, actorID, teamID, "set_member", `INSERT INTO team_members (team_id, user_id, role)
+		VALUES ($1,$2,$3) ON CONFLICT (team_id, user_id) DO UPDATE SET role = excluded.role`, teamID, userID, role)
+}
+
+func (s *Store) RemoveMember(ctx context.Context, actorID, teamID, userID int64) error {
+	return s.exec(ctx, actorID, teamID, "remove_member",
+		"DELETE FROM team_members WHERE team_id = $1 AND user_id = $2", teamID, userID)
+}
+
+func (s *Store) IsManager(ctx context.Context, teamID, userID int64) (bool, error) {
+	var ok bool
+	err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM team_members
+		WHERE team_id = $1 AND user_id = $2 AND role = 'manager')`, teamID, userID).Scan(&ok)
+	return ok, err
+}
