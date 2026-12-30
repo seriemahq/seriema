@@ -84,7 +84,7 @@ export function Alerts() {
             <span className={`priority p${a.priority}`}>P{a.priority}</span>
             <div>
               <Link to={`/alerts/${a.id}`}>{a.title}</Link>
-              <small>{a.serviceName} · {a.teamName} · {when.format(new Date(a.createdAt))}</small>
+              <small>{a.serviceName} · {a.teamName || t('services.allTeams')} · {when.format(new Date(a.createdAt))}</small>
             </div>
             {a.count > 1 && <span className="badge" title={t('alerts.times')}>×{a.count}</span>}
             <span className={`tag ${a.status}`}>{t(`alerts.${a.status}`)}</span>

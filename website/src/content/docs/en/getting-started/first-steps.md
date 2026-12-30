@@ -30,7 +30,7 @@ Open the team, then **Schedules → New schedule**. Choose who rotates and how o
 
 ## 5. Create a service
 
-In **Settings → Integrations**, create a service owned by the team, then an API key for your monitoring tool.
+In **Settings → Integrations**, create a service owned by the team (or by **All teams**), then an API key for your monitoring tool.
 
 ## 6. Tell people to add their contacts
 

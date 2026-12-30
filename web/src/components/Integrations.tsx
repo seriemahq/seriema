@@ -82,7 +82,7 @@ export function Integrations() {
           <article key={s.id} aria-label={s.name}>
             <header>
               <Star organize={organize} kind="service" id={s.id} name={s.name} />
-              <div className="grow"><h2>{s.name}</h2><p className="hint">{s.teamName}</p></div>
+              <div className="grow"><h2>{s.name}</h2><p className="hint">{s.teamName || t('services.allTeams')}</p></div>
               <div className="buttons">
                 <button className="quiet" onClick={() => show({ kind: 'key', service: s })}>{t('keys.new')}</button>
                 <button className="quiet" onClick={() => show({ kind: 'heartbeat', service: s })}>{t('heartbeat.new')}</button>
@@ -96,10 +96,12 @@ export function Integrations() {
             <div className="service-policy">
               <Select label={t('policy.of')} value={s.policyId ?? ''}
                 onChange={(v) => void run(() => api('PUT', `/services/${s.id}/policy`, { policyId: v })).then(load)}
-                options={[{ value: '', label: t(s.hasSchedule ? 'policy.defaultOption' : 'policy.noneOption') },
-                  ...policies.filter((p) => p.teamId === s.teamId).map((p) => ({ value: p.id, label: p.name }))]} />
+                options={[{ value: '', label: t(!s.hasSchedule ? 'policy.noneOption' : s.teamId ? 'policy.defaultOption' : 'policy.sharedDefaultOption') },
+                  // A shared service may use the policy of any team, so the team is named.
+                  ...policies.filter((p) => !s.teamId || p.teamId === s.teamId).map((p) => ({ value: p.id,
+                    label: s.teamId ? p.name : `${teams.find((x) => x.id === p.teamId)?.name} · ${p.name}` }))]} />
               {!s.policyId && (s.hasSchedule
-                ? <p>{t('policy.default')}</p>
+                ? <p>{t(s.teamId ? 'policy.default' : 'policy.sharedDefault')}</p>
                 : <p className="warning">{t('policy.silent')}</p>)}
             </div>
             <div className="service-policy">
@@ -139,7 +141,8 @@ export function Integrations() {
             {!open.service && required.map((k) => <Field key={k} label={t('organize.required', { key: k })} name={`label.${k}`} />)}
             {!open.service && (
               <Select label={t('oncall.team')} name="teamId" defaultValue={teams[0]?.id}
-                options={teams.map((team) => ({ value: team.id, label: team.name }))} />
+                options={[...teams.map((team) => ({ value: team.id, label: team.name })),
+                  { value: 'all', label: t('services.allTeams') }]} />
             )}
             <ErrorText code={error} />
             <div className="form-actions">

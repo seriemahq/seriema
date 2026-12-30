@@ -50,6 +50,9 @@ export function AlertDetail() {
   }
   const last = (...kinds: AlertEvent['kind'][]) => [...events].reverse().find((e) => kinds.includes(e.kind))
   const answered = events.find((e) => e.kind === 'acked')
+  const team = alert.teamId
+    ? <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link>
+    : t('services.allTeams')
   const state = alert.status === 'acked' ? last('acked') : alert.status === 'closed' ? last('closed', 'resolved', 'expired') : undefined
   const labels = Object.entries(alert.labels)
   // What is already a button above is not repeated here.
@@ -65,7 +68,7 @@ export function AlertDetail() {
             <p className="alert-meta">
               <span className={`pill ${alert.status}`}>{t(`alerts.${alert.status}`)}</span>
               <span className={`priority p${alert.priority}`}>P{alert.priority}</span>
-              <span>{alert.serviceName} · <Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link></span>
+              <span>{alert.serviceName} · {team}</span>
             </p>
             <h1>{alert.title}</h1>
           </div>
@@ -137,7 +140,7 @@ export function AlertDetail() {
             <h2 id="info">{t('alerts.info')}</h2>
             <dl className="facts">
               <div><dt>{t('overview.service')}</dt><dd>{alert.serviceName}</dd></div>
-              <div><dt>{t('overview.team')}</dt><dd><Link to={`/teams/${alert.teamId}`}>{alert.teamName}</Link></dd></div>
+              <div><dt>{t('overview.team')}</dt><dd>{team}</dd></div>
               <div><dt>{t('alerts.opened')}</dt><dd>{at(alert.createdAt)}</dd></div>
               {answered && (
                 <div><dt>{t('alerts.answeredIn')}</dt>

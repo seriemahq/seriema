@@ -63,9 +63,9 @@ func (s *Store) Rows(ctx context.Context, days int, tz string, now time.Time) ([
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.pool.Query(ctx, timed+`SELECT t.id, v.name, m.name, t.title, t.status, t.priority, t.created_at,
+	rows, err := s.pool.Query(ctx, timed+`SELECT t.id, v.name, coalesce(m.name, ''), t.title, t.status, t.priority, t.created_at,
 			t.acked, t.closed, t.escalated
-		FROM t JOIN services v ON v.id = t.service_id JOIN teams m ON m.id = v.team_id
+		FROM t JOIN services v ON v.id = t.service_id LEFT JOIN teams m ON m.id = v.team_id
 		ORDER BY t.created_at LIMIT 50000`, since)
 	if err != nil {
 		return nil, err
@@ -107,10 +107,10 @@ func (s *Store) Report(ctx context.Context, days int, tz string, now time.Time) 
 	if r.Days, err = pgx.CollectRows(rows, pgx.RowToStructByPos[DayCount]); err != nil {
 		return r, err
 	}
-	rows, err = s.pool.Query(ctx, timed+`SELECT v.name, m.name, count(*), count(*) FILTER (WHERE t.status = 'open'),
+	rows, err = s.pool.Query(ctx, timed+`SELECT v.name, coalesce(m.name, ''), count(*), count(*) FILTER (WHERE t.status = 'open'),
 			extract(epoch FROM avg(t.acked - t.created_at))::float8,
 			extract(epoch FROM avg(t.closed - t.created_at))::float8, count(*) FILTER (WHERE t.escalated)
-		FROM t JOIN services v ON v.id = t.service_id JOIN teams m ON m.id = v.team_id
+		FROM t JOIN services v ON v.id = t.service_id LEFT JOIN teams m ON m.id = v.team_id
 		GROUP BY v.id, m.id ORDER BY 3 DESC, 1 LIMIT 10`, since)
 	if err != nil {
 		return r, err

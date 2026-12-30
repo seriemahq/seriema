@@ -72,7 +72,7 @@ func (s *Store) Team(ctx context.Context, kind, id string) (string, error) {
 		return "", ErrInvalid
 	}
 	var team string
-	err := s.pool.QueryRow(ctx, "SELECT team_id FROM "+tables[kind]+" WHERE id = $1", id).Scan(&team)
+	err := s.pool.QueryRow(ctx, "SELECT coalesce(team_id::text, '') FROM "+tables[kind]+" WHERE id = $1", id).Scan(&team)
 	return team, directory.Translate(err)
 }
 

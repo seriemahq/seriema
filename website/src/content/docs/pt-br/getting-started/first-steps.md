@@ -31,7 +31,7 @@ Abra o time e vá em **Escalas → Nova escala**. Escolha quem faz o rodízio e 
 
 ## 5. Crie um serviço
 
-Em **Configurações → Integrações**, crie um serviço do time e depois uma chave de API para o seu monitoramento.
+Em **Configurações → Integrações**, crie um serviço do time (ou de **Todos os times**) e depois uma chave de API para o seu monitoramento.
 
 ## 6. Peça que cada um cadastre os contatos
 

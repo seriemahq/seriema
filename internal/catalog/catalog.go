@@ -55,14 +55,14 @@ func (s *Store) write(ctx context.Context, fn func(pgx.Tx) error) error {
 }
 
 func (s *Store) Services(ctx context.Context) ([]Service, error) {
-	rows, err := s.pool.Query(ctx, `SELECT s.id, s.team_id, t.name, s.name, s.description, s.policy_id,
-		EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id),
+	rows, err := s.pool.Query(ctx, `SELECT s.id, coalesce(s.team_id::text, ''), coalesce(t.name, ''), s.name, s.description, s.policy_id,
+		EXISTS (SELECT 1 FROM schedules c WHERE s.team_id IS NULL OR c.team_id = s.team_id),
 		CASE WHEN s.maintenance_until > now() THEN s.maintenance_until END,
 		EXISTS (SELECT 1 FROM escalation_policies p, jsonb_array_elements(p.steps) st, jsonb_array_elements(st->'targets') tg
 			WHERE p.id = s.policy_id AND tg->>'kind' IN ('schedule', 'rotation')
 			AND NOT EXISTS (SELECT 1 FROM schedules c WHERE c.id::text = split_part(tg->>'id', '/', 1)
 				AND (tg->>'kind' = 'schedule' OR c.layers @> jsonb_build_array(jsonb_build_object('id', split_part(tg->>'id', '/', 2))))))
-		FROM services s JOIN teams t ON t.id = s.team_id ORDER BY lower(s.name), lower(t.name)`)
+		FROM services s LEFT JOIN teams t ON t.id = s.team_id ORDER BY lower(s.name), lower(t.name)`)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func (s *Store) CreateService(ctx context.Context, actorID, teamID, name, descri
 	}
 	var id string
 	err := s.write(ctx, func(tx pgx.Tx) error {
-		if err := tx.QueryRow(ctx, "INSERT INTO services (team_id, name, description) VALUES ($1,$2,$3) RETURNING id",
+		if err := tx.QueryRow(ctx, "INSERT INTO services (team_id, name, description) VALUES (nullif($1,'')::uuid,$2,$3) RETURNING id",
 			teamID, name, description).Scan(&id); err != nil {
 			return err
 		}
@@ -188,9 +188,10 @@ func (s *Store) Authenticate(ctx context.Context, key string) (serviceID, kind s
 	return serviceID, kind, directory.Translate(err)
 }
 
-// SetPolicy links a service to a policy of its own team; "" unlinks it.
+// SetPolicy links a service to a policy of its own team, or of any team when
+// the service is shared by all; "" unlinks it.
 func (s *Store) SetPolicy(ctx context.Context, actorID, id, policyID string) error {
 	return s.change(ctx, actorID, "update", "service", id, `UPDATE services s SET policy_id = nullif($2, '')::uuid
 		WHERE s.id = $1 AND ($2 = '' OR EXISTS (SELECT 1 FROM escalation_policies p
-		WHERE p.id::text = $2 AND p.team_id = s.team_id))`, id, policyID)
+		WHERE p.id::text = $2 AND (s.team_id IS NULL OR p.team_id = s.team_id)))`, id, policyID)
 }

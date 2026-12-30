@@ -107,7 +107,7 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 	// xmax is zero only on a row this statement inserted.
 	err := tx.QueryRow(ctx, `INSERT INTO alerts
 		(service_id, dedup_key, title, details, labels, annotations, source_url, priority, next_step_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8, (SELECT CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = v.team_id) THEN now() END
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8, (SELECT CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE v.team_id IS NULL OR c.team_id = v.team_id) THEN now() END
 			FROM services v WHERE v.id = $1))
 		ON CONFLICT (service_id, dedup_key) WHERE status <> 'closed' DO UPDATE SET
 			title = excluded.title, details = excluded.details, labels = excluded.labels,
@@ -121,11 +121,11 @@ func receive(ctx context.Context, tx pgx.Tx, serviceID string, a ingest.Alert) e
 	return event(ctx, tx, id, "opened", nil)
 }
 
-const selectAlerts = `SELECT a.id, a.service_id, s.name, s.team_id, t.name, a.title, a.details, a.source_url,
+const selectAlerts = `SELECT a.id, a.service_id, s.name, coalesce(s.team_id::text, ''), coalesce(t.name, ''), a.title, a.details, a.source_url,
 	a.status, a.priority, a.count, a.labels, a.annotations, a.created_at, a.updated_at,
-	a.steps_run, a.next_step_at, a.exhausted, (s.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = s.team_id)),
+	a.steps_run, a.next_step_at, a.exhausted, (s.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE s.team_id IS NULL OR c.team_id = s.team_id)),
 	a.noise_reason, CASE WHEN s.maintenance_until > now() THEN s.maintenance_until END
-	FROM alerts a JOIN services s ON s.id = a.service_id JOIN teams t ON t.id = s.team_id`
+	FROM alerts a JOIN services s ON s.id = a.service_id LEFT JOIN teams t ON t.id = s.team_id`
 
 func scan(row pgx.CollectableRow) (Alert, error) {
 	var a Alert
@@ -218,7 +218,7 @@ func (s *Store) Create(ctx context.Context, actorID, serviceID, title, details s
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `INSERT INTO alerts (service_id, dedup_key, title, details, labels, annotations, priority, next_step_at)
 			SELECT v.id, 'manual:' || uuidv7(), $2, $3, '{}', $5, $4,
-			CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE c.team_id = v.team_id) THEN now() END
+			CASE WHEN v.policy_id IS NOT NULL OR EXISTS (SELECT 1 FROM schedules c WHERE v.team_id IS NULL OR c.team_id = v.team_id) THEN now() END
 			FROM services v WHERE v.id = $1 RETURNING id`, serviceID, title, details, priority, annotations).Scan(&id); err != nil {
 			return err
 		}

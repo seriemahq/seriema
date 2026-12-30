@@ -63,7 +63,7 @@ export function AlertReport() {
                 <thead><tr><th>{t('overview.service')}</th><th>{t('overview.team')}</th><th>{t('overview.created')}</th><th>{t('overview.open')}</th><th>{t('overview.ackTime')}</th><th>{t('overview.closeTime')}</th><th>{t('overview.escalated')}</th></tr></thead>
                 <tbody>
                   {report.services.map((s) => (
-                    <tr key={`${s.team}/${s.name}`}><td>{s.name}</td><td>{s.team}</td><td>{s.count}</td><td>{s.open}</td>
+                    <tr key={`${s.team}/${s.name}`}><td>{s.name}</td><td>{s.team || t('services.allTeams')}</td><td>{s.count}</td><td>{s.open}</td>
                       <td>{s.ackSeconds === null ? '—' : duration(s.ackSeconds)}</td>
                       <td>{s.closeSeconds === null ? '—' : duration(s.closeSeconds)}</td><td>{s.escalated}</td></tr>
                   ))}

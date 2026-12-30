@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"encoding/csv"
 	"net/http"
 	"strconv"
@@ -51,7 +52,7 @@ func (s *server) reportCSV(w http.ResponseWriter, r *http.Request, me directory.
 		}
 		acked, toAck := at(a.Acked)
 		closed, toClose := at(a.Closed)
-		_ = out.Write([]string{a.ID, cell(a.Service), cell(a.Team), cell(a.Title), strconv.Itoa(a.Priority), a.Status,
+		_ = out.Write([]string{a.ID, cell(a.Service), cell(cmp.Or(a.Team, "all teams")), cell(a.Title), strconv.Itoa(a.Priority), a.Status,
 			a.Created.In(zone).Format(time.RFC3339), acked, closed, toAck, toClose, strconv.FormatBool(a.Escalated)})
 	}
 	out.Flush()

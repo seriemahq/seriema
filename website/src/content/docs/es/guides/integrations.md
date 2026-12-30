@@ -9,6 +9,15 @@ En **Configuración → Integraciones**, crea un servicio y una clave para él. 
 
 ![Servicios con sus claves y heartbeats](../../../../assets/screens/es/integrations.png)
 
+## Servicios de todos los equipos
+
+Para lo que todos usan, como una base de datos o la red, elige **Todos los equipos** como equipo del nuevo servicio.
+
+- Sin política de escalado, se avisa una vez y a la vez a todos los que están de guardia en todos los turnos de todos los equipos.
+- Para llamar solo a algunas personas, elige una política de cualquier equipo.
+- Cualquier persona que pertenezca a un equipo puede reconocer, cerrar, comentar y escalar sus alertas.
+- Si se elimina el equipo dueño de la política, el servicio se mantiene y vuelve a llamar a todos los que están de guardia.
+
 ## Alertmanager
 
 ```yaml

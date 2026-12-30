@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A service can belong to all teams: by default everyone on call is notified, or a policy of any team is used.
+
 ## 0.1.0 — 2026-12-29
 
 First release.

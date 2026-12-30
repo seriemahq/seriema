@@ -31,7 +31,7 @@ Abre el equipo y ve a **Turnos → Nuevo turno**. Elige quién rota y con qué f
 
 ## 5. Crea un servicio
 
-En **Configuración → Integraciones**, crea un servicio del equipo y luego una clave de API para tu monitoreo.
+En **Configuración → Integraciones**, crea un servicio del equipo (o de **Todos los equipos**) y luego una clave de API para tu monitoreo.
 
 ## 6. Pide a cada persona sus contactos
 

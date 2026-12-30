@@ -6,6 +6,9 @@ import (
 	"github.com/seriemahq/seriema/internal/directory"
 )
 
+// allTeams is the teamId that asks for a service shared by every team.
+const allTeams = "all"
+
 type serviceInput struct {
 	TeamID, Name, Description, Kind string
 	Labels                          map[string]string
@@ -25,14 +28,18 @@ func (s *server) createService(w http.ResponseWriter, r *http.Request, me direct
 	if err := decode(w, r, &in); err != nil {
 		return err
 	}
-	if !uuidPattern.MatchString(in.TeamID) {
+	// "all" is asked for by name, so that a forgotten team is not taken for it.
+	team := in.TeamID
+	if team == allTeams {
+		team = ""
+	} else if !uuidPattern.MatchString(team) {
 		return errInvalid
 	}
 	// Checked first, so that a service never exists without its required labels.
 	if err := s.Organize.Check(r.Context(), "service", in.Labels); err != nil {
 		return err
 	}
-	id, err := s.Services.CreateService(r.Context(), me.ID, in.TeamID, in.Name, in.Description)
+	id, err := s.Services.CreateService(r.Context(), me.ID, team, in.Name, in.Description)
 	if err != nil {
 		return err
 	}

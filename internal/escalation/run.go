@@ -73,10 +73,10 @@ func (s *Store) Tick(ctx context.Context, now time.Time, lang string) (bool, err
 }
 
 // onCallStep is what a service without a policy does: tell, once, whoever is on
-// call in every schedule of its team.
+// call in every schedule of its team, or of every team when it is shared.
 func onCallStep(ctx context.Context, tx pgx.Tx, alertID string) ([]Step, error) {
 	rows, err := tx.Query(ctx, `SELECT c.id FROM alerts a JOIN services v ON v.id = a.service_id
-		JOIN schedules c ON c.team_id = v.team_id WHERE a.id = $1 ORDER BY c.id`, alertID)
+		JOIN schedules c ON v.team_id IS NULL OR c.team_id = v.team_id WHERE a.id = $1 ORDER BY c.id`, alertID)
 	if err != nil {
 		return nil, err
 	}

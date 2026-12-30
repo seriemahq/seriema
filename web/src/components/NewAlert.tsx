@@ -41,7 +41,7 @@ export function NewAlert({ onClose }: { onClose: () => void }) {
             <label key={s.id}>
               <input type="checkbox" checked={chosen.includes(s.id)}
                 onChange={(e) => setChosen(e.target.checked ? [...chosen, s.id] : chosen.filter((x) => x !== s.id))} />
-              <span>{s.name} <small>{s.teamName}</small></span>
+              <span>{s.name} <small>{s.teamName || t('services.allTeams')}</small></span>
             </label>
           ))}
         </fieldset>

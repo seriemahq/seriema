@@ -183,3 +183,60 @@ func TestWithoutAPolicyTheOnCallPersonIsNotified(t *testing.T) {
 		t.Fatalf("notified once, then stops: %+v", a)
 	}
 }
+
+type perSchedule map[string]string
+
+func (p perSchedule) OnCall(_ context.Context, id string, _ time.Time) ([]string, error) {
+	return []string{p[id]}, nil
+}
+
+func TestServiceOfAllTeamsCallsEveryOnCall(t *testing.T) {
+	ctx, pool := context.Background(), dbtest.New(t)
+	ana, team, _ := seed(t, pool)
+	insert := func(sql string, args ...any) (id string) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, sql, args...).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	other := insert("INSERT INTO teams (name) VALUES ('Data') RETURNING id")
+	bob := insert(`INSERT INTO users (name, email, password_hash, role, language, timezone)
+		VALUES ('Bob','bob@x.test','x','member','en','UTC') RETURNING id`)
+	shared := insert("INSERT INTO services (name, description) VALUES ('database','') RETURNING id")
+	calls := perSchedule{}
+	queue := outbox.NewStore(pool)
+	s := NewStore(pool, contact.NewStore(pool), queue, calls)
+
+	// Nobody has a schedule yet: there is no one to tell.
+	alerts := alert.NewStore(pool)
+	quiet, err := alerts.Create(ctx, ana, shared, "Nobody", "", 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, _, _ := alerts.Get(ctx, quiet); a.Notifies || a.NextStepAt != nil || a.TeamID != "" {
+		t.Fatalf("alert = %+v", a)
+	}
+
+	for teamID, user := range map[string]string{team: ana, other: bob} {
+		id := insert("INSERT INTO schedules (team_id, name, timezone, layers) VALUES ($1,'s','UTC','[]') RETURNING id", teamID)
+		calls[id] = user
+		contacts := insert(`INSERT INTO contact_methods (user_id, kind, address, verified_at)
+			VALUES ($1::uuid,'email',$1::text || '@x.test', now()) RETURNING id`, user)
+		insert("INSERT INTO notification_rules (user_id, contact_id, delay_minutes) VALUES ($1,$2,0) RETURNING id", user, contacts)
+	}
+	alertID, err := alerts.Create(ctx, ana, shared, "Disk full", "", 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if did, err := s.Tick(ctx, time.Now().Add(time.Second), "en"); err != nil || !did {
+		t.Fatal(did, err)
+	}
+	called := map[string]bool{}
+	for _, n := range must(queue.ForAlert(ctx, alertID)) {
+		called[n.UserName] = true
+	}
+	if len(called) != 2 {
+		t.Fatalf("called %v", called)
+	}
+}

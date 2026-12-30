@@ -24,7 +24,7 @@ type Actions struct {
 func (a *Actions) Do(ctx context.Context, p Press) string {
 	var alertID, teamID, lang string
 	// The id must belong to this very message: the callback data is not trusted alone.
-	err := a.Pool.QueryRow(ctx, `SELECT al.id, s.team_id, n.lang FROM notifications n
+	err := a.Pool.QueryRow(ctx, `SELECT al.id, coalesce(s.team_id::text, ''), n.lang FROM notifications n
 		JOIN alerts al ON al.id = n.alert_id JOIN services s ON s.id = al.service_id
 		WHERE n.id::text = $1 AND n.provider = $2 AND n.external_ref = $3`, p.ID, p.Provider, p.Ref).
 		Scan(&alertID, &teamID, &lang)
@@ -34,7 +34,7 @@ func (a *Actions) Do(ctx context.Context, p Press) string {
 		return reply("failed")
 	}
 	rows, err := a.Pool.Query(ctx, `SELECT u.id, u.language, u.role = 'admin'
-		OR EXISTS (SELECT 1 FROM team_members m WHERE m.team_id = $3 AND m.user_id = u.id)
+		OR EXISTS (SELECT 1 FROM team_members m WHERE ($3 = '' OR m.team_id::text = $3) AND m.user_id = u.id)
 		OR EXISTS (SELECT 1 FROM notifications n WHERE n.alert_id = $4 AND n.user_id = u.id)
 		FROM contact_methods c JOIN users u ON u.id = c.user_id
 		WHERE c.kind = $1 AND c.address = $2 AND c.verified_at IS NOT NULL AND u.active`, p.Provider, p.User, teamID, alertID)

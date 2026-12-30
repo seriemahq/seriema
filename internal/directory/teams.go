@@ -93,6 +93,11 @@ func (s *Store) DeleteTeam(ctx context.Context, actorID, id string) error {
 		if open {
 			return ErrHasOpenAlerts
 		}
+		// Shared services outlive the team whose policy they used.
+		if _, err := tx.Exec(ctx, `UPDATE services SET policy_id = NULL WHERE team_id IS NULL
+			AND policy_id IN (SELECT id FROM escalation_policies WHERE team_id = $1)`, id); err != nil {
+			return err
+		}
 		tag, err := tx.Exec(ctx, "DELETE FROM teams WHERE id = $1", id)
 		if err != nil {
 			return err
@@ -185,7 +190,8 @@ func (s *Store) IsManager(ctx context.Context, teamID, userID string) (bool, err
 
 func (s *Store) IsMember(ctx context.Context, teamID, userID string) (bool, error) {
 	var ok bool
-	err := s.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM team_members WHERE team_id = $1 AND user_id = $2)",
+	// An empty team stands for a service of all teams: any membership counts.
+	err := s.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM team_members WHERE ($1 = '' OR team_id::text = $1) AND user_id = $2)",
 		teamID, userID).Scan(&ok)
 	return ok, err
 }
