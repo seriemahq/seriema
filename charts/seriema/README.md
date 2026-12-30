@@ -1,7 +1,7 @@
 # Seriema Helm chart
 
 ```bash
-helm install seriema oci://ghcr.io/seriemahq/charts/seriema --version 0.1.0 \
+helm install seriema oci://ghcr.io/seriemahq/charts/seriema --version 0.2.0 \
   --namespace seriema --create-namespace \
   --set config.secretKey="$(openssl rand -base64 32)" \
   --set postgresql.password="$(openssl rand -hex 24)"

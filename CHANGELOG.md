@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-30
 
 - A service can belong to all teams: by default everyone on call is notified, or a policy of any team is used.
 

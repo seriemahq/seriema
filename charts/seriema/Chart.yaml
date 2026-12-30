@@ -2,8 +2,8 @@ apiVersion: v2
 name: seriema
 description: Open source on-call platform - teams, schedules, escalation and alerts
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.2.0
+appVersion: "0.2.0"
 home: https://github.com/seriemahq/seriema
 sources:
   - https://github.com/seriemahq/seriema

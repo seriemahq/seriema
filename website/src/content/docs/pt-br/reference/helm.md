@@ -27,5 +27,5 @@ sidebar:
 | `extraEnv`, `podAnnotations`, `podLabels`, `nodeSelector`, `tolerations`, `affinity`, `topologySpreadConstraints` | | Agendamento e extras |
 
 ```bash
-helm show values oci://ghcr.io/seriemahq/charts/seriema --version 0.1.0
+helm show values oci://ghcr.io/seriemahq/charts/seriema --version 0.2.0
 ```
