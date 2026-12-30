@@ -1,5 +1,7 @@
 # Publishes a release when a version tag is pushed:
 #   git tag v0.2.0 && git push origin v0.2.0
+# If the tag is there and no run started, start it by hand: Actions > Release >
+# Run workflow, on main, giving the tag.
 # The image goes to ghcr.io/<owner>/<repository> and the Helm chart to
 # oci://ghcr.io/<owner>/charts, both with the token of the workflow. After the
 # first run, make the two packages public in their settings.
@@ -8,12 +10,20 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag, such as v0.1.0
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/tags/${{ inputs.tag || github.ref_name }}
     permissions:
       contents: read
 
@@ -24,14 +34,18 @@ jobs:
     permissions:
       contents: write   # the GitHub release
       packages: write   # image and chart on ghcr.io
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          ref: refs/tags/${{ env.TAG }}
       - name: Names and version
         run: |
           set -eu
-          version="${GITHUB_REF_NAME#v}"
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $TAG" >&2; exit 1 ;; esac
+          version="${TAG#v}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
           echo "CHARTS=oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts" >> "$GITHUB_ENV"
@@ -72,5 +86,5 @@ jobs:
           sed "s#ghcr.io/seriemahq/seriema:0.1.0#$IMAGE:$VERSION#" deploy/compose/docker-compose.yml > dist/docker-compose.yml
           cp deploy/compose/docker-compose.tls.yml deploy/compose/Caddyfile dist/
           cp deploy/compose/.env.example dist/env.example
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "Seriema $VERSION" \
+          gh release create "$TAG" --verify-tag --generate-notes --title "Seriema $VERSION" \
             dist/docker-compose.yml dist/docker-compose.tls.yml dist/Caddyfile dist/env.example "dist/seriema-$VERSION.tgz"

@@ -55,6 +55,8 @@ update the changelog and push a tag:
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
+If no run starts, open **Actions → Release → Run workflow** and give the tag.
+
 ## Rules
 
 - No hard-coded user-visible strings. Every key exists in `en`, `pt-BR` and `es`.

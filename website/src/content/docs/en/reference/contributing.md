@@ -19,6 +19,8 @@ English is the source. For French (`fr`):
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
+If no run starts, open **Actions → Release → Run workflow** and give the tag.
+
 GitHub Actions runs the tests, publishes the image for `amd64` and `arm64` to `ghcr.io`, pushes the Helm chart to
 `oci://ghcr.io/<owner>/charts` and creates the release with the Compose files. After the first publication, make the
 two packages public in their settings on GitHub.

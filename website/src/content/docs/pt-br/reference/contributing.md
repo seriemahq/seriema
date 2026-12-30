@@ -20,6 +20,8 @@ O inglês é a origem. Para o francês (`fr`):
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
+Se nenhuma execução começar, abra **Actions → Release → Run workflow** e informe a tag.
+
 O GitHub Actions roda os testes, publica a imagem para `amd64` e `arm64` no `ghcr.io`, envia o chart Helm para
 `oci://ghcr.io/<dono>/charts` e cria a release com os arquivos Compose. Depois da primeira publicação, torne os dois
 pacotes públicos nas configurações deles no GitHub.
